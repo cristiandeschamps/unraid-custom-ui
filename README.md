@@ -6,12 +6,12 @@
 | --- | --- |
 | [`themes/frosted-glass/`](themes/frosted-glass/) | The theme: frosted glass panels, controls and tables for Unraid's black theme. SCSS plus a little JavaScript, built on top of Unraid's own CSS. |
 | [`plugin/`](plugin/) | **Custom UI** (`unraid-custom-ui`), an Unraid plugin for the web UI: injects a theme (CSS + JS) and your own CSS/JS into every page (live and preview channels, version history and rollback, wallpaper with fit, alignment and darkness), and adds **Containers** and **Networks** views to the Docker page (stacks, live CPU / memory / disk / network, logs, compose editing, stack actions, optional Komodo and Pelican integration). Switch the Docker views off in **Settings > Custom UI > Docker** if you only want the theme. |
-| [`tools/`](tools/) | Maintenance scripts: `fetch-upstream.sh` builds a local reference copy of Unraid's web UI files, `upstream-check.sh` checks the theme against a new Unraid release. |
+| [`tools/`](tools/) | Maintenance scripts: `release-draft.sh` keeps the next release ready as a draft (run by a workflow), `fetch-upstream.sh` builds a local reference copy of Unraid's web UI files, `upstream-check.sh` checks the theme against a new Unraid release. |
 
 ## Install
 
 1. In Unraid, **Plugins > Install Plugin**, paste
-   `https://raw.githubusercontent.com/cristiandeschamps/unraid-custom-ui/main/plugin/unraid-custom-ui.plg`
+   `https://github.com/cristiandeschamps/unraid-custom-ui/releases/latest/download/unraid-custom-ui.plg`
    and click **Install**.
 2. Set Unraid's display theme to **black** (**Settings > Display Settings**).
 3. Open **Settings > Custom UI > Sources** and click **Sync Live**: the plugin downloads the
@@ -45,9 +45,8 @@ hide label such as `com.portainer.hide=true`).
    Build and install the plugin: `plugin/build.sh install`.
    The built files are `plugin/dist/unraid-custom-ui.plg` and its `.txz` package. A release
    is installed from **Plugins > Install Plugin** with the plugin URL
-   (`plugin/unraid-custom-ui.plg` in this repository). Releasing: `plugin/build.sh release
-   YYYY.MM.DD`, publish the GitHub release `vYYYY.MM.DD` with the `.txz` first, then merge
-   the `.plg` (see [AGENTS.md](AGENTS.md) and the header of `plugin/build.sh`).
+   (the latest release's asset). Releases are drafted automatically on every merge to `main`
+   and published by hand on GitHub (see [AGENTS.md](AGENTS.md)).
 2. Build the theme: in `themes/frosted-glass/`, run `npm install`, then `npm run build`.
 3. Load it: `npm run preview` sends the build to the preview channel (only browsers with
    preview switched on see it, from **Settings > Custom UI**). Then `npm run live` puts it

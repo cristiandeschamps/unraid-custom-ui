@@ -9,17 +9,17 @@
 #   ./build.sh release VERSION    VERSION = YYYY.MM.DD, or YYYY.MM.DDa, b ... for another
 #                                 release the same day (never SemVer: Unraid compares plugin
 #                                 versions with strcmp, see AGENTS.md). Writes
-#                                 plugin/unraid-custom-ui.plg (it is the plugin URL) and
-#                                 dist/unraid-custom-ui-VERSION.txz (attach it to the GitHub
-#                                 release tagged vVERSION). Add the notes to CHANGES.md first.
+#                                 dist/unraid-custom-ui.plg and dist/unraid-custom-ui-VERSION.txz,
+#                                 both assets of the GitHub release tagged vVERSION. Normally run
+#                                 by tools/release-draft.sh (workflow Release Draft), not by hand.
 #
-# Release order matters (the .plg points at the release's .txz by URL and SHA256):
-#   1. build.sh release VERSION
-#   2. create the GitHub release tagged vVERSION and attach dist/unraid-custom-ui-VERSION.txz
-#   3. only then merge plugin/unraid-custom-ui.plg into main through a pull request (servers
-#      check that URL for updates: merged first, every update check would 404 on the package)
+# Servers check the plugin URL https://github.com/<repo>/releases/latest/download/<name>.plg,
+# which GitHub redirects to the .plg of the latest published release (Unraid's wget follows
+# it). The .plg points at that release's .txz by URL and SHA256.
 #
 # CUI_REPO overrides the public repository (owner/name) the URLs point to.
+# CUI_NOTES: a file with the release notes for the .plg's <CHANGES> (default: a link to the
+# release on GitHub).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -34,10 +34,6 @@ case "$mode" in
       echo "usage: build.sh release YYYY.MM.DD[a-z]" >&2
       exit 1
     fi
-    if ! grep -q "^### $version\$" CHANGES.md; then
-      echo "error: CHANGES.md has no '### $version' section" >&2
-      exit 1
-    fi
     ;;
   *)
     echo "usage: build.sh [install | release YYYY.MM.DD[a-z]]" >&2
@@ -47,7 +43,7 @@ esac
 
 emhttp="/usr/local/emhttp/plugins/$name"
 txz="$name-$version.txz"
-raw="https://raw.githubusercontent.com/$repo/main"
+latest="https://github.com/$repo/releases/latest/download"
 mkdir -p dist # not in git: a fresh clone has no dist/
 rm -f dist/"$name"-*.txz # earlier builds
 
@@ -75,7 +71,6 @@ sha="$(sha256sum "dist/$txz" | cut -d' ' -f1)"
 
 # ---- plugin file ----------------------------------------------------------------------------
 plg="dist/$name.plg"
-[[ "$mode" == release ]] && plg="$name.plg"
 {
   cat <<EOF
 <?xml version='1.0' standalone='yes'?>
@@ -85,7 +80,7 @@ plg="dist/$name.plg"
 <!ENTITY version   "$version">
 <!ENTITY launch    "Settings/CustomUI">
 <!ENTITY gitURL    "https://github.com/$repo">
-<!ENTITY pluginURL "$raw/plugin/$name.plg">
+<!ENTITY pluginURL "$latest/$name.plg">
 <!ENTITY pluginLOC "/boot/config/plugins/&name;">
 <!ENTITY emhttpLOC "$emhttp">
 ]>
@@ -95,7 +90,11 @@ plg="dist/$name.plg"
 
 <CHANGES>
 EOF
-  sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' CHANGES.md # XML text
+  # this version's notes (Unraid shows them on the Plugins page when the update is offered)
+  {
+    echo "### $version"
+    if [[ -n "${CUI_NOTES:-}" && -s "${CUI_NOTES}" ]]; then cat "$CUI_NOTES"; else echo "- https://github.com/$repo/releases/tag/v$version"; fi
+  } | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' # XML text
   cat <<EOF
 </CHANGES>
 

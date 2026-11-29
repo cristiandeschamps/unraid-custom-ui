@@ -20,20 +20,23 @@ same day (`2026.11.28`, `2026.11.28a`). Unraid decides whether a plugin update i
 plain string compare (`strcmp` in `/usr/local/sbin/plugin` and the plugin manager), so SemVer
 would order `1.10.0` before `1.9.0` and Unraid would neither offer nor install the update.
 
-- **Plugin version** (the `.plg` and the `CHANGES.md` heading `### YYYY.MM.DD`): no `v`.
-- **Git tag and GitHub release**: `vYYYY.MM.DD`, title = the tag, notes = that version's
-  `CHANGES.md` section, written for the people who install the plugin.
-- **No bump levels**: the next version is the release date (plus a letter when that date is
-  already released). A change users must act on is stated at the top of the notes.
+- **Plugin version** (in the `.plg`): no `v`. **Git tag and GitHub release**: `vYYYY.MM.DD`,
+  title = the tag.
+- **No bump levels**: the version is the date of the draft (plus a letter when that date is
+  already released).
 
-Order (the `.plg` points at the release's `.txz` by URL and SHA256):
+**A draft-release workflow does the work** (`.github/workflows/release-draft.yml`, running
+`tools/release-draft.sh` on every push to `main`): it keeps one draft release with the next
+version, GitHub's generated release notes (one line per merged pull request: write PR titles
+for the people who install the plugin), and the `.plg` and `.txz` built for that version as
+assets. **Publishing the draft is the release**; nobody makes a tag or a release by hand, and
+nothing is committed for a release. Ask the owner before publishing: a published release
+notifies everyone watching. A change users must act on goes at the top of the draft's notes
+(edit them on GitHub before publishing). Refresh the draft by running the workflow by hand.
 
-1. Add `### YYYY.MM.DD` to `plugin/CHANGES.md` (pull request, merged).
-2. `plugin/build.sh release YYYY.MM.DD`: writes `plugin/unraid-custom-ui.plg` and
-   `plugin/dist/unraid-custom-ui-YYYY.MM.DD.txz`.
-3. `gh release create vYYYY.MM.DD --target main --title vYYYY.MM.DD --notes-file <notes>
-   plugin/dist/unraid-custom-ui-YYYY.MM.DD.txz`
-4. Only then merge `plugin/unraid-custom-ui.plg` into `main` through a pull request: servers
-   check its raw URL for updates.
-
-Ask the owner before publishing a release; a published release notifies everyone watching.
+Servers check `https://github.com/cristiandeschamps/unraid-custom-ui/releases/latest/download/unraid-custom-ui.plg`
+(GitHub redirects it to the latest published release's `.plg`). `plugin/unraid-custom-ui.plg`
+in the repository is only for installs made before v2026.11.29b, whose plugin URL is that raw
+file: it is replaced once by the first release built by the workflow (its `.plg` carries the
+new URL), then left alone. `plugin/CHANGES.md` is the history up to 2026.11.29a; later
+history is the GitHub releases.

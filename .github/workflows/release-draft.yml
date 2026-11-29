@@ -1,0 +1,25 @@
+# Every push to main (a merged pull request): the next release as a GitHub draft, with
+# GitHub's generated notes and the .plg / .txz built for it (tools/release-draft.sh).
+# Publishing the draft on GitHub is the release. Run it by hand (Run workflow) to refresh
+# the draft, e.g. after renaming a pull request.
+name: Release Draft
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Update the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release-draft.sh
