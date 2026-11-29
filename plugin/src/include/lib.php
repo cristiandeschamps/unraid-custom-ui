@@ -24,6 +24,11 @@ const CUI_FILES = [
     'user.css', 'user.js',
 ];
 
+// The release this package is, YYYY.MM.DD (build.sh writes it into release builds; '' in a
+// dev build). A fresh install's live ref is that release's tag, so Sync Live gets the theme
+// that was released with this plugin version.
+const CUI_RELEASE = '';
+
 const CUI_DEFAULTS = [
     'CSS'      => 'yes', // inject CSS
     'JS'       => 'yes', // inject JS
@@ -35,12 +40,13 @@ const CUI_DEFAULTS = [
     'DOCKER_HIDE_UNRAID' => 'no',  // hide Unraid's own "Docker Containers" tab
     'DOCKER_HIDE_COMPOSE' => 'no', // hide the Compose Manager plugin's "Compose" tab
     'DOCKER_HIDE_NETWORKS' => 'no', // hide the Docker Networks plugin's "Networks" tab
-    // GitHub source (optional): theme files pulled from a repository at a ref per channel
-    'GH_REPO'        => '', // owner/repo
-    'GH_CSS'         => '', // path of the CSS file in the repo
-    'GH_JS'          => '', // path of the JS file in the repo (optional)
-    'GH_PREVIEW_REF' => '', // branch / tag / commit for the preview channel
-    'GH_LIVE_REF'    => '', // branch / tag / commit for the live channel
+    // GitHub source: theme files pulled from a repository at a ref per channel. Defaults =
+    // the Frosted Glass theme in this plugin's repository (build.sh writes the repository)
+    'GH_REPO'        => 'cristiandeschamps/unraid-custom-ui', // owner/repo
+    'GH_CSS'         => 'themes/frosted-glass/dist/style.css', // path of the CSS file in the repo
+    'GH_JS'          => 'themes/frosted-glass/dist/theme.js', // path of the JS file (optional)
+    'GH_PREVIEW_REF' => 'main', // branch / tag / commit for the preview channel
+    'GH_LIVE_REF'    => CUI_RELEASE === '' ? '' : 'v' . CUI_RELEASE, // live channel
     // Komodo (optional): Core API URL; empty = found from the komodo-core container
     'KOMODO_URL'     => '',
     // Pelican (optional): panel URL; empty = found from the pelican panel container
