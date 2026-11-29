@@ -1,3 +1,9 @@
+# Changes
+
+From v2026.11.29b on, the changes are in the release notes on GitHub:
+https://github.com/cristiandeschamps/unraid-custom-ui/releases (one line per merged pull
+request). This file keeps the history before that.
+
 ### 2026.11.29a
 - Hide containers: label `custom-ui.hide=true` keeps a container out of the Containers and
   Networks views; the eye icon in the toolbar shows hidden containers (remembered per browser)
