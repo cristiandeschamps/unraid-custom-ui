@@ -1,0 +1,65 @@
+// CA Auto Update Applications (Settings > Utilities > Auto Update Applications): both tabs
+// (Plugin / Docker Auto Update Settings) put their options in two tables floated side by
+// side (div style="width:45%;float:left"), with no gap between them (the right column's
+// labels touched the left column's selects), labels and controls of uneven widths, and
+// nothing clearing the floats. Here: two boxes with a gap, labels in their own column,
+// every control one width, and what follows starts below the boxes. One column when narrow.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$gap: 12px;
+
+.Theme--black.fg-auto-update {
+  div[style*="width:45%"][style*="float:left"] {
+    width: calc(50% - #{$gap} / 2) !important;
+    margin: $gap $gap $gap 0;
+    @include m.inset-box(12px 16px);
+
+    & + div[style*="width:45%"][style*="float:left"] {
+      margin-right: 0;
+    }
+
+    > table {
+      width: 100%;
+      margin: 0;
+      border-collapse: collapse;
+    }
+
+    td {
+      padding: 4px 0;
+      vertical-align: middle;
+    }
+
+    // label column: the same share in both boxes, so the controls line up across them
+    td:first-child {
+      width: 55%;
+      padding-right: 16px;
+      line-height: 1.35;
+    }
+
+    // controls: full width of their column (number fields were narrow, selects not)
+    td:last-child :is(select, input) {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      margin: 0;
+    }
+  }
+
+  // what comes after the boxes: the plugin / container lists and the Apply / Done buttons
+  #pluginList,
+  #pluginList + div,
+  #dockerApps,
+  #dockerApps ~ table {
+    clear: both;
+  }
+
+  @media (max-width: 1100px) {
+    div[style*="width:45%"][style*="float:left"] {
+      float: none !important;
+      width: auto !important;
+      margin-right: 0;
+    }
+  }
+}

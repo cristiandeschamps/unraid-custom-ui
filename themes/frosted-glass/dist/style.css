@@ -4821,3 +4821,57 @@ html.Theme--black {
   background-color: rgba(255, 255, 255, 0.05) !important;
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
 }
+
+.Theme--black.fg-auto-update div[style*="width:45%"][style*="float:left"] {
+  width: calc(50% - 12px / 2) !important;
+  margin: 12px 12px 12px 0;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: var(--fg-radius-button);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.Theme--black.fg-auto-update
+  div[style*="width:45%"][style*="float:left"]
+  + div[style*="width:45%"][style*="float:left"] {
+  margin-right: 0;
+}
+.Theme--black.fg-auto-update div[style*="width:45%"][style*="float:left"] > table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+.Theme--black.fg-auto-update div[style*="width:45%"][style*="float:left"] td {
+  padding: 4px 0;
+  vertical-align: middle;
+}
+.Theme--black.fg-auto-update div[style*="width:45%"][style*="float:left"] td:first-child {
+  width: 55%;
+  padding-right: 16px;
+  line-height: 1.35;
+}
+.Theme--black.fg-auto-update
+  div[style*="width:45%"][style*="float:left"]
+  td:last-child
+  :is(select, input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+.Theme--black.fg-auto-update #pluginList,
+.Theme--black.fg-auto-update #pluginList + div,
+.Theme--black.fg-auto-update #dockerApps,
+.Theme--black.fg-auto-update #dockerApps ~ table {
+  clear: both;
+}
+@media (max-width: 1100px) {
+  .Theme--black.fg-auto-update div[style*="width:45%"][style*="float:left"] {
+    float: none !important;
+    width: auto !important;
+    margin-right: 0;
+  }
+}
