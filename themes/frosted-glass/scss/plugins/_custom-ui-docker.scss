@@ -296,6 +296,13 @@ $tab-h: 26px;
   background: linear-gradient(rgb(120 120 120 / 30%), rgb(120 120 120 / 30%)), rgb(14 16 22);
 }
 
+// the table panel's rim (glass-box ::after, z-index 2) above the sticky header (z-index 5,
+// opaque): it hid the rim's top edge and corners; pinned, the rim's sides frame the header too.
+// IDs: the glass-box rule's :is() carries #zfs_master_div's weight
+.Theme--black :is(#cui-dk, #cui-nw) .TableContainer::after {
+  z-index: 6;
+}
+
 // header while pinned (Custom UI sets cui-dk-stuck): square, right under the nav bar; the
 // header line every table has (components/_tables) plus a soft shadow, so the rows slide
 // beneath a defined edge (rounded corners with side rims bled around the corners)
