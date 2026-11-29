@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "unraid-custom-ui">
 <!ENTITY author    "cristiandeschamps">
-<!ENTITY version   "2026.11.29">
+<!ENTITY version   "2026.11.29a">
 <!ENTITY launch    "Settings/CustomUI">
 <!ENTITY gitURL    "https://github.com/cristiandeschamps/unraid-custom-ui">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/cristiandeschamps/unraid-custom-ui/main/plugin/unraid-custom-ui.plg">
@@ -14,6 +14,21 @@
         min="7.4.1" icon="paint-brush">
 
 <CHANGES>
+### 2026.11.29a
+- Hide containers: label `custom-ui.hide=true` keeps a container out of the Containers and
+  Networks views; the eye icon in the toolbar shows hidden containers (remembered per browser)
+  and turns orange when one of them needs attention.
+- Labels other tools use (e.g. `glance.hide`, a Portainer hide label) can hide containers too:
+  Settings > Custom UI > Docker > Also Hide Containers With.
+- Collapse All is an icon now (its state in the tooltip).
+- Containers without an icon get one from Dashboard Icons (matched by image, service, name or
+  project), else a fitting symbol; icons from Dashboard Icons use their variant made for dark
+  backgrounds (Settings > Custom UI > Docker > Find Missing Icons).
+- Source buttons: Unraid first, then Compose, Komodo, Pelican, and plain Docker last.
+- Update buttons are compact (cloud icon on a container, cloud + count on a stack; the word is in
+  the tooltip), react clearly on hover and show a spinner while the update runs.
+- Theme: Auto Update Applications settings page tidied (two boxes, aligned controls).
+
 ### 2026.11.29
 - First public release of Custom UI (plugin id unraid-custom-ui), with the Frosted Glass theme
   for Unraid's black display theme. After installing: set Display to black, then
@@ -35,9 +50,9 @@
 </CHANGES>
 
 <!-- The package: downloaded from the GitHub release unless already on the flash drive. -->
-<FILE Name="&pluginLOC;/unraid-custom-ui-2026.11.29.txz">
-<URL>&gitURL;/releases/download/v&version;/unraid-custom-ui-2026.11.29.txz</URL>
-<SHA256>fd108cc4070a28995a51583ee3818041cb33ce166d672c8f587091e13ba79a25</SHA256>
+<FILE Name="&pluginLOC;/unraid-custom-ui-2026.11.29a.txz">
+<URL>&gitURL;/releases/download/v&version;/unraid-custom-ui-2026.11.29a.txz</URL>
+<SHA256>400f4e35c39cfcbc81cf1b1378b776c73c22cbad7839778e7941526921245ab1</SHA256>
 </FILE>
 
 <!-- Fresh code on every install / update (user data on the flash is kept), older
@@ -47,12 +62,12 @@
 rm -rf &emhttpLOC;
 # -m: files get the install time (the package's dates are fixed for a reproducible SHA256;
 # the pages use file dates as cache-busters, which must change with every version)
-tar -xmJf &pluginLOC;/unraid-custom-ui-2026.11.29.txz -C /usr/local/emhttp/plugins || { echo "Custom UI: could not unpack &pluginLOC;/unraid-custom-ui-2026.11.29.txz"; exit 1; }
-find &pluginLOC; -maxdepth 1 -name '&name;-*.txz' ! -name 'unraid-custom-ui-2026.11.29.txz' -delete
+tar -xmJf &pluginLOC;/unraid-custom-ui-2026.11.29a.txz -C /usr/local/emhttp/plugins || { echo "Custom UI: could not unpack &pluginLOC;/unraid-custom-ui-2026.11.29a.txz"; exit 1; }
+find &pluginLOC; -maxdepth 1 -name '&name;-*.txz' ! -name 'unraid-custom-ui-2026.11.29a.txz' -delete
 mkdir -p &pluginLOC;/assets
 [ -f &pluginLOC;/assets/cosmic-cliffs.jpg ] || cp &emhttpLOC;/defaults/cosmic-cliffs.jpg &pluginLOC;/assets/
 php -r 'require "&emhttpLOC;/include/lib.php"; cui_sync_all();' || true
-echo "Custom UI 2026.11.29 installed. Settings > Utilities > Custom UI"
+echo "Custom UI 2026.11.29a installed. Settings > Utilities > Custom UI"
 exit 0
 </INLINE>
 </FILE>
