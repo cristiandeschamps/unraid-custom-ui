@@ -25,11 +25,12 @@ and switch preview on for your browser in **Settings > Custom UI**.
 
 Add the label `custom-ui.hide=true` to a container (Compose: under the service's `labels:`;
 Unraid template: `--label custom-ui.hide=true` in **Extra Parameters**) and recreate it. The
-Containers and Networks views then leave it out: its row, the counts, its stack's meters, the
-attention bar, the network member lists, and a stack or shared network only hidden containers
+Containers and Networks views then leave it out: its row, its stack's meters, the attention
+bar, the network member lists, and a stack or shared network only hidden containers
 use (Docker's own networks and host networks stay, without the hidden members). The eye
 icon left of Collapse All shows them again (remembered per browser, one setting for both
-views); it turns orange when a hidden container needs attention. Useful for helper
+views); it turns orange when a hidden container needs attention. The Running / Stopped totals
+at the top still count hidden containers. Useful for helper
 containers you rarely look at, and for screenshots. It only changes what is displayed: it is
 not access control, and stack actions still apply to the whole stack.
 
