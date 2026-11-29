@@ -16,8 +16,8 @@
    The built files are `plugin/dist/unraid-custom-ui.plg` and its `.txz` package. A release
    is installed from **Plugins > Install Plugin** with the plugin URL
    (`plugin/unraid-custom-ui.plg` in this repository). Releasing: `plugin/build.sh release
-   YYYY.MM.DD`, publish the GitHub release with the `.txz` first, then push the `.plg`
-   (see the header of `plugin/build.sh`).
+   YYYY.MM.DD`, publish the GitHub release `vYYYY.MM.DD` with the `.txz` first, then merge
+   the `.plg` (see [AGENTS.md](AGENTS.md) and the header of `plugin/build.sh`).
 2. Build the theme: in `themes/frosted-glass/`, run `npm install`, then `npm run build`.
 3. Load it: `npm run preview` sends the build to the preview channel (only browsers with
    preview switched on see it, from **Settings > Custom UI**). Then `npm run live` puts it
