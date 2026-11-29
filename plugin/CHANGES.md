@@ -10,7 +10,7 @@
   backgrounds (Settings > Custom UI > Docker > Find Missing Icons).
 - Source buttons: Unraid first, then Compose, Komodo, Pelican, and plain Docker last.
 - Update buttons are compact (cloud icon on a container, cloud + count on a stack; the word is in
-  the tooltip) and react clearly on hover.
+  the tooltip), react clearly on hover and show a spinner while the update runs.
 - Theme: Auto Update Applications settings page tidied (two boxes, aligned controls).
 
 ### 2026.11.29

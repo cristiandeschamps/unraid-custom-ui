@@ -340,8 +340,11 @@ table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td).cui-dk-c-u
 .cui-dk-update {
   white-space: nowrap;
 }
-.cui-dk-update:hover {
+.cui-dk-update:not(:disabled):hover {
   filter: brightness(1.25);
+}
+.cui-dk-update-busy {
+  cursor: progress;
 }
 .cui-dk-busy {
   opacity: 0.7;

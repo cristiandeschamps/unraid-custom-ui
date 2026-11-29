@@ -3276,7 +3276,15 @@ html.Theme--black {
 .Theme--black .cui-dk button.cui-dk-update.cui-dk-update-ico {
   padding: 0 8px;
 }
-.Theme--black .cui-dk button.cui-dk-update:hover,
+.Theme--black .cui-dk button.cui-dk-update.cui-dk-update-busy,
+.Theme--black .cui-dk button.cui-dk-update.cui-dk-update-busy:hover {
+  background: rgba(0, 136, 255, 0.55);
+  box-shadow: none;
+  color: #fff;
+  opacity: 1;
+  cursor: progress;
+}
+.Theme--black .cui-dk button.cui-dk-update:not(.cui-dk-update-busy):hover,
 .Theme--black .cui-dk button.cui-dk-update:focus-visible {
   background: rgb(64, 160, 255);
   box-shadow:

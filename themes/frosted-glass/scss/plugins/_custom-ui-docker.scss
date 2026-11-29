@@ -107,7 +107,17 @@ $menu-tints: (
     padding: 0 8px;
   }
 
-  &:hover,
+  // update running: stays blue (Unraid greys disabled buttons), spinner instead of the cloud
+  &.cui-dk-update-busy,
+  &.cui-dk-update-busy:hover {
+    background: rgb(0 136 255 / 55%);
+    box-shadow: none;
+    color: #fff;
+    opacity: 1;
+    cursor: progress;
+  }
+
+  &:not(.cui-dk-update-busy):hover,
   &:focus-visible {
     background: rgb(64 160 255);
     box-shadow:
