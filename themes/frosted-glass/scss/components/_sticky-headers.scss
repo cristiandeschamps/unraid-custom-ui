@@ -1,0 +1,36 @@
+// Sticky table headers (js/sticky-headers.js decides which tables: nothing visible below the
+// table on the page, it fits its width, one header row). Same look as Custom UI's Containers /
+// Networks views: the header pinned right under the nav bar, opaque (rows scroll under it),
+// square, with the header line (components/_tables) plus a soft shadow while pinned.
+.Theme--black {
+  // Unraid's .content wrapper and the table panel are scroll boxes (overflow-x: auto), which
+  // would hold the header inside them: on these pages they stop being ones
+  .fg-sticky-host {
+    overflow: visible;
+  }
+
+  .fg-sticky-box {
+    overflow: clip;
+  }
+
+  table.fg-sticky > thead > tr > :is(th, td) {
+    position: sticky;
+    top: var(--fg-sticky-top, 0px);
+    z-index: 5;
+    // the header's grey on a solid dark base (any transparency let the rows show through);
+    // no backdrop-filter: blur over a scrolling table is slow (perf lesson, Docker page)
+    background: linear-gradient(rgb(120 120 120 / 30%), rgb(120 120 120 / 30%)), rgb(14 16 22);
+  }
+
+  table.fg-sticky.fg-stuck > thead > tr > :is(th, td) {
+    box-shadow:
+      inset 0 -1px 0 rgb(255 255 255 / 18%),
+      0 8px 14px -8px rgb(0 0 0 / 75%);
+  }
+}
+
+// the panel's rim (glass-box ::after, z-index 2) above the opaque header; the ID gives the
+// weight the glass-box rule's :is(#zfs_master_div) has
+.Theme--black #displaybox .fg-sticky-box::after {
+  z-index: 6;
+}
