@@ -33,7 +33,8 @@ $cui_v = @filemtime("$docroot/plugins/unraid-custom-ui/docker/docker.js") ?: tim
       <button type="button" data-filter="stopped">Stopped</button>
     </div>
     <div class="cui-dk-filter cui-dk-srcfilter" id="cui-dk-srcfilter" role="group" aria-label="Source" hidden></div>
-    <button type="button" id="cui-dk-toggle-all" title="Collapse / Expand All Stacks"><i class="fa fa-compress"></i><span class="cui-dk-lbl">Collapse All</span></button>
+    <button type="button" class="cui-dk-tbicon cui-dk-hidden-btn" title="Show Hidden Containers" aria-label="Show Hidden Containers" aria-pressed="false"><i class="fa fa-eye-slash"></i></button>
+    <button type="button" id="cui-dk-toggle-all" class="cui-dk-tbicon" title="Collapse All Stacks" aria-label="Collapse All Stacks"><i class="fa fa-compress"></i></button>
   </div>
 
   <div class="cui-dk-attention" id="cui-dk-attention" hidden></div>

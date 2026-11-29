@@ -44,6 +44,10 @@
   let query = "";
   let filter = store.get("cui-nw-filter", "all");
   const collapsed = new Set(store.get("cui-nw-collapsed", ["stack", "builtin"]));
+  // Show Hidden: the Containers view's setting (docker.js, same key). Off: containers labelled
+  // custom-ui.hide=true leave the member lists, counts and stack chips, and a stack or shared
+  // network used only by hidden containers is not listed.
+  let showHidden = store.get("cui-dk-show-hidden", false) === true;
   const expanded = new Set();
 
   // ---- traffic: In / Out per network (api nw_io_all every 3 s while the tab is on screen),
@@ -121,7 +125,7 @@
       if (t && t.textContent !== txt) t.textContent = txt;
     };
     const sums = new Map();
-    for (const n of data.networks) {
+    for (const n of viewNets()) {
       const r = ioRate.get(n.id);
       set(`${n.id}:i`, r?.i || 0, !!r);
       set(`${n.id}:o`, r?.o || 0, !!r);
@@ -193,6 +197,25 @@
     }
   }
 
+  // the networks as this view shows them (hidden members removed while Show Hidden is off)
+  const viewNets = () => {
+    if (showHidden) return data.networks;
+    const out = [];
+    for (const n of data.networks) {
+      const containers = n.containers.filter((c) => !c.hidden);
+      // a stack or shared network only hidden containers use is hidden too; Docker's own
+      // networks and the host ones (macvlan / ipvlan) stay, with their member list filtered
+      if (n.containers.length && !containers.length && (n.kind === "stack" || n.kind === "shared")) continue;
+      if (containers.length === n.containers.length) {
+        out.push(n);
+        continue;
+      }
+      const users = [...new Set(containers.map((c) => c.project || c.name))].sort();
+      out.push({ ...n, containers, users });
+    }
+    return out;
+  };
+
   const matches = (n) => {
     if (filter === "used" && !n.containers.length) return false;
     if (filter === "unused" && n.containers.length) return false;
@@ -206,8 +229,9 @@
     if (!data) return;
     const rows = [];
     let shown = 0;
+    const nets = viewNets();
     for (const [kind, label, hint, icon] of KINDS) {
-      const all = data.networks.filter((n) => n.kind === kind);
+      const all = nets.filter((n) => n.kind === kind);
       const list = all.filter(matches);
       if (!list.length) continue;
       shown += list.length;
@@ -323,9 +347,31 @@
     if (!allClosed) for (const [k] of KINDS) collapsed.add(k);
     store.set("cui-nw-collapsed", [...collapsed]);
     const btn = e.currentTarget;
-    btn.querySelector(".cui-dk-lbl").textContent = allClosed ? "Collapse All" : "Expand All";
+    const label = allClosed ? "Collapse All Networks" : "Expand All Networks";
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
     btn.querySelector("i").className = `fa ${allClosed ? "fa-compress" : "fa-expand"}`;
-    fitToolbar(toolbar);
+    render();
+  });
+
+  // Show Hidden: the same eye as on the Containers view, one setting for both
+  const hiddenBtn = document.querySelector("#cui-nw .cui-dk-hidden-btn");
+  function paintHiddenButton() {
+    if (!hiddenBtn) return;
+    const label = showHidden ? "Hide Hidden Containers" : "Show Hidden Containers";
+    hiddenBtn.title = label;
+    hiddenBtn.setAttribute("aria-label", label);
+    hiddenBtn.setAttribute("aria-pressed", String(showHidden));
+    hiddenBtn.querySelector("i").className = `fa ${showHidden ? "fa-eye" : "fa-eye-slash"}`;
+  }
+  paintHiddenButton();
+  hiddenBtn?.addEventListener("click", () => {
+    store.set("cui-dk-show-hidden", !showHidden);
+    document.dispatchEvent(new CustomEvent("cui-show-hidden", { detail: !showHidden }));
+  });
+  document.addEventListener("cui-show-hidden", (e) => {
+    showHidden = e.detail === true;
+    paintHiddenButton();
     render();
   });
 

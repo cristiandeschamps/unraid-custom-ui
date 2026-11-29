@@ -24,7 +24,8 @@ $cui_v = @filemtime("$docroot/plugins/unraid-custom-ui/docker/networks.js") ?: t
     </div>
     <span class="cui-nw-gap"></span>
     <button type="button" id="cui-nw-create-btn" title="Create Network"><i class="fa fa-plus"></i><span class="cui-dk-lbl">Create Network</span></button>
-    <button type="button" id="cui-nw-toggle-all" title="Collapse / Expand All Networks"><i class="fa fa-compress"></i><span class="cui-dk-lbl">Collapse All</span></button>
+    <button type="button" class="cui-dk-tbicon cui-dk-hidden-btn" title="Show Hidden Containers" aria-label="Show Hidden Containers" aria-pressed="false"><i class="fa fa-eye-slash"></i></button>
+    <button type="button" id="cui-nw-toggle-all" class="cui-dk-tbicon" title="Collapse All Networks" aria-label="Collapse All Networks"><i class="fa fa-compress"></i></button>
   </div>
 
   <form class="cui-dk-card cui-nw-create" id="cui-nw-create" hidden autocomplete="off">

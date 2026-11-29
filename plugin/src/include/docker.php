@@ -207,6 +207,7 @@ function cui_dk_list(): array {
             'update'   => isset($i['updated']) && $i['updated'] !== 'undef' ? (string)$i['updated'] : null,
             'template' => $i['template'] ?: null,
             'shell'    => $i['shell'] ?: null,
+            'hidden'   => cui_dk_hidden($l),
         ];
     }
     cui_dk_icon_map($icons);
@@ -781,6 +782,12 @@ function cui_nw_io_all(): array {
 // whether it may be deleted here: never the built-in ones, the ones attached to the host
 // (macvlan / ipvlan: Unraid's custom networks), a stack's own network (Compose Down
 // removes it) or one any container still uses.
+// Label custom-ui.hide=true (also yes / 1 / on): the Containers and Networks views leave the
+// container out until "Show Hidden" is on. A display choice, not access control.
+function cui_dk_hidden(array $labels): bool {
+    return in_array(strtolower(trim((string)($labels['custom-ui.hide'] ?? ''))), ['true', 'yes', '1', 'on'], true);
+}
+
 const CUI_NW_BUILTIN = ['bridge', 'host', 'none'];
 
 function cui_nw_list(): array {
@@ -794,6 +801,7 @@ function cui_nw_list(): array {
                 'ip' => ($n['IPAddress'] ?? '') ?: null, 'prefix' => $n['IPPrefixLen'] ?? null,
                 'mac' => ($n['MacAddress'] ?? '') ?: null, 'aliases' => array_values(array_filter((array)($n['Aliases'] ?? []))),
                 'project' => $c['Labels']['com.docker.compose.project'] ?? null,
+                'hidden' => cui_dk_hidden($c['Labels'] ?? []),
             ];
         }
     }

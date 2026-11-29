@@ -3371,6 +3371,13 @@ html.Theme--black {
   color: #ffb340;
 }
 
+.Theme--black .cui-dk .cui-dk-toolbar > button.cui-dk-hidden-alert {
+  background: rgba(255, 159, 10, 0.16);
+}
+.Theme--black .cui-dk .cui-dk-toolbar > button.cui-dk-hidden-alert i {
+  color: #ffb340;
+}
+
 .Theme--black .cui-dk button.cui-dk-alert {
   border-radius: var(--fg-radius-button);
   border-color: transparent;

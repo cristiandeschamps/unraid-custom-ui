@@ -24,6 +24,7 @@
   const LS_COLLAPSED = "cui-dk-collapsed";
   const LS_FILTER = "cui-dk-filter";
   const LS_SOURCE = "cui-dk-source";
+  const LS_SHOW_HIDDEN = "cui-dk-show-hidden"; // shared with the Networks view (networks.js)
   const store = {
     get(k, d) {
       try {
@@ -65,6 +66,10 @@
   let source = store.get(LS_SOURCE, "all");
   let sort = store.get("cui-dk-sort", { key: "name", dir: "asc" });
   let query = "";
+  // containers labelled custom-ui.hide=true stay out of the view (rows, counts, stack meters,
+  // the attention bar) until Show Hidden is on; remembered per browser
+  let showHidden = store.get(LS_SHOW_HIDDEN, false) === true;
+  const inView = (c) => showHidden || !c.hidden;
 
   // ---- helpers ------------------------------------------------------------------------
   // Escaping is the only defence here (a plugin cannot add a Content-Security-Policy to the
@@ -287,6 +292,7 @@
   const groupName = (c) =>
     c.project || (c.pelican ? "Pelican Servers" : c.manager === "dockerman" ? "Unraid Templates" : "Standalone");
   const matches = (c) => {
+    if (!inView(c)) return false;
     if (source !== "all" && c.origin !== source) return false;
     if (filter === "running" && c.state !== "running") return false;
     if (filter === "stopped" && c.state === "running") return false;
@@ -321,6 +327,7 @@
   const groups = () => {
     const map = new Map();
     for (const c of data.containers) {
+      if (!inView(c)) continue;
       const g = groupName(c);
       if (!map.has(g)) map.set(g, []);
       map.get(g).push(c);
@@ -443,15 +450,16 @@
     fitStates();
     if (typeof markActive === "function") markActive();
     for (const id of expanded) if (tabOf.get(id) === "logs" && typeof paintLogs === "function") paintLogs(id, true);
-    const alerts = data.containers.map((c) => [c, attention(c)]).filter(([, a]) => a);
+    const alerts = data.containers.filter(inView).map((c) => [c, attention(c)]).filter(([, a]) => a);
+    paintHiddenButton();
     const bar = $("cui-dk-attention");
     bar.hidden = !alerts.length;
     bar.innerHTML = alerts.length
       ? `<i class="fa fa-exclamation-triangle"></i><strong>${alerts.length} need${alerts.length > 1 ? "" : "s"} attention</strong>` +
         alerts.map(([c, a]) => `<button type="button" class="cui-dk-alert" data-go="${esc(c.id)}"><b>${esc(c.name)}</b> ${esc(a)}</button>`).join("")
       : "";
-    const total = data.containers.length;
-    const run = data.containers.filter((c) => c.state === "running").length;
+    const total = data.containers.filter(inView).length;
+    const run = data.containers.filter((c) => inView(c) && c.state === "running").length;
     $("cui-dk-counts").textContent = `${run} Running · ${total - run} Stopped${shown !== total ? ` · ${shown} Shown` : ""}`;
   }
 
@@ -535,7 +543,7 @@
     if (!data || !ioPrev) return;
     const sums = new Map();
     for (const c of data.containers) {
-      if (c.state !== "running") continue;
+      if (c.state !== "running" || !inView(c)) continue;
       const io = ioRate.get(c.id);
       const r = io?.r || 0;
       const w = io?.w || 0;
@@ -560,7 +568,7 @@
     let maxUsed = 0;
     for (const c of data.containers) {
       const s = stats.get(c.id);
-      if (!s) continue;
+      if (!s || !inView(c)) continue;
       maxUsed = Math.max(maxUsed, s.used);
       const g = groupName(c);
       const sum = sums.get(g) || { cpu: 0, used: 0 };
@@ -797,7 +805,7 @@
   let srcKey = "";
   function paintSources() {
     if (!srcBox || !data) return;
-    const present = Object.keys(SOURCES).filter((k) => data.containers.some((c) => c.origin === k));
+    const present = Object.keys(SOURCES).filter((k) => data.containers.some((c) => inView(c) && c.origin === k));
     if (source !== "all" && !present.includes(source)) {
       source = "all";
       store.set(LS_SOURCE, source);
@@ -832,9 +840,36 @@
     if (!allClosed) for (const n of names) collapsed.add(n);
     store.set(LS_COLLAPSED, [...collapsed]);
     const btn = e.currentTarget;
-    btn.querySelector(".cui-dk-lbl").textContent = allClosed ? "Collapse All" : "Expand All";
+    const label = allClosed ? "Collapse All Stacks" : "Expand All Stacks";
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
     btn.querySelector("i").className = `fa ${allClosed ? "fa-compress" : "fa-expand"}`;
-    fitToolbar(toolbar);
+    render();
+  });
+
+  // Show Hidden (eye icon, left of Collapse All): one setting for this view and the Networks
+  // view. While hidden containers are hidden and one of them needs attention, the icon turns
+  // the warning colour (its name stays out of the attention bar).
+  const hiddenBtn = document.querySelector("#cui-dk .cui-dk-hidden-btn");
+  function paintHiddenButton() {
+    if (!hiddenBtn || !data) return;
+    const alert = !showHidden && data.containers.some((c) => c.hidden && attention(c));
+    const label = showHidden ? "Hide Hidden Containers" : alert ? "Show Hidden Containers (One Needs Attention)" : "Show Hidden Containers";
+    hiddenBtn.classList.toggle("cui-dk-hidden-alert", alert);
+    hiddenBtn.setAttribute("aria-pressed", String(showHidden));
+    if (hiddenBtn.title !== label) {
+      hiddenBtn.title = label;
+      hiddenBtn.setAttribute("aria-label", label);
+    }
+    hiddenBtn.querySelector("i").className = `fa ${showHidden ? "fa-eye" : "fa-eye-slash"}`;
+  }
+  hiddenBtn?.addEventListener("click", () => {
+    store.set(LS_SHOW_HIDDEN, !showHidden);
+    document.dispatchEvent(new CustomEvent("cui-show-hidden", { detail: !showHidden }));
+  });
+  document.addEventListener("cui-show-hidden", (e) => {
+    showHidden = e.detail === true;
+    paintSources();
     render();
   });
 
