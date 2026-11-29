@@ -35,6 +35,8 @@ function cui_settings_post(): array {
                 foreach (['DOCKER_VIEW', 'DOCKER_HIDE_UNRAID', 'DOCKER_HIDE_COMPOSE', 'DOCKER_HIDE_NETWORKS'] as $key) {
                     $cfg[$key] = ($_POST[$key] ?? 'no') === 'yes' ? 'yes' : 'no';
                 }
+                $cui_err = cui_hide_rules_save((string)($_POST['HIDE_LABELS'] ?? ''));
+                if ($cui_err !== '') break; // nothing saved: the form shows what was wrong
                 cui_save_cfg($cfg);
                 $cui_msg = 'Docker options saved.';
                 break;

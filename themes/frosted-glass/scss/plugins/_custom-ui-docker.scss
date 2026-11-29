@@ -204,6 +204,16 @@ $menu-padding: 6px;
   color: #ffb340;
 }
 
+// Show Hidden (eye) while a hidden container needs attention: the attention bar's orange
+// tint and text colour, so it reads as the same alert
+.Theme--black .cui-dk .cui-dk-toolbar > button.cui-dk-hidden-alert {
+  background: rgb(255 159 10 / 16%);
+
+  i {
+    color: #ffb340;
+  }
+}
+
 .Theme--black .cui-dk button.cui-dk-alert {
   @include m.glass-control;
   text-transform: none; // sentences, not the buttons' small caps

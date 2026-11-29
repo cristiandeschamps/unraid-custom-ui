@@ -96,15 +96,28 @@
   gap: 2px;
 }
 .cui-dk-filter button,
-#cui-dk-toggle-all,
 .cui-dk-toolbar > button {
   margin: 0; /* Unraid's 10px button margins made the Networks bar 20px taller */
 }
 #cui-nw-create-btn {
   margin-left: auto;
 }
-#cui-dk-toggle-all {
+/* the icon buttons at the right end: Show Hidden, then Collapse All (on the Networks page
+   they follow Create Network, which already sits on the right) */
+#cui-dk .cui-dk-hidden-btn {
   margin-left: auto;
+}
+/* icon-only toolbar buttons (Show Hidden, Collapse All): square, name in the tooltip */
+.cui-dk-toolbar > button.cui-dk-tbicon {
+  min-width: 0;
+  width: 34px;
+  padding-inline: 0;
+  justify-content: center;
+  gap: 0;
+}
+/* hidden containers need attention while they are hidden: the icon takes the warning colour */
+.cui-dk-toolbar > button.cui-dk-hidden-alert i {
+  color: var(--cui-dk-warn);
 }
 
 /* table */

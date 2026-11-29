@@ -21,6 +21,23 @@
 To try the newest theme before it is released, click **Sync Preview** (it follows `main`)
 and switch preview on for your browser in **Settings > Custom UI**.
 
+## Hiding Containers
+
+Add the label `custom-ui.hide=true` to a container (Compose: under the service's `labels:`;
+Unraid template: `--label custom-ui.hide=true` in **Extra Parameters**) and recreate it. The
+Containers and Networks views then leave it out: its row, the counts, its stack's meters, the
+attention bar, the network member lists, and a stack or shared network only hidden containers
+use (Docker's own networks and host networks stay, without the hidden members). The eye
+icon left of Collapse All shows them again (remembered per browser, one setting for both
+views); it turns orange when a hidden container needs attention. Useful for helper
+containers you rarely look at, and for screenshots. It only changes what is displayed: it is
+not access control, and stack actions still apply to the whole stack.
+
+Containers you already tag for other tools can be hidden too: **Settings > Custom UI >
+Docker > Also Hide Containers With** takes one label per line, `key` (hidden when its value
+is true / yes / 1 / on, e.g. `glance.hide`) or `key=value` (exact value, e.g. a Portainer
+hide label such as `com.portainer.hide=true`).
+
 ## Build From Source
 
 1. Tell the scripts which server to use: `echo tower > .unraid-host` (your server's SSH
