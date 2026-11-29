@@ -289,6 +289,13 @@ $tab-h: 26px;
   }
 }
 
+// sticky column headers (Custom UI pins them under the top bar): the table header's grey on a
+// solid dark base (rows scroll under it: any transparency let their text show through). No
+// backdrop-filter: blur over the scrolling table made the Docker page slow (perf lesson).
+.Theme--black .cui-dk .cui-dk-table > thead > tr > th {
+  background: linear-gradient(rgb(120 120 120 / 30%), rgb(120 120 120 / 30%)), rgb(14 16 22);
+}
+
 // host summary (CPU · Memory · Docker Data · counts): its own wide glass panel, like the
 // toolbar under it. 8px / 14px padding around label + meter: 55px tall.
 .Theme--black .cui-dk .cui-dk-summary {

@@ -3462,6 +3462,10 @@ html.Theme--black {
   border-radius: var(--fg-radius-table);
 }
 
+.Theme--black .cui-dk .cui-dk-table > thead > tr > th {
+  background: linear-gradient(rgba(120, 120, 120, 0.3), rgba(120, 120, 120, 0.3)), rgb(14, 16, 22);
+}
+
 .Theme--black .cui-dk .cui-dk-summary {
   position: relative;
   border-radius: var(--fg-radius-panel);

@@ -21,6 +21,31 @@
   const root = $("cui-dk");
   const shown = () => !document.hidden && root.getClientRects().length > 0;
 
+  // sticky column headers (docker.css): they stop under Unraid's top bar when it stays on
+  // screen. Its height, from the element that sticks (theme-dependent); 0 when nothing does.
+  // Same code in docker.js and networks.js (either view can be on the page alone).
+  const setStickyTop = () => {
+    let top = 0;
+    const menu = document.getElementById("menu");
+    for (let el = menu; el && el !== document.body; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if (cs.position === "sticky" || cs.position === "fixed") {
+        // the bottom of the menu's content (without its bottom padding, which rows would show
+        // through: 12px under Frosted Glass's nav bar), measured from the element that sticks
+        const pad = parseFloat(getComputedStyle(menu).paddingBottom) || 0;
+        top = Math.round((parseFloat(cs.top) || 0) + menu.getBoundingClientRect().bottom - pad - el.getBoundingClientRect().top);
+        break;
+      }
+    }
+    document.documentElement.style.setProperty("--cui-dk-sticky-top", `${top}px`);
+  };
+  setStickyTop();
+  window.addEventListener("resize", setStickyTop, { passive: true });
+  // Unraid's page wrapper (.content, overflow-x: auto for old wide pages) is a scroll box: a
+  // sticky header would stick inside it, not to the window. On this page it stops being one.
+  document.getElementById("cui-dk")?.closest(".content")?.classList.add("cui-dk-sticky-host");
+  document.getElementById("cui-nw")?.closest(".content")?.classList.add("cui-dk-sticky-host");
+
   const LS_COLLAPSED = "cui-dk-collapsed";
   const LS_FILTER = "cui-dk-filter";
   const LS_SOURCE = "cui-dk-source";
