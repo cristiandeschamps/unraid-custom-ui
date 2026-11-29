@@ -33,6 +33,11 @@ views); it turns orange when a hidden container needs attention. Useful for help
 containers you rarely look at, and for screenshots. It only changes what is displayed: it is
 not access control, and stack actions still apply to the whole stack.
 
+Containers you already tag for other tools can be hidden too: **Settings > Custom UI >
+Docker > Also Hide Containers With** takes one label per line, `key` (hidden when its value
+is true / yes / 1 / on, e.g. `glance.hide`) or `key=value` (exact value, e.g. a Portainer
+hide label such as `com.portainer.hide=true`).
+
 ## Build From Source
 
 1. Tell the scripts which server to use: `echo tower > .unraid-host` (your server's SSH

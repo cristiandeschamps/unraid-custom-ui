@@ -2,6 +2,8 @@
 - Hide containers: label `custom-ui.hide=true` keeps a container out of the Containers and
   Networks views; the eye icon in the toolbar shows hidden containers (remembered per browser)
   and turns orange when one of them needs attention.
+- Labels other tools use (e.g. `glance.hide`, a Portainer hide label) can hide containers too:
+  Settings > Custom UI > Docker > Also Hide Containers With.
 - Collapse All is an icon now (its state in the tooltip).
 
 ### 2026.11.29

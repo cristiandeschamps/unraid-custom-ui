@@ -782,10 +782,17 @@ function cui_nw_io_all(): array {
 // whether it may be deleted here: never the built-in ones, the ones attached to the host
 // (macvlan / ipvlan: Unraid's custom networks), a stack's own network (Compose Down
 // removes it) or one any container still uses.
-// Label custom-ui.hide=true (also yes / 1 / on): the Containers and Networks views leave the
-// container out until "Show Hidden" is on. A display choice, not access control.
+// Label custom-ui.hide=true (also yes / 1 / on), or one of the extra rules in Settings >
+// Custom UI > Docker (cui_hide_rules): the Containers and Networks views leave the container
+// out until "Show Hidden" is on. A display choice, not access control.
 function cui_dk_hidden(array $labels): bool {
-    return in_array(strtolower(trim((string)($labels['custom-ui.hide'] ?? ''))), ['true', 'yes', '1', 'on'], true);
+    $truthy = fn($v) => in_array(strtolower(trim((string)$v)), ['true', 'yes', '1', 'on'], true);
+    if ($truthy($labels['custom-ui.hide'] ?? '')) return true;
+    foreach (cui_hide_rules() as [$key, $value]) {
+        if (!array_key_exists($key, $labels)) continue;
+        if ($value === null ? $truthy($labels[$key]) : (string)$labels[$key] === $value) return true;
+    }
+    return false;
 }
 
 const CUI_NW_BUILTIN = ['bridge', 'host', 'none'];

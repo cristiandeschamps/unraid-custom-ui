@@ -96,6 +96,41 @@ const CUI_KOMODO_FILE = CUI_FLASH . '/komodo.key';
 // Pelican client API key: root-only file on the flash, never sent to the browser
 const CUI_PELICAN_FILE = CUI_FLASH . '/pelican.key';
 
+// Extra labels that hide a container on the Containers / Networks views, besides the built-in
+// custom-ui.hide=true (labels other tools already use: glance.hide=true, a Portainer hide
+// label...). One rule per line: `key` (the value must be true / yes / 1 / on) or `key=value`
+// (exact value). Kept in its own file: the .cfg cannot hold "=" or separators.
+const CUI_HIDE_LABELS_FILE = CUI_FLASH . '/hide-labels.txt';
+const CUI_HIDE_RULE = '~^([A-Za-z0-9][A-Za-z0-9._/-]{0,127})(?:=([A-Za-z0-9._:/@+-]{0,128}))?$~';
+const CUI_HIDE_MAX = 20;
+
+// [[key, value|null], ...] from the file (invalid lines skipped)
+function cui_hide_rules(): array {
+    static $rules = null;
+    if ($rules !== null) return $rules;
+    $rules = [];
+    foreach (preg_split('/\R/', (string)@file_get_contents(CUI_HIDE_LABELS_FILE)) as $line) {
+        if (preg_match(CUI_HIDE_RULE, trim($line), $m)) $rules[] = [$m[1], isset($m[2]) ? $m[2] : null];
+        if (count($rules) >= CUI_HIDE_MAX) break;
+    }
+    return $rules;
+}
+
+// save the rules typed in the settings (one per line); returns '' or an error, nothing saved on error
+function cui_hide_rules_save(string $text): string {
+    $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', $text)), fn($l) => $l !== ''));
+    if (count($lines) > CUI_HIDE_MAX) return 'At most ' . CUI_HIDE_MAX . ' labels.';
+    foreach ($lines as $l) {
+        if (!preg_match(CUI_HIDE_RULE, $l)) return "Not a label rule: '" . substr($l, 0, 60) . "' (use key or key=value: letters, digits and . _ / -)";
+    }
+    if (!$lines) {
+        @unlink(CUI_HIDE_LABELS_FILE);
+        return '';
+    }
+    file_put_contents(CUI_HIDE_LABELS_FILE, implode("\n", $lines) . "\n");
+    return '';
+}
+
 function cui_cfg(): array {
     $cfg = CUI_DEFAULTS;
     $file = CUI_FLASH . '/unraid-custom-ui.cfg';

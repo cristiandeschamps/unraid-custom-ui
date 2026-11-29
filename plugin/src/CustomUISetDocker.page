@@ -37,6 +37,12 @@ _(Hide The Plugin's Networks Tab)_:
   <span class="cui-dim">Hides the Docker Networks plugin's "Networks" tab: our Networks tab lists, creates and deletes
   networks. "Attach Containers" in a network's menu still opens the plugin's tab when needed.</span>
 
+_(Also Hide Containers With)_:
+: <textarea name="HIDE_LABELS" rows="3" spellcheck="false" autocomplete="off" placeholder="glance.hide&#10;com.portainer.hide=true"><?= $h(implode("\n", array_map(fn($r) => $r[1] === null ? $r[0] : "$r[0]=$r[1]", cui_hide_rules()))) ?></textarea>
+  <span class="cui-dim">Containers labelled <code>custom-ui.hide=true</code> are left out of the Containers and Networks views
+  until the eye icon is on. Labels other tools use can hide them too: one per line, <code>key</code> (value true / yes / 1 / on)
+  or <code>key=value</code> (exact value).</span>
+
 &nbsp;
 : <input type="submit" value="_(Apply)_">
 
