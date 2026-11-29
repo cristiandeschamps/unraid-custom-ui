@@ -297,7 +297,7 @@
 
   // ---- grouping + filtering -------------------------------------------------------------
   const groupName = (c) =>
-    c.project || (c.pelican ? "Pelican Servers" : c.manager === "dockerman" ? "Unraid Templates" : "Standalone");
+    c.project || (c.pelican ? "Pelican Game Servers" : c.manager === "dockerman" ? "Unraid Templates" : "Standalone");
   const matches = (c) => {
     if (!inView(c)) return false;
     if (source !== "all" && c.origin !== source) return false;
