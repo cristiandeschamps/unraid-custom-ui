@@ -11,7 +11,7 @@
 #                                 versions with strcmp, see AGENTS.md). Writes
 #                                 dist/unraid-custom-ui.plg and dist/unraid-custom-ui-VERSION.txz,
 #                                 both assets of the GitHub release tagged vVERSION. Normally run
-#                                 by tools/release-draft.sh (workflow Release Draft), not by hand.
+#                                 by tools/release-draft.sh (workflow "PR: Merged"), not by hand.
 #
 # Servers check the plugin URL https://github.com/<repo>/releases/latest/download/<name>.plg,
 # which GitHub redirects to the .plg of the latest published release (Unraid's wget follows

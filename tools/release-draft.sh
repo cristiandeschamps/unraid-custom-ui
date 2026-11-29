@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Keep the next release ready as a GitHub draft. Run on every push to main by the workflow
-# .github/workflows/release-draft.yml (or by hand: DRY_RUN=1 tools/release-draft.sh shows what
+# Keep the next release ready as a GitHub draft. Run after every merge to main by the workflow
+# .github/workflows/on-pull-request-close.yml (or by hand: DRY_RUN=1 tools/release-draft.sh shows what
 # it would do without touching the releases). Publishing the draft on GitHub is the release.
 #
 # - version: today's date (America/Toronto), YYYY.MM.DD, with a, b, ... when that date is
@@ -15,7 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 repo="${GITHUB_REPOSITORY:-cristiandeschamps/unraid-custom-ui}"
-sha="${GITHUB_SHA:-$(git rev-parse HEAD)}"
+sha="${RELEASE_SHA:-${GITHUB_SHA:-$(git rev-parse HEAD)}}" # the merge commit (RELEASE_SHA from the workflow)
 name="unraid-custom-ui"
 dry="${DRY_RUN:-}"
 

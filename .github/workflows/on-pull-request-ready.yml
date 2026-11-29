@@ -1,0 +1,28 @@
+# Pull request opened / updated / reopened / marked ready: the code checks (required to merge).
+# Draft pull requests are skipped until they are marked ready for review.
+name: "PR: Ready for review"
+run-name: "PR: Checked for @${{ github.actor }} (#${{ github.event.pull_request.number }})"
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+# A newer push to the same pull request cancels the run still going
+concurrency:
+  group: ${{ github.ref_name }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+# No token permissions by default: each job lists the ones it uses
+permissions: {}
+
+jobs:
+  check:
+    name: "Check"
+    if: github.event.pull_request.draft == false
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_check.yml
