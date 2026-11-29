@@ -7,16 +7,17 @@
 #                                 .unraid-host): the .txz is copied to where the .plg
 #                                 expects it, so nothing is downloaded
 #   ./build.sh release VERSION    VERSION = YYYY.MM.DD, or YYYY.MM.DDa, b ... for another
-#                                 release the same day. Writes plugin/unraid-custom-ui.plg
-#                                 (commit it: it is the plugin URL) and
+#                                 release the same day (never SemVer: Unraid compares plugin
+#                                 versions with strcmp, see AGENTS.md). Writes
+#                                 plugin/unraid-custom-ui.plg (it is the plugin URL) and
 #                                 dist/unraid-custom-ui-VERSION.txz (attach it to the GitHub
-#                                 release tagged VERSION). Add the notes to CHANGES.md first.
+#                                 release tagged vVERSION). Add the notes to CHANGES.md first.
 #
 # Release order matters (the .plg points at the release's .txz by URL and SHA256):
 #   1. build.sh release VERSION
-#   2. create the GitHub release tagged VERSION and attach dist/unraid-custom-ui-VERSION.txz
-#   3. only then commit and push plugin/unraid-custom-ui.plg to main (servers check that URL
-#      for updates: pushed first, every update check would get a 404 on the package)
+#   2. create the GitHub release tagged vVERSION and attach dist/unraid-custom-ui-VERSION.txz
+#   3. only then merge plugin/unraid-custom-ui.plg into main through a pull request (servers
+#      check that URL for updates: merged first, every update check would 404 on the package)
 #
 # CUI_REPO overrides the public repository (owner/name) the URLs point to.
 set -euo pipefail
@@ -93,7 +94,7 @@ EOF
 
 <!-- The package: downloaded from the GitHub release unless already on the flash drive. -->
 <FILE Name="&pluginLOC;/$txz">
-<URL>&gitURL;/releases/download/&version;/$txz</URL>
+<URL>&gitURL;/releases/download/v&version;/$txz</URL>
 <SHA256>$sha</SHA256>
 </FILE>
 
