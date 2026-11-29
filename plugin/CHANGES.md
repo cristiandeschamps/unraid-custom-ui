@@ -1,5 +1,7 @@
-### 2026.11.27
-- First public release of Custom UI (plugin id unraid-custom-ui).
+### 2026.11.29
+- First public release of Custom UI (plugin id unraid-custom-ui), with the Frosted Glass theme
+  for Unraid's black display theme. After installing: set Display to black, then
+  Settings > Custom UI > Sources > Sync Live (the theme source is preset to this release).
 - Themes: live and per-browser preview channels, version history with restore, GitHub sync
   (both files from one commit), your own CSS / JS with an editor.
 - Wallpaper: default image (NASA, ESA, CSA, STScI; CC BY 4.0), your own images (copied to

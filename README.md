@@ -10,6 +10,19 @@
 
 ## Install
 
+1. In Unraid, **Plugins > Install Plugin**, paste
+   `https://raw.githubusercontent.com/cristiandeschamps/unraid-custom-ui/main/plugin/unraid-custom-ui.plg`
+   and click **Install**.
+2. Set Unraid's display theme to **black** (**Settings > Display Settings**).
+3. Open **Settings > Custom UI > Sources** and click **Sync Live**: the plugin downloads the
+   Frosted Glass theme released with your plugin version from this repository (the
+   repository, file paths and live ref are filled in already). Reload the page.
+
+To try the newest theme before it is released, click **Sync Preview** (it follows `main`)
+and switch preview on for your browser in **Settings > Custom UI**.
+
+## Build From Source
+
 1. Tell the scripts which server to use: `echo tower > .unraid-host` (your server's SSH
    host; the file is git-ignored), or set `UNRAID_HOST`.
    Build and install the plugin: `plugin/build.sh install`.

@@ -59,6 +59,13 @@ mkdir -p "$root/defaults"
 tar -C src --exclude=./assets -cf - . | tar -C "$root" -xf -
 cp src/assets/cosmic-cliffs.jpg "$root/defaults/" # copied to the flash drive when missing
 cp NOTICE "$root/NOTICE"
+# defaults that name this build: the repository the theme syncs from, and in a release the
+# version (a fresh install's live ref becomes its tag, see CUI_RELEASE in lib.php)
+lib="$root/include/lib.php"
+grep -q "^const CUI_RELEASE = '';" "$lib" && grep -q "'cristiandeschamps/unraid-custom-ui'" "$lib" \
+  || { echo "error: lib.php defaults not found (CUI_RELEASE / GH_REPO)" >&2; exit 1; }
+sed -i "s#'cristiandeschamps/unraid-custom-ui'#'$repo'#" "$lib"
+[[ "$mode" == release ]] && sed -i "s#^const CUI_RELEASE = '';#const CUI_RELEASE = '$version';#" "$lib"
 chmod 755 "$root/scripts/deploy.php"
 # reproducible: fixed owner, order, dates and modes, so the same sources give the same SHA256
 # only the plugin folder (extracting usr/ at / would reset system folders' permissions)
