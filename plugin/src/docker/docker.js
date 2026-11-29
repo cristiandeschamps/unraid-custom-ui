@@ -66,8 +66,9 @@
   let source = store.get(LS_SOURCE, "all");
   let sort = store.get("cui-dk-sort", { key: "name", dir: "asc" });
   let query = "";
-  // containers labelled custom-ui.hide=true stay out of the view (rows, counts, stack meters,
-  // the attention bar) until Show Hidden is on; remembered per browser
+  // containers labelled custom-ui.hide=true stay out of the view (rows, stack meters, the
+  // attention bar; the Running / Stopped totals still count them) until Show Hidden is on;
+  // remembered per browser
   let showHidden = store.get(LS_SHOW_HIDDEN, false) === true;
   const inView = (c) => showHidden || !c.hidden;
 
@@ -475,9 +476,12 @@
       ? `<i class="fa fa-exclamation-triangle"></i><strong>${alerts.length} need${alerts.length > 1 ? "" : "s"} attention</strong>` +
         alerts.map(([c, a]) => `<button type="button" class="cui-dk-alert" data-go="${esc(c.id)}"><b>${esc(c.name)}</b> ${esc(a)}</button>`).join("")
       : "";
-    const total = data.containers.filter(inView).length;
-    const run = data.containers.filter((c) => inView(c) && c.state === "running").length;
-    $("cui-dk-counts").textContent = `${run} Running · ${total - run} Stopped${shown !== total ? ` · ${shown} Shown` : ""}`;
+    // totals: every container, hidden ones included (hiding only takes rows off the list);
+    // "Shown" only when a filter or search narrows the list, never because of hidden ones
+    const total = data.containers.length;
+    const run = data.containers.filter((c) => c.state === "running").length;
+    const inViewTotal = data.containers.filter(inView).length;
+    $("cui-dk-counts").textContent = `${run} Running · ${total - run} Stopped${shown !== inViewTotal ? ` · ${shown} Shown` : ""}`;
   }
 
   // State pills: when the widest one doesn't fit its column, every pill shows only its
