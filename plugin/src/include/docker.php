@@ -190,7 +190,7 @@ function cui_dk_list(): array {
             'state'    => $state,
             'status'   => $status,
             'health'   => cui_dk_health($status),
-            'icon'     => cui_dk_icon_url((string)($c['Icon'] ?? ''), $c['Name'], $icons),
+            'icon'     => cui_dk_icon_for((string)($c['Icon'] ?? ''), $c['Name'], $repo, $l, $icons),
             'url'      => preg_match('~^https?://~i', (string)($c['Url'] ?? '')) ? $c['Url'] : null, // no javascript: or other schemes
             'manager'  => $c['Manager'] ?? null,
             'project'  => $l['com.docker.compose.project'] ?? null,
@@ -964,6 +964,121 @@ function cui_dk_pelican_power(string $uuid, string $signal): array {
 const CUI_DK_ICON_DIR = '/boot/config/plugins/unraid-custom-ui/icons';
 const CUI_DK_ICON_PX  = 64;
 const CUI_DK_ICON_DEFAULT = '/plugins/dynamix.docker.manager/images/question.png';
+
+// ---- icons from Dashboard Icons (homarr-labs/dashboard-icons, Apache 2.0) ---------------
+// A container without an icon gets the Dashboard Icons icon matching its image, compose
+// service, name or project (exact name or alias, then with trailing "-part"s dropped), else a
+// Font Awesome symbol that fits ("fa:<glyph>"). Icons already pointing at Dashboard Icons use
+// the variant made for dark backgrounds when there is one (lldap: dark text -> light text).
+// The index (metadata.json, ~1.3 MB) is fetched through jsDelivr once a week, kept compact in
+// the private RAM folder; a failed fetch is retried after an hour, the old index used meanwhile.
+const CUI_DI_CDN = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/';
+const CUI_DI_MAX_AGE = 7 * 86400;
+// images Dashboard Icons has no entry for, or matches badly: the icon (or symbol) that fits
+const CUI_DK_ICON_FITS = [
+    'litellm' => 'litlellm', 'mc-router' => 'minecraft', 'alpine-chrome' => 'chrome', 'yolks' => 'pelican-panel',
+    'socat' => 'fa:exchange', 'ofelia' => 'fa:clock-o', 'timemachine' => 'fa:history', 'time-machine' => 'fa:history',
+];
+// last resort, by a word in the candidates: a generic symbol
+const CUI_DK_ICON_WORDS = [
+    '~(^|-)(db|database|postgres|pg|mysql|mariadb|mongo|sql)(-|$)~' => 'fa:database',
+    '~(^|-)(redis|cache|memcached?)(-|$)~' => 'fa:bolt',
+    '~(^|-)(proxy|router|gateway|tunnel)(-|$)~' => 'fa:exchange',
+    '~(^|-)(cron|scheduler|jobs?|worker|runner)(-|$)~' => 'fa:clock-o',
+    '~(^|-)(backup|sync)(-|$)~' => 'fa:history',
+];
+
+function cui_di_norm(string $s): string {
+    return trim(preg_replace('~[^a-z0-9]+~', '-', strtolower($s)), '-');
+}
+
+// ['n' => [name => file], 'a' => [alias => name]] or null when there is no index yet
+function cui_di_index(): ?array {
+    static $idx = false;
+    if ($idx !== false) return $idx;
+    $cache = cui_tmp('dashboard-icons.json');
+    $fail = cui_tmp('dashboard-icons.fail');
+    $fresh = is_file($cache) && time() - filemtime($cache) < CUI_DI_MAX_AGE;
+    if (!$fresh && !(is_file($fail) && time() - filemtime($fail) < 3600)) {
+        $ch = curl_init(CUI_DI_CDN . 'metadata.json');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+            CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 10, CURLOPT_USERAGENT => 'Unraid Custom UI',
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_NOPROGRESS => false,
+            CURLOPT_PROGRESSFUNCTION => fn($c, $dl, $got) => $got > 16 << 20 ? 1 : 0]);
+        $raw = curl_exec($ch);
+        $ok = curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200;
+        curl_close($ch);
+        $meta = $ok && is_string($raw) ? json_decode($raw, true) : null;
+        if (is_array($meta) && count($meta) > 100) {
+            $out = ['n' => [], 'a' => []];
+            foreach ($meta as $name => $m) {
+                $name = (string)$name;
+                if (!preg_match('~^[a-z0-9][a-z0-9-]*$~', $name) || !is_array($m)) continue;
+                $base = in_array($m['base'] ?? 'svg', ['svg', 'png', 'webp'], true) ? $m['base'] : 'svg';
+                $dark = (string)($m['colors']['dark'] ?? '');
+                $file = (preg_match('~^[a-z0-9][a-z0-9-]*$~', $dark) ? $dark : $name) . ".$base";
+                $out['n'][$name] = "$base/$file";
+                foreach ((array)($m['aliases'] ?? []) as $a) {
+                    $a = cui_di_norm((string)$a);
+                    if ($a !== '' && !isset($out['a'][$a])) $out['a'][$a] = $name;
+                }
+            }
+            file_put_contents($cache, json_encode($out));
+            @unlink($fail);
+        } else {
+            touch($fail);
+        }
+    }
+    $idx = is_file($cache) ? json_decode((string)file_get_contents($cache), true) : null;
+    if (!is_array($idx) || !isset($idx['n'])) $idx = null;
+    return $idx;
+}
+
+function cui_di_lookup(array $idx, string $q): ?string {
+    if (isset($idx['n'][$q])) return $q;
+    return $idx['a'][$q] ?? null;
+}
+
+// the icon a container shows: its own (Dashboard Icons ones switched to the dark-background
+// variant), else a match from Dashboard Icons, else a fitting symbol ("fa:<glyph>")
+function cui_dk_icon_for(string $src, string $name, string $repo, array $labels, array &$map): string {
+    static $auto = null;
+    $auto ??= cui_on(cui_cfg(), 'DOCKER_AUTO_ICONS');
+    $own = $src !== '' && $src !== CUI_DK_ICON_DEFAULT;
+    if ($own) {
+        if ($auto && preg_match('~^https://cdn\.jsdelivr\.net/gh/(?:homarr-labs|walkxcode)/dashboard-icons(?:@[\w.-]+)?/(?:svg|png|webp)/([a-z0-9-]+)\.(?:svg|png|webp)$~', $src, $m)
+            && ($idx = cui_di_index()) && isset($idx['n'][$m[1]])) {
+            $src = CUI_DI_CDN . $idx['n'][$m[1]];
+        }
+        return cui_dk_icon_url($src, $name, $map);
+    }
+    if (!$auto) return cui_dk_icon_url($src, $name, $map);
+    // candidates, most telling first: image name, compose service, container name, project, image owner
+    $parts = explode('/', preg_replace('~[:@].*$~', '', $repo));
+    $owner = count($parts) > 1 ? $parts[count($parts) - 2] : '';
+    $cands = [];
+    foreach ([end($parts), $labels['com.docker.compose.service'] ?? '', preg_replace('~[-_]\d+$~', '', $name),
+              $labels['com.docker.compose.project'] ?? '', in_array($owner, ['library', 'docker.io'], true) || str_contains($owner, '.') ? '' : $owner] as $c) {
+        $c = cui_di_norm((string)$c);
+        if ($c !== '' && !preg_match('~^[0-9a-f]{12,}$~', $c) && !in_array($c, $cands, true)) $cands[] = $c;
+    }
+    $idx = cui_di_index();
+    foreach ($cands as $c) {
+        $segs = explode('-', $c);
+        for ($k = count($segs); $k >= 1; $k--) {
+            $q = implode('-', array_slice($segs, 0, $k));
+            if ($k === 1 && strlen($q) < 3) break; // "ai", "om": too short to mean anything
+            $hit = CUI_DK_ICON_FITS[$q] ?? ($idx ? cui_di_lookup($idx, $q) : null);
+            if ($hit === null) continue;
+            if (str_starts_with($hit, 'fa:')) return $hit;
+            if ($idx && isset($idx['n'][$hit])) return cui_dk_icon_url(CUI_DI_CDN . $idx['n'][$hit], $name, $map);
+        }
+    }
+    foreach (CUI_DK_ICON_WORDS as $re => $glyph) {
+        foreach ($cands as $c) if (preg_match($re, $c)) return $glyph;
+    }
+    return 'fa:cube';
+}
 
 // key of one source (also its file name) and the map key -> source the icon action reads
 function cui_dk_icon_key(string $src): string {

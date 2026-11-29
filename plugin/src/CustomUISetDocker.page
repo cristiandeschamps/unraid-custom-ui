@@ -37,6 +37,12 @@ _(Hide The Plugin's Networks Tab)_:
   <span class="cui-dim">Hides the Docker Networks plugin's "Networks" tab: our Networks tab lists, creates and deletes
   networks. "Attach Containers" in a network's menu still opens the plugin's tab when needed.</span>
 
+_(Find Missing Icons)_:
+: <select name="DOCKER_AUTO_ICONS"><?= $opt('DOCKER_AUTO_ICONS', '') ?></select>
+  <span class="cui-dim">Containers without an icon get one from <a href="https://github.com/homarr-labs/dashboard-icons" target="_blank" rel="noopener">Dashboard Icons</a>,
+  matched by image, service or name (its index is downloaded once a week through jsDelivr), else a fitting symbol.
+  Icons already set that come from Dashboard Icons switch to their variant made for dark backgrounds.</span>
+
 _(Also Hide Containers With)_:
 : <textarea name="HIDE_LABELS" rows="3" spellcheck="false" autocomplete="off" placeholder="glance.hide&#10;com.portainer.hide=true"><?= $h(implode("\n", array_map(fn($r) => $r[1] === null ? $r[0] : "$r[0]=$r[1]", cui_hide_rules()))) ?></textarea>
   <span class="cui-dim">Containers labelled <code>custom-ui.hide=true</code> are left out of the Containers and Networks views

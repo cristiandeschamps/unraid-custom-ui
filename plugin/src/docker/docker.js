@@ -359,11 +359,13 @@
     },
     true,
   );
+  // order of the source buttons: Unraid's own templates first, then the managers added to it,
+  // and containers nothing manages last
   const SOURCES = {
-    komodo: { short: "Komodo", title: "Komodo Stack", img: LOGOS.komodo || null, fa: "fa-cogs" },
-    pelican: { short: "Pelican", title: "Pelican Game Servers (Wings)", img: LOGOS.pelican || null, fa: "fa-gamepad" },
     unraid: { short: "Unraid", title: "Unraid Templates", img: "/favicon.svg" },
     compose: { short: "Compose", title: "Unraid Compose Manager", fa: "fa-cubes" },
+    komodo: { short: "Komodo", title: "Komodo Stack", img: LOGOS.komodo || null, fa: "fa-cogs" },
+    pelican: { short: "Pelican", title: "Pelican Game Servers (Wings)", img: LOGOS.pelican || null, fa: "fa-gamepad" },
     cli: { short: "CLI", title: "Docker Compose (Outside Any Manager)", fa: "fa-terminal" },
     docker: { short: "Docker", title: "Plain Docker Container", fa: "fa-docker" },
   };
@@ -377,6 +379,14 @@
     if (!s) return "";
     const inner = s.img ? `<img src="${esc(s.img)}" alt=""${s.fa ? ` data-logo="${origin}"` : ""}>` : `<i class="fa ${s.fa}"></i>`;
     return `<span class="cui-dk-src cui-dk-src-${origin}" title="${s.title}">${inner}</span>`;
+  };
+
+  // container icon: an image, or a Font Awesome symbol when none was found ("fa:<glyph>")
+  const iconHtml = (c) => {
+    const fa = /^fa:([a-z0-9-]+)$/.exec(c.icon || "");
+    return fa
+      ? `<i class="fa fa-${fa[1]} cui-dk-icon cui-dk-icon-fa" aria-hidden="true"></i>`
+      : `<img class="cui-dk-icon" src="${esc(c.icon)}" alt="" loading="lazy">`;
   };
 
   // ---- render -----------------------------------------------------------------------------
@@ -414,7 +424,7 @@
         const nameHtml = c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${shown}</a>` : shown;
         rows.push(
           `<tr class="cui-dk-row${busy.has(c.id) ? " cui-dk-busy" : ""}${expanded.has(c.id) ? " cui-dk-open" : ""}" data-id="${esc(c.id)}">` +
-            `<td class="cui-dk-c-name"><img class="cui-dk-icon" src="${esc(c.icon)}" alt="" loading="lazy">` +
+            `<td class="cui-dk-c-name">${iconHtml(c)}` +
             `<span class="cui-dk-name">${nameHtml}</span></td>` +
             `<td class="cui-dk-c-state">${busy.has(c.id) ? `<i class="fa fa-circle-o-notch fa-spin cui-dk-spin"></i>${esc(busy.get(c.id))}` : `<span class="cui-dk-state cui-dk-${tone2}" title="${label} · click for details" data-detail="1"><span class="cui-dk-dot"></span><span class="cui-dk-state-t">${label}</span></span>`}</td>` +
             `<td class="cui-dk-c-rs">${c.restarts ? `<span class="cui-dk-restarts">${c.restarts}</span>` : `<span class="cui-dk-muted">0</span>`}</td>` +

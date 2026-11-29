@@ -5,6 +5,10 @@
 - Labels other tools use (e.g. `glance.hide`, a Portainer hide label) can hide containers too:
   Settings > Custom UI > Docker > Also Hide Containers With.
 - Collapse All is an icon now (its state in the tooltip).
+- Containers without an icon get one from Dashboard Icons (matched by image, service, name or
+  project), else a fitting symbol; icons from Dashboard Icons use their variant made for dark
+  backgrounds (Settings > Custom UI > Docker > Find Missing Icons).
+- Source buttons: Unraid first, then Compose, Komodo, Pelican, and plain Docker last.
 
 ### 2026.11.29
 - First public release of Custom UI (plugin id unraid-custom-ui), with the Frosted Glass theme

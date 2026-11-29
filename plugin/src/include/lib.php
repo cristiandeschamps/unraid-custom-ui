@@ -40,6 +40,7 @@ const CUI_DEFAULTS = [
     'DOCKER_HIDE_UNRAID' => 'no',  // hide Unraid's own "Docker Containers" tab
     'DOCKER_HIDE_COMPOSE' => 'no', // hide the Compose Manager plugin's "Compose" tab
     'DOCKER_HIDE_NETWORKS' => 'no', // hide the Docker Networks plugin's "Networks" tab
+    'DOCKER_AUTO_ICONS'  => 'yes', // containers without an icon get one from Dashboard Icons
     // GitHub source: theme files pulled from a repository at a ref per channel. Defaults =
     // the Frosted Glass theme in this plugin's repository (build.sh writes the repository)
     'GH_REPO'        => 'cristiandeschamps/unraid-custom-ui', // owner/repo
