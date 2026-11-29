@@ -31,6 +31,23 @@
   padding-block: 3px;
 }
 
+// header row: a light line along its bottom, so the header reads as its own band above the
+// rows (the Containers / Networks views keep it, with a drop shadow, while their header is
+// pinned under the nav bar). :where(): no ID weight from #zfs_master_div, so the pinned
+// header's own rule still wins
+.Theme--black
+  :where(
+    div.TableContainer,
+    div.TableContainer--no-min-width,
+    #zfs_master_div,
+    section.tab-content table.tablesorter
+  )
+  thead
+  > tr:last-child
+  > :is(th, td) {
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 18%);
+}
+
 // Docker containers: Unraid leaves 20px right of every cell, so the 10 columns needed
 // ~1570px and Uptime was cropped (sideways scroll) at ~1540px windows. 8px saves ~110px
 // (the page scrollbar, shown again, takes 10px of it).
