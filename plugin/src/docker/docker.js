@@ -117,11 +117,11 @@
   const updateCell = (c) => {
     const ks = kSvc(c);
     if (ks?.update)
-      return `<button type="button" class="cui-dk-update" data-act="kupdate" title="Komodo sees a newer image: redeploy this service"><i class="fa fa-cloud-download"></i> Update</button>`;
+      return `<button type="button" class="cui-dk-update cui-dk-update-ico" data-act="kupdate" title="Update: Komodo sees a newer image, redeploy this service" aria-label="Update"><i class="fa fa-cloud-download"></i></button>`;
     if (pinned(c)) return `<span class="cui-dk-muted">Pinned</span>`;
     if (ks && kStack(c.project)?.poll) return `<span class="cui-dk-muted" title="Up To Date: Komodo checked, no newer image for this tag"><i class="fa fa-check"></i><span class="cui-dk-upd-t"> Up To Date</span></span>`;
     if (c.update === "false")
-      return `<button type="button" class="cui-dk-update" data-act="update"><i class="fa fa-cloud-download"></i> Update</button>`;
+      return `<button type="button" class="cui-dk-update cui-dk-update-ico" data-act="update" title="Update: a newer image is available" aria-label="Update"><i class="fa fa-cloud-download"></i></button>`;
     if (c.update === "true") return `<span class="cui-dk-muted" title="Up To Date"><i class="fa fa-check"></i><span class="cui-dk-upd-t"> Up To Date</span></span>`;
     return `<span class="cui-dk-muted">–</span>`;
   };
@@ -131,7 +131,7 @@
     const k = kStack(name);
     if (!k) return "";
     const n = kUpdates(name).length;
-    if (n) return `<button type="button" class="cui-dk-update" data-act="kupdate" title="Redeploy the ${n} service(s) with a newer image"><i class="fa fa-cloud-download"></i> Update (${n})</button>`;
+    if (n) return `<button type="button" class="cui-dk-update" data-act="kupdate" title="Update: redeploy the ${n} service(s) with a newer image" aria-label="Update ${n}"><i class="fa fa-cloud-download"></i> ${n}</button>`;
     if (k.auto) return `<span class="cui-dk-muted" title="Komodo redeploys this stack when a newer image appears"><i class="fa fa-magic"></i> Auto</span>`;
     return "";
   };

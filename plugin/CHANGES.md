@@ -9,6 +9,9 @@
   project), else a fitting symbol; icons from Dashboard Icons use their variant made for dark
   backgrounds (Settings > Custom UI > Docker > Find Missing Icons).
 - Source buttons: Unraid first, then Compose, Komodo, Pelican, and plain Docker last.
+- Update buttons are compact (cloud icon on a container, cloud + count on a stack; the word is in
+  the tooltip) and react clearly on hover.
+- Theme: Auto Update Applications settings page tidied (two boxes, aligned controls).
 
 ### 2026.11.29
 - First public release of Custom UI (plugin id unraid-custom-ui), with the Frosted Glass theme
