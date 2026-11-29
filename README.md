@@ -122,9 +122,12 @@ outbound requests:
 - `cdn.jsdelivr.net`, for the Komodo / Pelican logos from Dashboard Icons, or the logo URL you
   set: only when a Komodo or Pelican stack is shown on the Containers page (then cached, and
   refreshed weekly). Choose **Icon Only** in **Settings > Custom UI > Docker** to make none.
+- `cdn.jsdelivr.net`, for icons of containers that have none: Dashboard Icons' index
+  (`metadata.json`, once a week) and the matching icons (cached like other icons). Set **Find
+  Missing Icons** to No in **Settings > Custom UI > Docker** to make none.
 
 In the browser: one functional cookie (`customui-preview`, the preview channel switch) and
-`localStorage` for view preferences (filters, collapsed stacks). No consent banner is needed
+`localStorage` for view preferences (filters, collapsed stacks, Show Hidden). No consent banner is needed
 for these.
 
 ## Credits

@@ -31,6 +31,12 @@ the tool that manages it: Font Awesome glyphs from the Unraid web UI, the server
 - or an image URL the user provides;
 - or no logo (a Font Awesome glyph), also used whenever the logo cannot be fetched.
 
+Containers that have no icon of their own get one from the same Dashboard Icons project
+(matched by image, service or name against its index, downloaded at run time through
+jsDelivr and cached on the user's server), or a Font Awesome glyph when none matches
+(setting "Find Missing Icons"). These logos are trademarks of their owners, shown only to
+identify the software each container runs; no endorsement or affiliation is implied.
+
 Default wallpaper
 -----------------
 

@@ -32,7 +32,7 @@ function cui_settings_post(): array {
 
             case 'docker':
                 $cfg = cui_cfg();
-                foreach (['DOCKER_VIEW', 'DOCKER_HIDE_UNRAID', 'DOCKER_HIDE_COMPOSE', 'DOCKER_HIDE_NETWORKS'] as $key) {
+                foreach (['DOCKER_VIEW', 'DOCKER_HIDE_UNRAID', 'DOCKER_HIDE_COMPOSE', 'DOCKER_HIDE_NETWORKS', 'DOCKER_AUTO_ICONS'] as $key) {
                     $cfg[$key] = ($_POST[$key] ?? 'no') === 'yes' ? 'yes' : 'no';
                 }
                 $cui_err = cui_hide_rules_save((string)($_POST['HIDE_LABELS'] ?? ''));
