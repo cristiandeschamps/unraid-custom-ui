@@ -8,7 +8,8 @@
 # - notes:   GitHub's generated release notes (the PRs merged since the latest published
 #            release), with a short "how to update" header
 # - assets:  the .txz and the .plg built for that version (plugin/build.sh release)
-# - one draft: updated in place on every run (tag name, notes, target commit, assets replaced)
+# - one draft: updated in place on every run (tag name, notes, target commit, assets replaced);
+#   none when nothing shipped (plugin package files, built theme) changed since the release
 #
 # Needs: gh (authenticated: GH_TOKEN in the workflow), git history (fetch-depth 0), xz.
 set -euo pipefail
@@ -20,8 +21,18 @@ name="unraid-custom-ui"
 dry="${DRY_RUN:-}"
 
 last="$(gh api "repos/$repo/releases/latest" --jq .tag_name 2>/dev/null || true)"
-if [[ -n "$last" ]] && [[ "$(git rev-parse -q --verify "$last^{commit}" || true)" == "$sha" ]]; then
-  echo "main is the latest release ($last): nothing to draft"
+# what a release ships: the plugin package's files, and the built theme servers sync by tag.
+# Nothing of it changed since the latest release (docs, workflows, the raw .plg on main...):
+# no draft, and an open one is deleted (publishing it would re-ship the same code).
+shipped=(plugin/src plugin/build.sh plugin/NOTICE ':(glob)themes/*/dist/**')
+if [[ -n "$last" ]] && git diff --quiet "$last" "$sha" -- "${shipped[@]}"; then
+  echo "nothing shipped changed since $last: no draft"
+  if [[ -z "$dry" ]]; then
+    for d in $(gh api "repos/$repo/releases?per_page=50" --jq '.[] | select(.draft) | .id'); do
+      gh api -X DELETE "repos/$repo/releases/$d" >/dev/null
+      echo "draft $d deleted"
+    done
+  fi
   exit 0
 fi
 

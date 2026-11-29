@@ -35,7 +35,9 @@ version, GitHub's generated release notes (one line per merged pull request: wri
 for the people who install the plugin), and the `.plg` and `.txz` built for that version as
 assets. **Publishing the draft is the release**; nobody makes a tag or a release by hand, and
 nothing is committed for a release. Ask the owner before publishing: a published release
-notifies everyone watching. A change users must act on goes at the top of the draft's notes
+notifies everyone watching. No draft is kept while nothing shipped changed since the last
+release (`plugin/src`, `plugin/build.sh`, `plugin/NOTICE`, `themes/*/dist`): docs or workflow
+changes alone make no release. A change users must act on goes at the top of the draft's notes
 (edit them on GitHub before publishing). Refresh the draft by running the workflow by hand.
 
 Servers check `https://github.com/cristiandeschamps/unraid-custom-ui/releases/latest/download/unraid-custom-ui.plg`
