@@ -1,0 +1,63 @@
+# Code checks, shared by "PR: Ready for review" and "PR: Merged" (workflow_call): PHP and JS
+# syntax, theme lint and build, the committed dist/ must match the sources (servers sync the
+# committed files), and the plugin builds.
+name: "Check"
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit to check (default: the event's commit)"
+        type: string
+        default: ""
+
+# No token permissions by default: each job lists the ones it uses
+permissions: {}
+
+jobs:
+  lint-build:
+    name: "Lint And Build"
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      ## Checkout
+      - name: "Checkout"
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+
+      ## PHP syntax
+      - name: "PHP Syntax"
+        run: |
+          find plugin/src -name '*.php' -o -name '*.page' | while read -r f; do php -l "$f" >/dev/null || { php -l "$f"; exit 1; }; done
+
+      ## JS syntax
+      - name: "JS Syntax (Plugin)"
+        run: |
+          for f in plugin/src/docker/*.js plugin/src/include/*.js; do node --check "$f"; done
+
+      ## Setup Node
+      - name: "Setup Node"
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: themes/frosted-glass/package-lock.json
+
+      ## Theme lint and build
+      - name: "Theme Lint And Build"
+        working-directory: themes/frosted-glass
+        run: |
+          npm ci --ignore-scripts
+          npm run lint
+          npm run build
+
+      ## dist/ up to date
+      - name: "Theme dist/ Matches The Sources"
+        run: |
+          git diff --exit-code -- themes/frosted-glass/dist || { echo "::error::dist/ is out of date, run npm run build and commit"; exit 1; }
+
+      ## Plugin build
+      - name: "Plugin Builds"
+        run: bash plugin/build.sh

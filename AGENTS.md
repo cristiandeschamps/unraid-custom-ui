@@ -10,8 +10,11 @@
 
 ## Pull requests
 
-`main` is protected: every change goes through a pull request, the `check` workflow must pass,
-and pull requests are merged with a merge commit (squash and rebase are off).
+`main` is protected: every change goes through a pull request, the check "Check / Lint And
+Build" must pass, and pull requests are merged with a merge commit (squash and rebase are off).
+Workflow "PR: Ready for review" (`on-pull-request-ready.yml`) runs the checks
+(`_check.yml`) when a pull request is opened, updated, reopened or marked ready; draft pull
+requests are skipped until marked ready. A newer push cancels the run still going.
 
 ## Releases
 
@@ -25,8 +28,9 @@ would order `1.10.0` before `1.9.0` and Unraid would neither offer nor install t
 - **No bump levels**: the version is the date of the draft (plus a letter when that date is
   already released).
 
-**A draft-release workflow does the work** (`.github/workflows/release-draft.yml`, running
-`tools/release-draft.sh` on every push to `main`): it keeps one draft release with the next
+**A draft-release workflow does the work** (workflow "PR: Merged",
+`.github/workflows/on-pull-request-close.yml`: after every merge into `main` it runs the checks
+on the merge commit, then `tools/release-draft.sh`): it keeps one draft release with the next
 version, GitHub's generated release notes (one line per merged pull request: write PR titles
 for the people who install the plugin), and the `.plg` and `.txz` built for that version as
 assets. **Publishing the draft is the release**; nobody makes a tag or a release by hand, and

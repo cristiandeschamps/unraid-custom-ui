@@ -1,0 +1,58 @@
+# Pull request merged into main: the code checks on the merge commit, then the next release
+# as a GitHub draft (tools/release-draft.sh: date version, GitHub's generated notes, the .plg
+# and .txz as assets). Publishing the draft on GitHub is the release. Run it by hand (Run
+# workflow, on main) to refresh the draft, e.g. after renaming a pull request.
+name: "PR: Merged"
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+    && format('PR: Draft refreshed by @{0}', github.actor)
+    || (github.event.pull_request.merged == true
+      && format('PR: Merged by @{0} (#{1})', github.actor, github.event.pull_request.number)
+      || format('PR: Closed by @{0} (#{1})', github.actor, github.event.pull_request.number)) }}
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+  workflow_dispatch:
+
+# Merges share one queue: a newer merge cancels the run still going (it drafts from the newer main)
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+# No token permissions by default: each job lists the ones it uses
+permissions: {}
+
+jobs:
+  check:
+    name: "Check"
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_check.yml
+    with:
+      ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+  release-draft:
+    name: "Release Draft"
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      ## Checkout the merge commit, with history (tags, previous release)
+      - name: "Checkout"
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+
+      ## Update the draft release
+      - name: "Update The Draft Release"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+        run: tools/release-draft.sh
