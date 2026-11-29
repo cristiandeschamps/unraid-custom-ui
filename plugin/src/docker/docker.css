@@ -130,6 +130,17 @@
 .cui-dk-sticky-host {
   overflow: visible;
 }
+/* separate borders (no spacing, looks the same): in Unraid's collapsed model a cell ignores
+   border-radius, and the pinned header needs its rounded corners */
+.cui-dk-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+/* while pinned (cui-dk-stuck, set by the scripts): a shadow under the header, so the rows
+   slide beneath it (Frosted Glass adds the rounded top and the rim) */
+.cui-dk-stuck > thead > tr > th {
+  box-shadow: 0 6px 10px -6px rgb(0 0 0 / 70%);
+}
 .cui-dk-table > thead > tr > th {
   position: sticky;
   top: var(--cui-dk-sticky-top, 0px);

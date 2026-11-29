@@ -296,6 +296,34 @@ $tab-h: 26px;
   background: linear-gradient(rgb(120 120 120 / 30%), rgb(120 120 120 / 30%)), rgb(14 16 22);
 }
 
+// header while pinned (Custom UI sets cui-dk-stuck): the table's top edge, which scrolled away,
+// on the header itself: the panel's top corners (the table radius, made for its 30px header
+// row), the box rim along the top and the sides, a hairline and a soft shadow below so the rows
+// slide beneath it.
+.Theme--black .cui-dk .cui-dk-table.cui-dk-stuck > thead > tr > th {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    inset 0 -1px 0 rgb(255 255 255 / 8%),
+    0 8px 14px -8px rgb(0 0 0 / 75%);
+
+  &:first-child {
+    border-top-left-radius: t.v(radius, table);
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 30%),
+      inset 0 -1px 0 rgb(255 255 255 / 8%),
+      0 8px 14px -8px rgb(0 0 0 / 75%);
+  }
+
+  &:last-child {
+    border-top-right-radius: t.v(radius, table);
+    box-shadow:
+      inset -1px 0 0 rgb(255 255 255 / 14%),
+      inset 0 1px 0 rgb(255 255 255 / 30%),
+      inset 0 -1px 0 rgb(255 255 255 / 8%),
+      0 8px 14px -8px rgb(0 0 0 / 75%);
+  }
+}
+
 // host summary (CPU · Memory · Docker Data · counts): its own wide glass panel, like the
 // toolbar under it. 8px / 14px padding around label + meter: 55px tall.
 .Theme--black .cui-dk .cui-dk-summary {

@@ -52,6 +52,7 @@
   // sticky column headers (docker.css): they stop under Unraid's top bar when it stays on
   // screen. Its height, from the element that sticks (theme-dependent); 0 when nothing does.
   // Same code in docker.js and networks.js (either view can be on the page alone).
+  let stickyTop = 0;
   const setStickyTop = () => {
     let top = 0;
     const menu = document.getElementById("menu");
@@ -65,6 +66,7 @@
         break;
       }
     }
+    stickyTop = top;
     document.documentElement.style.setProperty("--cui-dk-sticky-top", `${top}px`);
   };
   setStickyTop();
@@ -73,6 +75,19 @@
   // sticky header would stick inside it, not to the window. On this page it stops being one.
   document.getElementById("cui-dk")?.closest(".content")?.classList.add("cui-dk-sticky-host");
   document.getElementById("cui-nw")?.closest(".content")?.classList.add("cui-dk-sticky-host");
+  // pinned header: class cui-dk-stuck on the table while its top has scrolled under the bar
+  // and its header is still on screen (the theme then gives the header its own edge). Checked
+  // once per frame while scrolling; the class only changes when the state does.
+  let stuckFrame = 0;
+  const markStuck = () => {
+    stuckFrame = 0;
+    for (const t of document.querySelectorAll("#cui-nw .cui-dk-table")) {
+      const r = t.getBoundingClientRect();
+      const h = t.tHead?.offsetHeight || 0;
+      t.classList.toggle("cui-dk-stuck", r.height > 0 && r.top < stickyTop - 0.5 && r.bottom > stickyTop + h);
+    }
+  };
+  window.addEventListener("scroll", () => (stuckFrame ||= requestAnimationFrame(markStuck)), { passive: true });
   const expanded = new Set();
 
   // ---- traffic: In / Out per network (api nw_io_all every 3 s while the tab is on screen),
