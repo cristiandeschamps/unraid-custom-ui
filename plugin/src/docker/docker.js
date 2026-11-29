@@ -116,22 +116,29 @@
   // update status: Komodo's for its stacks, Unraid's for template containers
   const updateCell = (c) => {
     const ks = kSvc(c);
+    // an update running for this container (Komodo redeploy): a spinner in the button
+    if (busy.has(c.id) && (ks?.update || c.update === "false")) return UPD_BUSY(busy.get(c.id));
     if (ks?.update)
-      return `<button type="button" class="cui-dk-update" data-act="kupdate" title="Komodo sees a newer image: redeploy this service"><i class="fa fa-cloud-download"></i> Update</button>`;
+      return `<button type="button" class="cui-dk-update cui-dk-update-ico" data-act="kupdate" title="Update: Komodo sees a newer image, redeploy this service" aria-label="Update"><i class="fa fa-cloud-download"></i></button>`;
     if (pinned(c)) return `<span class="cui-dk-muted">Pinned</span>`;
     if (ks && kStack(c.project)?.poll) return `<span class="cui-dk-muted" title="Up To Date: Komodo checked, no newer image for this tag"><i class="fa fa-check"></i><span class="cui-dk-upd-t"> Up To Date</span></span>`;
     if (c.update === "false")
-      return `<button type="button" class="cui-dk-update" data-act="update"><i class="fa fa-cloud-download"></i> Update</button>`;
+      return `<button type="button" class="cui-dk-update cui-dk-update-ico" data-act="update" title="Update: a newer image is available" aria-label="Update"><i class="fa fa-cloud-download"></i></button>`;
     if (c.update === "true") return `<span class="cui-dk-muted" title="Up To Date"><i class="fa fa-check"></i><span class="cui-dk-upd-t"> Up To Date</span></span>`;
     return `<span class="cui-dk-muted">–</span>`;
   };
+  // Update button while its update runs: disabled, spinner instead of the cloud (the label in
+  // the tooltip says what is happening)
+  const UPD_BUSY = (what, n) =>
+    `<button type="button" class="cui-dk-update cui-dk-update-busy${n ? "" : " cui-dk-update-ico"}" disabled title="${esc(what)}" aria-label="${esc(what)}"><i class="fa fa-circle-o-notch fa-spin"></i>${n ? ` ${n}` : ""}</button>`;
   // stack row Updates cell: Komodo's pending updates (one button redeploys them), else
   // whether Komodo updates the stack by itself
   const groupUpdateCell = (name) => {
     const k = kStack(name);
     if (!k) return "";
     const n = kUpdates(name).length;
-    if (n) return `<button type="button" class="cui-dk-update" data-act="kupdate" title="Redeploy the ${n} service(s) with a newer image"><i class="fa fa-cloud-download"></i> Update (${n})</button>`;
+    if (n && busyGroup.has(name)) return UPD_BUSY(busyGroup.get(name), n);
+    if (n) return `<button type="button" class="cui-dk-update" data-act="kupdate" title="Update: redeploy the ${n} service(s) with a newer image" aria-label="Update ${n}"><i class="fa fa-cloud-download"></i> ${n}</button>`;
     if (k.auto) return `<span class="cui-dk-muted" title="Komodo redeploys this stack when a newer image appears"><i class="fa fa-magic"></i> Auto</span>`;
     return "";
   };

@@ -88,17 +88,41 @@ $menu-tints: (
   }
 }
 
-// Update button in the Updates column: prominent (accent fill, white label), compact
+// Update button in the Updates column: prominent (accent fill, white label), compact: the
+// cloud alone on a container row, cloud + count on a stack row (the word is in the tooltip).
+// Hover: solid, lighter fill with a light ring and glow, so it clearly reacts.
 .Theme--black .cui-dk button.cui-dk-update {
+  min-width: $more;
   min-height: $more;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 9px;
   border-radius: t.corner($more);
   background: rgb(0 136 255 / 70%);
   color: #fff;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
 
-  &:hover {
-    background: rgb(0 136 255 / 85%);
+  &.cui-dk-update-ico {
+    padding: 0 8px;
+  }
+
+  // update running: stays blue (Unraid greys disabled buttons), spinner instead of the cloud
+  &.cui-dk-update-busy,
+  &.cui-dk-update-busy:hover {
+    background: rgb(0 136 255 / 55%);
+    box-shadow: none;
+    color: #fff;
+    opacity: 1;
+    cursor: progress;
+  }
+
+  &:not(.cui-dk-update-busy):hover,
+  &:focus-visible {
+    background: rgb(64 160 255);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 45%),
+      0 0 12px rgb(0 136 255 / 70%);
   }
 }
 
