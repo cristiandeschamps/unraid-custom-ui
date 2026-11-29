@@ -1,0 +1,67 @@
+// ZFS Master (Main > ZFS Master, #zfs_master_div): its panel is styled with the tables
+// (components/_tables). Snapshots column: the plugin centres header and cells, and dataset
+// rows add a link icon after the count, so the camera icons drifted between pool and
+// dataset rows. The column is left-aligned like every other one; the plugin's own rule
+// (.zfs_table tr > td + ... 9th cell { text-align: center !important }) needs !important.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+.Theme--black #zfs_master_div :is(thead, tbody) :is(td, th):last-child {
+  text-align: start !important;
+}
+
+// Title bar (#zfs-master-title: "Last refresh at ..." + refresh / settings buttons): the
+// plugin pulls it up 45px into Unraid's old tab row. Inside the glass section that hid it
+// behind the tab bar, leaving only its bottom edge as a second line under the section's
+// top edge. Back in the section, one gap above the table.
+.Theme--black #zfs-master-title {
+  margin-top: 0 !important; // the plugin's -45px is !important
+  margin-bottom: t.v(size, gap);
+}
+
+// Dataset names: the plugin indents each one with two em spaces (26px) per level, a wide
+// gap under the pool. text-indent pulls the line back one em: 13px tree step, deeper
+// levels keep their relative step. Matched by the icon: volumes use a.info, folders a bare <a>.
+.Theme--black #zfs_master_div tbody td:nth-child(3):has(> a > i.icon) {
+  text-indent: -1em;
+}
+
+// Title bar layout: the plugin spreads text / settings / refresh with space-between (the
+// gear floated in the middle). Text on the left, the two actions grouped at the right as
+// glass icon buttons (26px, white icon, button hover). The bar's 4px right / vertical
+// inset makes the buttons concentric: 11px bar radius - 4px = 7px.
+$zfs-action: 26px;
+
+.Theme--black #zfs-master-title {
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 4px 4px 4px 16px;
+
+  .zfs_bar_text {
+    flex: 1;
+  }
+
+  .zfs_bar_button {
+    margin: 0;
+    padding: 0; // the plugin adds 8px on the right: the 4px gap is the only spacing
+  }
+
+  .zfs_bar_button a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $zfs-action;
+    height: $zfs-action;
+    @include m.glass-control;
+    border-radius: calc(#{t.v(radius, table)} - 4px); // after the mixin (it sets 12px)
+    color: t.v(text, primary);
+
+    &:hover {
+      @include m.glass-selected;
+    }
+
+    i {
+      color: inherit;
+    }
+  }
+}

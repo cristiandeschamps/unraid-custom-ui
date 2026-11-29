@@ -1,0 +1,61 @@
+Menu="CustomUI:2"
+Title="Sources"
+Tag="github"
+---
+<?php
+require_once "$docroot/plugins/unraid-custom-ui/include/settings.php";
+[$cui_msg, $cui_err] = cui_settings_post();
+$cfg = cui_cfg();
+$opt = fn($key, $label) => mk_option($cfg[$key], 'yes', 'Yes') . mk_option($cfg[$key], 'no', 'No');
+$h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
+$csrf = $h($var['csrf_token'] ?? '');
+?>
+<?= cui_settings_style() ?>
+<?= cui_settings_notice($cui_msg, $cui_err) ?>
+
+<div class="cui-panel" markdown="1">
+<div class="cui-panel-title">GitHub</div>
+
+<form markdown="1" method="POST">
+<input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+<input type="hidden" name="cui_action" value="github">
+_(GitHub Repository)_:
+: <input type="text" name="GH_REPO" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_REPO']) ?>" placeholder="owner/repo">
+
+_(CSS File In The Repo)_:
+: <input type="text" name="GH_CSS" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_CSS']) ?>" placeholder="theme/dist/style.css">
+
+_(JS File In The Repo)_:
+: <input type="text" name="GH_JS" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_JS']) ?>" placeholder="optional">
+
+_(Preview Ref)_:
+: <input type="text" name="GH_PREVIEW_REF" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_PREVIEW_REF']) ?>" placeholder="branch, e.g. main">
+
+_(Live Ref)_:
+: <input type="text" name="GH_LIVE_REF" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_LIVE_REF']) ?>" placeholder="tag or commit, e.g. v1.0.0">
+
+_(GitHub Access Token)_:
+: <input type="password" name="GH_TOKEN" value="" autocomplete="new-password" placeholder="<?= cui_token_set() ? 'token set (leave empty to keep it)' : 'fine-grained token, Contents: read-only' ?>">
+  <label><input type="checkbox" name="GH_TOKEN_CLEAR" value="1"> Remove The Token</label>
+  <span class="cui-dim">Needed for private repositories. Stored on the flash drive, readable by root only;
+  never shown again or sent to the browser.</span>
+
+&nbsp;
+: <input type="submit" value="_(Save)_">
+</form>
+
+<dl>
+  <dt>Sync From GitHub:</dt>
+  <dd>
+    <table class="cui-table">
+      <tr><td>Preview</td><td><?= cui_source_line('preview') ?></td>
+        <td><form class="cui-inline" method="POST"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><input type="hidden" name="cui_action" value="sync"><input type="hidden" name="channel" value="preview"><input type="submit" value="Sync Preview"></form></td></tr>
+      <tr><td>Live</td><td><?= cui_source_line('live') ?></td>
+        <td><form class="cui-inline" method="POST"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><input type="hidden" name="cui_action" value="sync"><input type="hidden" name="channel" value="live"><input type="submit" value="Sync Live" onclick="return confirm('Replace the live theme for everyone with the configured live ref?')"></form></td></tr>
+    </table>
+    <span class="cui-dim">Both files of a sync come from the same commit. Syncing live keeps the previous live version in history.<br>
+    The theme's JavaScript runs on every page with your admin session: whoever can push to this repository and ref controls this server. Use a repository you own, and a tag or a commit for Live.</span>
+  </dd>
+</dl>
+</div>
+

@@ -1,0 +1,214 @@
+// Building blocks. Lessons from v1 are encoded here so components cannot repeat them:
+// - a rim ::after must never extend outside a scroll container (inset 0), or Chrome
+//   shows permanent scrollbars;
+// - box-shadow ignores corner-shape, and a parent with overflow clips drop shadows into
+//   square patches at the corners: panels inside flush scroll boxes use `$shadow: false`;
+// - no scale/transform on hover (controls must not grow or move);
+// - `position: relative` without !important on draggable tiles (jQuery UI helper).
+@use "../tokens/index" as t;
+
+// Continuous (squircle) corners. Chrome draws them; others fall back to round.
+@mixin squircle($radius: panel) {
+  border-radius: t.v(radius, $radius);
+  corner-shape: squircle;
+}
+
+// 1px gradient ring drawn inside the element's border box.
+// The host must be a containing block (position: relative/absolute/fixed).
+@mixin rim($pseudo: after) {
+  &::#{$pseudo} {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--fg-rim-width); // one device pixel (tokens/_emit)
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: t.v(edge, rim-gradient);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+// Large glass surface (tile, card, panel, dialog).
+@mixin glass-panel($radius: panel, $shadow: true, $position: true) {
+  @if $position {
+    position: relative;
+  }
+  @include squircle($radius);
+  background: t.v(glass, panel-fill);
+  backdrop-filter: t.v(glass, panel-filter);
+  border-color: transparent;
+  @if $shadow {
+    box-shadow: t.v(edge, hairline), t.v(edge, panel-shadow);
+  } @else {
+    box-shadow: t.v(edge, hairline);
+  }
+  @include rim;
+}
+
+// Small control surface (button, tab, field): rim is a box-shadow, works on <input>.
+@mixin glass-control($radius: button) {
+  border-radius: t.v(radius, $radius);
+  border-color: transparent;
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  transition:
+    background t.v(motion, fast),
+    color t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+}
+
+@mixin glass-hover {
+  background: t.v(glass, hover-fill);
+  backdrop-filter: t.v(glass, hover-filter);
+  box-shadow: t.v(edge, control-rim), t.v(edge, hover-shadow);
+}
+
+@mixin glass-selected {
+  background: t.v(glass, selected-fill);
+  backdrop-filter: t.v(glass, selected-filter);
+  box-shadow: t.v(edge, control-rim), t.v(edge, selected-shadow);
+  color: t.v(text, primary);
+}
+
+// Scope rules to one top-level Unraid page (Dashboard, Main, Shares, ...).
+// Prefer the page's own containers; this :has() is re-evaluated on DOM changes.
+@mixin page($name) {
+  html:has(#menu .nav-item.active > a[href="/#{$name}"]) & {
+    @content;
+  }
+}
+
+// Sliding selection indicator for any nav / tab bar / menu / segmented control.
+// One glass pill per container (::before), anchored with CSS anchor positioning to the
+// selected item; while another item is hovered the anchor moves there, the pill springs
+// over and the selected item's label dims; leaving the container springs it back.
+// Pure CSS (custom.css cannot run JS). Needs Chrome 125+ (anchor-scope: 131+).
+//   $items:    item selector inside the container
+//   $selected: compound added to an item when it is the current one
+//   $radius:   pill radius token (concentric with the container)
+//   $label:    element inside the item that carries the text colour, or `self` when the
+//              item itself does (buttons)
+@mixin glass-indicator($items, $selected, $radius: bar-inner, $label: null, $name: --fg-indicator) {
+  position: relative;
+  anchor-scope: $name; // each container gets its own pill
+
+  #{$items}#{$selected} {
+    anchor-name: $name;
+  }
+
+  // (not when the hovered item IS the selected one: it must keep the anchor)
+  &:has(#{$items}:hover) #{$items}#{$selected}:not(:hover) {
+    anchor-name: none;
+  }
+
+  #{$items}:hover {
+    anchor-name: $name;
+  }
+
+  // the items themselves stay clear: the pill is the only glass
+  #{$items} {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    position-anchor: $name;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    z-index: 0;
+    border-radius: t.v(radius, $radius);
+    pointer-events: none;
+    @include glass-selected;
+    transition:
+      top t.v(motion, spring),
+      right t.v(motion, spring),
+      bottom t.v(motion, spring),
+      left t.v(motion, spring),
+      opacity t.v(motion, fast);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity t.v(motion, fast);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: rgb(90 90 96);
+      backdrop-filter: none;
+    }
+  }
+
+  // nothing selected or hovered: no pill
+  &:not(:has(#{$items}#{$selected}, #{$items}:hover))::before {
+    opacity: 0;
+  }
+
+  // label colours follow the pill
+  @if $label {
+    $l: " #{$label}";
+    @if $label == self {
+      $l: "";
+    }
+
+    #{$items}#{$l} {
+      transition: color t.v(motion, normal);
+    }
+
+    #{$items}#{$selected}#{$l},
+    #{$items}:hover#{$l} {
+      color: t.v(text, primary);
+    }
+
+    &:has(#{$items}:hover) #{$items}#{$selected}:not(:hover)#{$l} {
+      color: t.v(text, idle);
+    }
+  }
+}
+
+// Glass box for content that may hold position: fixed children (Unraid's a.info tooltips,
+// placed by JS in window coordinates): the fill + blur are drawn by ::before, never on the
+// box itself (a backdrop-filter would make the box their containing block: tooltips landed
+// far off and got clipped). Round corners (these boxes often scroll sideways, and Chrome
+// clips scroll containers with round corners), hairline + rim, no drop shadow.
+@mixin glass-box($radius: table) {
+  position: relative;
+  border: 0;
+  border-radius: t.v(radius, $radius);
+  // no hairline: with the rim it drew a second line on the straight edges
+
+  isolation: isolate; // the glass layer sits behind the content, above the page
+  @include rim;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: t.v(glass, panel-fill);
+    backdrop-filter: t.v(glass, panel-filter);
+    pointer-events: none;
+  }
+}
+
+// Inset box inside a glass panel (Disk Location's boxes, Tools forms): a lighter well, no
+// blur of its own (nested glass), hairline inner rim, the nested boxes' 11px corners,
+// 12px padding.
+@mixin inset-box($padding: 12px) {
+  box-sizing: border-box;
+  padding: $padding;
+  border-radius: t.v(radius, button);
+  background: rgb(255 255 255 / 5%);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+}

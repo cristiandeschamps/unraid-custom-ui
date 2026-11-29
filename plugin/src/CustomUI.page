@@ -1,0 +1,7 @@
+Menu="Utilities"
+Type="xmenu"
+Title="Custom UI"
+Icon="paint-brush"
+Tag="paint-brush"
+Tabs="true"
+---

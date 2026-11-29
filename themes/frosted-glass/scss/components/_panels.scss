@@ -1,0 +1,81 @@
+// Icon panels on index pages (Settings, Tools, ... : div.Panels > div.Panel > a with
+// span > i.PanelIcon + div.PanelText): each a glass tile like the Dashboard tiles, white
+// labels (Unraid's link blue was hard to read over the wallpaper), glass hover.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+.Theme--black div.Panels {
+  gap: t.v(size, gap);
+}
+
+.Theme--black div.Panel > a {
+  // same tile as the Dashboard: 34px squircle on a ~98px card keeps the bars' ratio
+  @include m.glass-panel($shadow: false);
+  height: 100%;
+  box-sizing: border-box;
+  transition:
+    background t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+
+  .PanelText {
+    color: t.v(text, primary);
+  }
+
+  .PanelIcon {
+    color: t.v(text, primary);
+  }
+
+  &:hover {
+    background: t.v(glass, selected-fill);
+    backdrop-filter: t.v(glass, selected-filter);
+  }
+}
+
+// Users page (div.Panels > div.user-list > a, a.info when the user has a description):
+// the same glass tiles as the icon panels, white names, glass hover.
+.Theme--black div.user-list {
+  @include m.glass-panel($shadow: false);
+  border-radius: t.corner(124px); // the tile is 124px tall (radius ratio rule)
+  transition:
+    background t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+
+  > a {
+    color: t.v(text, primary);
+  }
+
+  // users without a description still get an empty <span>: an extra flex item (and gap)
+  // that lifted their name above the others
+  > a > span:empty {
+    display: none;
+  }
+
+  &:hover {
+    background: t.v(glass, selected-fill);
+    backdrop-filter: t.v(glass, selected-filter);
+  }
+}
+
+// Unraid's settings group highlight (div.shade, e.g. Network Settings' DNS servers): an
+// opaque #212121 block with 2.5px corners. A recessed well instead: a slightly darker tint
+// of the panel, the hairline edge, corners concentric with the panel it sits 12px inside
+// (23px - 12px = 11px, the table radius).
+.Theme--black div.shade {
+  border-radius: t.v(radius, table);
+  background: rgb(0 0 0 / 22%);
+  box-shadow: t.v(edge, hairline);
+}
+
+// Help text (blockquote, mostly .inline_help: shown on every settings page by the header's
+// Help button, some plugins show theirs always): Unraid's light blue box (--blue-100) with
+// dark text and blue rules above and below. A recessed glass note instead: white text, an
+// accent bar on the left, the table panels' 11px corners.
+.Theme--black blockquote {
+  padding: 8px 16px;
+  border: 0;
+  border-left: 3px solid t.v(tint, accent);
+  border-radius: t.v(radius, table);
+  background: rgb(0 0 0 / 22%);
+  box-shadow: t.v(edge, hairline);
+  color: t.v(text, primary);
+}

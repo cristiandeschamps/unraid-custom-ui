@@ -1,0 +1,60 @@
+// Docker > Docker Containers (#docker_containers): the same compact rows as Compose
+// Manager's containers table (plugins/_compose-manager.scss). CSS only: Unraid builds the
+// rows (and rebuilds them on every refresh), so text and columns stay as they are.
+// Rows were 94px (name, status, ID, By, Created on separate spaced lines).
+@use "../tokens/index" as t;
+
+.Theme--black #docker_containers {
+  // body text a step smaller, like Compose (0.95em); the header keeps its size.
+  // #docker_containers outranks the shared table rule (its :is() holds an id)
+  > tbody > tr > td {
+    padding-block: 7px;
+    font-size: 0.95em;
+    line-height: 1.35;
+  }
+
+  // Application: icon + name + status like Compose; Container ID / By (Advanced view only,
+  // Unraid hides .advanced in Basic view) as a small muted line close under it
+  td.ct-name div.advanced {
+    margin-top: 2px !important; // inline margin-top: 8px
+    font-size: 0.85em;
+    line-height: 1.3;
+    color: t.v(text, idle);
+  }
+
+  // Version: source and tag on one line ("3rd Party · latest") instead of two
+  td.updatecolumn {
+    white-space: nowrap;
+  }
+
+  // (Basic view hides the tag with an inline display: none - left alone)
+  td.updatecolumn > div:not([style*="display: none"]) {
+    display: inline-block !important; // Unraid shows .advanced with an inline display: block
+    margin-right: 8px;
+  }
+
+  // CPU & Memory (Advanced view): the Compose load cell look - smaller text, CPU % over
+  // the thin glass meter, memory right under it (Unraid's <br> left an empty line).
+  // td.advanced is only this cell (no :has(): cell-level :has() slowed the list down)
+  > tbody > tr > td.advanced {
+    font-size: 0.9em;
+
+    > .usage-disk.mm {
+      margin: 4px 0 0;
+    }
+
+    > br {
+      display: none;
+    }
+
+    > span[class^="mem-"] {
+      display: block;
+      margin-top: 4px;
+    }
+  }
+
+  // Uptime / Created: the two lines closer together
+  td > div[style*="white-space:nowrap"] > div {
+    margin-top: 2px !important; // inline margin-top: 4px
+  }
+}

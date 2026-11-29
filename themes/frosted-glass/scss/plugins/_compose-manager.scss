@@ -1,0 +1,86 @@
+// Compose Manager plugin: Dashboard "Compose Stacks" tile rows.
+// The hover colour comes from the tablesorter variables (unraid/_variables.scss);
+// here the hovered row gets rounded ends so it reads as a glass capsule.
+@use "../tokens/index" as t;
+
+.Theme--black {
+  .compose-dash-stack,
+  .compose-dash-container {
+    border-radius: t.v(radius, field);
+    transition: background t.v(motion, fast);
+  }
+}
+
+// Docker > Compose: an expanded stack's details row (its containers) is painted with
+// --dynamix-sb-body-bg-color (!important, inline style), which is Unraid's light grey
+// (#f2f2f2) even in the black theme: a white band with unreadable light text. The row is
+// see-through like every table row; the nested container table keeps its glass header.
+.Theme--black #compose_stacks tbody tr.stack-details-row {
+  background-color: transparent !important;
+}
+
+// Compose load cells (stack rows and their containers): the theme's thin glass meter
+// (components/_meters.scss) with the blue fill, 4px under the label, full cell width.
+.Theme--black .compose-load-cell .usage-disk.mm {
+  margin: 4px 0 0;
+
+  > span:first-child {
+    background: linear-gradient(90deg, #{t.v(tint, system-blue)}, #{t.v(tint, system-cyan)});
+  }
+}
+
+// Containers table inside an expanded stack: column widths from the content (the plugin's
+// 9% Update / 8% Health / 8% Tag were too wide, 6% Network cut "komodo_default"), and rows
+// with more air (3 -> 7px above and below). Fixed layout: the header widths rule.
+.Theme--black .compose-ct-table {
+  > thead > tr > th {
+    &.ct-col-name {
+      width: 13%;
+    }
+
+    &.ct-col-update {
+      width: 7%;
+    }
+
+    &.ct-col-health {
+      width: 5%;
+    }
+
+    &.ct-col-cpu {
+      width: 9%;
+    }
+
+    &.ct-col-memory {
+      width: 11%;
+    }
+
+    &.ct-col-source {
+      width: 13%;
+    }
+
+    &.ct-col-tag {
+      width: 6%;
+    }
+
+    &.ct-col-net {
+      width: 10%;
+    }
+
+    &.ct-col-ip {
+      width: 8%;
+    }
+
+    &.ct-col-cport {
+      width: 8%;
+    }
+
+    &.ct-col-lport {
+      width: 10%;
+    }
+  }
+}
+
+// #compose_stacks: outranks the shared table rule (its :is() holds an id)
+.Theme--black #compose_stacks .compose-ct-table > tbody > tr > td {
+  padding-block: 7px;
+}

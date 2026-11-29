@@ -1,0 +1,162 @@
+// Context menus (webgui/dynamix/styles/context.standalone.css: .dropdown-menu /
+// .dropdown-context): Docker/VM/compose action menus as a dark glass menu.
+// Corner = item radius (6) + padding (6), items concentric.
+@use "../tokens/index" as t;
+
+$menu-padding: 6px;
+
+.Theme--black .dropdown-menu {
+  padding: $menu-padding;
+  border: 0;
+  border-radius: t.v(radius, button);
+  corner-shape: squircle;
+  background: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 12px 40px rgb(0 0 0 / 45%);
+  color: t.v(text, primary);
+
+  a {
+    border-radius: t.v(radius, meter);
+    color: t.v(text, primary);
+  }
+
+  li > a:hover,
+  li > a:focus,
+  .dropdown-submenu:hover > a,
+  .active > a,
+  .active > a:hover {
+    background: t.v(tint, accent);
+    color: #fff;
+  }
+
+  .divider {
+    width: auto; // Unraid sets 100%, which with the side margins overflows the menu
+    height: 0.5px;
+    margin: 4px 6px;
+    border: 0;
+    background: rgb(255 255 255 / 14%);
+  }
+
+  .disabled > a,
+  .disabled > a:hover {
+    background: transparent;
+    color: t.v(text, tertiary);
+  }
+
+  .nav-header {
+    background: none;
+    color: t.v(text, tertiary);
+    text-shadow: none;
+  }
+}
+
+// the little arrow (two CSS triangles) pointing at the trigger: a floating glass menu
+// does without it
+.Theme--black .dropdown-context,
+.Theme--black .dropdown-context-up {
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+
+// Dropdown checklists (jQuery dropdownchecklist: Share Settings' included / excluded
+// disks, Fan, Folder Caching, Stats, Temp, GPU Stat, New Config / New Permissions ...):
+// the open list was an opaque #1d1b1b box. The same dark glass as the context menus, its
+// items rounded with a soft highlight on hover.
+.Theme--black .ui-dropdownchecklist-dropcontainer {
+  padding: $menu-padding;
+  border: 0;
+  border-radius: t.v(radius, button);
+  corner-shape: squircle;
+  // Unraid: .ui-widget-content { background: var(...) !important }
+  background: rgb(40 40 44 / 62%) !important;
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 12px 40px rgb(0 0 0 / 45%);
+  color: t.v(text, primary);
+
+  .ui-dropdownchecklist-item {
+    border-radius: t.v(radius, meter);
+    background: transparent;
+
+    &:hover {
+      background: t.v(glass, hover-fill);
+    }
+  }
+}
+
+// Unraid keeps context menus 168px from the window's right edge (it assumes 160px menus)
+// and marks those with .right: the glass menus are wider (padding), so near the right
+// edge they ran off the window (Apps > Results Per Page). Those sit 10px from the page's
+// right edge instead, like the nav and the panel.
+.Theme--black .dropdown-context.right {
+  right: 10px;
+  left: auto !important; // Unraid sets left inline
+}
+
+// Searchable select (Unraid 7.4.1, jquery.searchable-select: Settings > Date and Time's
+// time zone): a text field styled like the selects, a dropdown button pinned to its right
+// edge and a jQuery UI menu of options. The button got the glass button look (a box with
+// its own rim inside the field); it becomes the field's chevron area: no fill, no rim, the
+// field's corner. The open list: the dropdown checklists' dark glass, rounded items, the
+// accent highlight like the context menus.
+.Theme--black .searchable-select {
+  input.searchable-select-input {
+    padding-right: 30px;
+  }
+
+  button[type="button"] {
+    width: 30px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0 t.v(radius, field) t.v(radius, field) 0;
+    background: none;
+    box-shadow: none;
+    color: t.v(text, secondary);
+    font-size: 10px;
+
+    &:hover,
+    &:active {
+      background: none;
+      backdrop-filter: none;
+      box-shadow: none;
+      color: t.v(text, primary);
+    }
+  }
+}
+
+.Theme--black .searchable-select-options {
+  padding: $menu-padding;
+  border: 0;
+  border-radius: t.v(radius, button);
+  // Unraid: .ui-widget-content { background: var(...) !important }; its own sheet:
+  // var(--background-color), transparent in this theme (options unreadable over the page)
+  background: rgb(40 40 44 / 62%) !important;
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 12px 40px rgb(0 0 0 / 45%);
+  color: t.v(text, primary);
+
+  .ui-menu-item-wrapper {
+    margin: 0;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: t.v(radius, meter);
+    background: none;
+    color: t.v(text, primary);
+
+    &.ui-state-active {
+      margin: 0;
+      border: 0;
+      background: t.v(tint, accent);
+      color: #fff;
+    }
+  }
+}

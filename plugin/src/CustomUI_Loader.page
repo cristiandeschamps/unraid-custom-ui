@@ -1,0 +1,12 @@
+Menu="Buttons:999"
+Link="nav-user"
+---
+<?php
+/*
+ * Custom UI loader. Unraid evaluates every "Buttons" page inside <head> on every WebGUI
+ * page (DefaultPageLayout.php), which makes this the standard way for a plugin to inject
+ * CSS/JS (Unraid's own top-bar buttons use the same hook). Keep this file to one call.
+ */
+require_once "$docroot/plugins/unraid-custom-ui/include/lib.php";
+cui_render_head();
+?>

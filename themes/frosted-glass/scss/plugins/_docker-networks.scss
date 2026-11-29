@@ -1,0 +1,85 @@
+// Docker Networks plugin (Docker > Networks tab). It colours its primary action through
+// its own variable inside an id selector: override the variable (white text on the
+// accent-tinted prominent button from components/_forms).
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+.Theme--black #docker-networks-page {
+  --dn-action-primary-color: #fff;
+}
+
+// Networks table (#networksTable, a plain table): the same nested glass table panel as
+// the Compose / Docker lists, columns sized to their content (the plugin gave all six
+// 1/6), Compose's compact rows, Delete as a destructive (red) button.
+
+.Theme--black #networksTable {
+  @include m.glass-box(table);
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+
+  // nested in the glass tab section: fill only, no second blur (see components/_tabs)
+  &::before {
+    backdrop-filter: none;
+  }
+
+  // a table does not clip its rows: round the corner cells (header and last row)
+  > thead > tr:first-child > :first-child {
+    border-top-left-radius: t.v(radius, table);
+  }
+
+  > thead > tr:first-child > :last-child {
+    border-top-right-radius: t.v(radius, table);
+  }
+
+  > tbody > tr:last-child > :first-child {
+    border-bottom-left-radius: t.v(radius, table);
+  }
+
+  > tbody > tr:last-child > :last-child {
+    border-bottom-right-radius: t.v(radius, table);
+  }
+
+  > thead > tr > th {
+    &:nth-child(1) {
+      width: 30%;
+    }
+
+    &:nth-child(2) {
+      width: 12%;
+    }
+
+    &:nth-child(3) {
+      width: 18%;
+    }
+
+    &:nth-child(4),
+    &:nth-child(5) {
+      width: 10%;
+    }
+
+    &:nth-child(6) {
+      width: 20%;
+    }
+  }
+
+  > tbody > tr > td {
+    padding: 7px 8px;
+    font-size: 0.95em;
+  }
+
+  // network id under the name: small and muted, like Container ID in the Docker list
+  .network-id {
+    font-size: 0.85em;
+    color: t.v(text, idle);
+  }
+
+  // destructive action: a red prominent button (white label), not the accent blue
+  // every .orange-button gets; disabled ones keep the dimmed glass
+  button.orange-button:not([disabled]) {
+    background: rgb(255 69 58 / 70%);
+
+    &:hover {
+      background: rgb(255 69 58 / 85%);
+    }
+  }
+}

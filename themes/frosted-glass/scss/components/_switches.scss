@@ -1,0 +1,32 @@
+// jQuery switchButton (jquery.switchbutton.css) as a capsule switch: capsule track,
+// green when on, white round knob with a soft shadow.
+@use "../tokens/index" as t;
+
+.Theme--black {
+  .switch-button-background {
+    border: 0;
+    border-radius: 999px;
+    background-color: rgb(120 120 128 / 36%);
+    transition: background-color t.v(motion, normal);
+
+    &.checked {
+      background-color: t.v(tint, system-green);
+    }
+  }
+
+  // the switch's text (e.g. Unassigned Devices' Historical / Shares / Disks): white like
+  // every label, not Unraid's blue for "on" (the green track already says it)
+  .switch-button-label,
+  .switch-button-label.on {
+    color: t.v(text, primary);
+  }
+
+  .switch-button-button {
+    border: 0;
+    border-radius: 999px;
+    background-color: #fff;
+    box-shadow:
+      0 3px 8px rgb(0 0 0 / 15%),
+      0 1px 1px rgb(0 0 0 / 16%);
+  }
+}

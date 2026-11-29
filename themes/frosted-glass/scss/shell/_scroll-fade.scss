@@ -1,0 +1,60 @@
+// Page content fades into the wallpaper as it scrolls under the floating bars: two fixed
+// layers painted with the same wallpaper as <html> (fixed attachment, so they line up
+// exactly), masked with a gradient. Solid from the window edge to the bar's outer edge,
+// clear just past the bar. No backdrop-filter: nothing re-renders while scrolling.
+//   top:    #menu is sticky (12px inset + 42px bar + 12px = 66px); the layer only
+//           appears once the page scrolls (the header with the logo sits there at rest)
+//   bottom: #footer is fixed (12px inset + 34px bar), always over the content
+@use "../tokens/index" as t;
+
+$top-solid: 12px; // nav bar's top edge when stuck
+$top-clear: 84px; // a little past the nav's bottom (66px)
+$bottom-solid: 12px; // footer's bottom edge
+$bottom-clear: 64px; // a little past the footer's top (46px)
+
+@mixin wallpaper-layer {
+  content: "";
+  position: fixed;
+  inset-inline: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(t.v(page, wallpaper-dim), t.v(page, wallpaper-dim)),
+    t.v(page, wallpaper) t.v(page, wallpaper-position) / t.v(page, wallpaper-size)
+      t.v(page, wallpaper-repeat) fixed,
+    t.v(page, base);
+}
+
+@keyframes fg-scroll-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// (iOS ignores fixed backgrounds: the layers would not line up, so none there)
+@supports not (-webkit-touch-callout: none) {
+  @media (min-width: 768px) {
+    html.Theme--black::before {
+      @include wallpaper-layer;
+      top: 0;
+      height: $top-clear;
+      z-index: 100; // under #menu (101), over the page
+      mask-image: linear-gradient(to bottom, #000 $top-solid, transparent);
+      opacity: 0;
+      animation: fg-scroll-fade-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 $top-clear;
+    }
+
+    html.Theme--black::after {
+      @include wallpaper-layer;
+      bottom: 0;
+      height: $bottom-clear;
+      z-index: 9999; // under #footer (10000) and the preview badge
+      mask-image: linear-gradient(to top, #000 $bottom-solid, transparent);
+    }
+  }
+}

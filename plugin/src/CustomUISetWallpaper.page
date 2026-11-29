@@ -1,0 +1,127 @@
+Menu="CustomUI:3"
+Title="Wallpaper"
+Tag="picture-o"
+---
+<?php
+require_once "$docroot/plugins/unraid-custom-ui/include/settings.php";
+[$cui_msg, $cui_err] = cui_settings_post();
+$cfg = cui_cfg();
+$opt = fn($key, $label) => mk_option($cfg[$key], 'yes', 'Yes') . mk_option($cfg[$key], 'no', 'No');
+$h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
+$csrf = $h($var['csrf_token'] ?? '');
+?>
+<?= cui_settings_style() ?>
+<?= cui_settings_notice($cui_msg, $cui_err) ?>
+
+<?php
+cui_publish_assets(); // images copied onto the flash since boot
+$wp_list = cui_wallpapers();
+$wp_cur = $cfg['WALLPAPER'];
+$wp_dim = max(0, min(90, (int)$cfg['WALLPAPER_DIM']));
+$wp_url = fn($n) => $n === 'none' ? '' : CUI_URL . '/assets/' . rawurlencode($n);
+$wp_fit = isset(CUI_WALLPAPER_FITS[$cfg['WALLPAPER_FIT']]) ? $cfg['WALLPAPER_FIT'] : 'fill';
+$wp_pos = isset(CUI_WALLPAPER_POSITIONS[$cfg['WALLPAPER_POS']]) ? $cfg['WALLPAPER_POS'] : CUI_DEFAULTS['WALLPAPER_POS'];
+?>
+<div class="cui-panel" markdown="1">
+<div class="cui-panel-title">Wallpaper</div>
+
+<form markdown="1" method="POST" id="cui-wp-form">
+<input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+<input type="hidden" name="cui_action" value="wallpaper" id="cui-wp-action">
+_(Image)_:
+: <span class="cui-wp-thumb" id="cui-wp-thumb" style="background-image:<?= $wp_cur === 'none' ? 'none' : 'url(&quot;' . $h($wp_url($wp_cur)) . '&quot;)' ?>"></span>
+  <select name="WALLPAPER" id="cui-wp-select">
+<?php foreach ($wp_list as $n): ?>
+    <option value="<?= $h($n) ?>" data-url="<?= $h($wp_url($n)) ?>"<?= $n === $wp_cur ? ' selected' : '' ?>><?= $h(cui_wallpaper_label($n)) ?></option>
+<?php endforeach; ?>
+    <option value="none" data-url=""<?= $wp_cur === 'none' ? ' selected' : '' ?>>None</option>
+  </select>
+  <span class="cui-dim">Default: "Cosmic Cliffs" in the Carina Nebula, James Webb Space Telescope (NASA, ESA, CSA, STScI; CC BY 4.0).</span>
+
+_(Fit)_:
+: <select name="WALLPAPER_FIT" id="cui-wp-fit">
+<?php foreach (CUI_WALLPAPER_FITS as $k => [$label, $size, $repeat]): ?>
+    <option value="<?= $k ?>" data-size="<?= $h($size) ?>" data-repeat="<?= $repeat ?>"<?= $k === $wp_fit ? ' selected' : '' ?>><?= $h($label) ?></option>
+<?php endforeach; ?>
+  </select>
+  <span class="cui-dim">Fill Screen crops to cover the screen; Fit Whole Image shows all of it (with bars); Stretch fills the screen and distorts; Original Size and Tile keep the image's own pixels.</span>
+
+_(Alignment)_:
+: <span class="cui-wp-posrow"><span class="cui-wp-pos<?= $wp_fit === 'stretch' ? ' cui-off' : '' ?>" id="cui-wp-pos" role="radiogroup" aria-label="Alignment"><?php foreach (CUI_WALLPAPER_POSITIONS as $k => [$label, $css]): ?><label title="<?= $label ?>"><input type="radio" name="WALLPAPER_POS" value="<?= $k ?>" data-pos="<?= $css ?>" aria-label="<?= $label ?>"<?= $k === $wp_pos ? ' checked' : '' ?>><span></span></label><?php endforeach; ?></span><span id="cui-wp-pos-name"><?= CUI_WALLPAPER_POSITIONS[$wp_pos][0] ?></span></span>
+  <span class="cui-dim">Which part of the image stays in view when it is cropped, or where it sits when it is smaller than the screen. Not used with Stretch.</span>
+
+_(Darkness)_:
+: <span class="cui-wp-dim"><input type="range" name="WALLPAPER_DIM" id="cui-wp-dim" min="0" max="90" step="5" value="<?= $wp_dim ?>"><output id="cui-wp-dim-out" for="cui-wp-dim"><?= $wp_dim ?>%</output></span>
+  <span class="cui-dim">A black veil over the image. Previews live on this page; Apply saves it for every page.</span>
+
+&nbsp;
+: <span class="cui-wp-actions"><input type="submit" value="_(Apply)_"><input type="submit" value="_(Delete Image)_" id="cui-wp-delete"<?= in_array($wp_cur, ['none', CUI_WALLPAPER_DEFAULT], true) ? ' disabled' : '' ?>></span>
+</form>
+
+<dl>
+  <dt>Add An Image:</dt>
+  <dd><span class="cui-dim">Copy a .jpg, .png or .webp into <code>config/plugins/unraid-custom-ui/assets</code> on the flash share (name with letters, digits, dots, dashes; about 3000 px wide is plenty). It then appears in the Image list. Uploading from this page is not offered: Unraid 7.4.1 does not complete file uploads from plugin pages.</span></dd>
+</dl>
+</div>
+
+<script>
+// wallpaper: live preview on this page (Apply saves it), Delete removes the selected added image
+(function () {
+  var root = document.documentElement.style;
+  var dim = document.getElementById('cui-wp-dim');
+  var out = document.getElementById('cui-wp-dim-out');
+  var sel = document.getElementById('cui-wp-select');
+  var thumb = document.getElementById('cui-wp-thumb');
+  var del = document.getElementById('cui-wp-delete');
+  var fit = document.getElementById('cui-wp-fit');
+  var pos = document.getElementById('cui-wp-pos');
+  var posName = document.getElementById('cui-wp-pos-name');
+  if (!dim || !sel) return;
+  // the thumbnail is the screen in miniature: Original Size / Tile scale the image's own
+  // size by thumbnail width / window width
+  var natural = { url: null, w: 0 };
+  function layout() {
+    var o = fit.options[fit.selectedIndex];
+    var p = pos.querySelector('input:checked');
+    var size = o.dataset.size, repeat = o.dataset.repeat, at = p ? p.dataset.pos : 'center center';
+    root.setProperty('--cui-wallpaper-size', size);
+    root.setProperty('--cui-wallpaper-repeat', repeat);
+    root.setProperty('--cui-wallpaper-position', at);
+    pos.classList.toggle('cui-off', fit.value === 'stretch');
+    if (p) posName.textContent = p.parentNode.title;
+    var url = sel.options[sel.selectedIndex].dataset.url;
+    var thumbSize = size;
+    if (size === 'auto' && url) {
+      if (natural.url !== url) {
+        natural.url = url; natural.w = 0;
+        var img = new Image();
+        img.onload = function () { if (natural.url === url) { natural.w = img.naturalWidth; layout(); } };
+        img.src = url;
+      }
+      thumbSize = natural.w ? Math.max(1, Math.round(natural.w * thumb.clientWidth / window.innerWidth)) + 'px auto' : 'auto';
+    }
+    thumb.style.backgroundSize = thumbSize;
+    thumb.style.backgroundRepeat = repeat;
+    thumb.style.backgroundPosition = at;
+  }
+  fit.addEventListener('change', layout);
+  pos.addEventListener('change', layout);
+  layout();
+  dim.addEventListener('input', function () {
+    out.textContent = dim.value + '%';
+    root.setProperty('--cui-wallpaper-dim', 'rgb(0 0 0 / ' + dim.value + '%)');
+  });
+  sel.addEventListener('change', function () {
+    var url = sel.options[sel.selectedIndex].dataset.url;
+    var css = url ? 'url("' + url + '")' : 'none';
+    thumb.style.backgroundImage = css;
+    root.setProperty('--cui-wallpaper', css);
+    layout();
+    del.disabled = !url || sel.value === '<?= CUI_WALLPAPER_DEFAULT ?>';
+  });
+  del.addEventListener('click', function (e) {
+    if (!confirm('Delete ' + sel.value + ' from the flash drive?')) { e.preventDefault(); return; }
+    document.getElementById('cui-wp-action').value = 'wallpaper_delete';
+  });
+})();
+</script>

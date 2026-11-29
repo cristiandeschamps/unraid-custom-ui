@@ -1,0 +1,12 @@
+// Plugin settings pages with their own opaque grey surfaces (found by the page sweep):
+// Appdata Cleanup Plus' action toolbar (#262626), Script Logs' script rows (#202020),
+// Compose Manager's global settings actions (#212121). Light glass instead, their own
+// shapes kept.
+.Theme--black {
+  #acp-action-toolbar,
+  .scriptlogs-script-row,
+  #global-settings-actions.compose-global-actions {
+    background-color: rgb(255 255 255 / 5%) !important;
+    box-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%);
+  }
+}

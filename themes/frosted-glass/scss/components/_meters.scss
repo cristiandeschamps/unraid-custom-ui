@@ -1,0 +1,141 @@
+// Usage bars and meters (array/pool disks, VM CPU, Dashboard Top Processes, nav CPU meter).
+// One rule for the whole UI: OK/neutral = blue gradient, warning = orange, critical = red.
+@use "../tokens/index" as t;
+
+$track: rgb(0 0 0 / 35%);
+$ok: linear-gradient(90deg, #{t.v(tint, system-blue)}, #{t.v(tint, system-cyan)});
+$warn: linear-gradient(90deg, #{t.v(tint, system-orange)}, #ffb340);
+$crit: linear-gradient(90deg, #{t.v(tint, system-red)}, #ff6961);
+
+.Theme--black {
+  .usage-disk,
+  .usage-bar,
+  span.tp-bar {
+    border-radius: t.v(radius, meter);
+    background-color: $track;
+  }
+
+  // every fill gets the rounded ends (not only the OK colour)
+  .usage-disk > span:first-child,
+  .usage-bar > span,
+  .greenbar,
+  .orangebar,
+  .redbar,
+  span.tp-fill {
+    border-radius: t.v(radius, meter);
+  }
+
+  .usage-disk > span:first-child,
+  .usage-bar > span,
+  .greenbar,
+  span.tp-fill.tp-ok {
+    background: $ok;
+  }
+
+  .orangebar,
+  span.tp-fill.tp-warn {
+    background: $warn;
+  }
+
+  .redbar,
+  span.tp-fill.tp-crit {
+    background: $crit;
+  }
+}
+
+// Labelled meters (nav array usage, disk usage in any table: Main array/pool/boot, ZFS
+// Master, Unassigned Devices): one look. Track inset by 1px, recessed glass, glossy fill
+// nested inside, 12px label. Thin bars (.mm VM CPU, .sys CPU cores / GPU) are separate.
+// (.cui-dk-stat: Custom UI Docker view summary meters, outside any table)
+$labelled: "#menu .usage-bar", "td .usage-disk:not(.mm, .sys)", ".cui-dk-stat .usage-disk";
+$labelled-fill:
+  "#menu .usage-bar > span",
+  "td .usage-disk:not(.mm, .sys) > span:first-child",
+  ".cui-dk-stat .usage-disk > span:first-child";
+
+.Theme--black {
+  #{$labelled} {
+    box-sizing: border-box;
+    height: 20px;
+    padding: 1px;
+    border-radius: t.v(radius, meter);
+    background-color: $track;
+    // recessed glass track (Unraid's bevel, in glass): dark inner top edge + inner shadow,
+    // light line under the bottom edge, hairline
+    box-shadow:
+      inset 0 1px 0 rgb(0 0 0 / 45%),
+      inset 0 1px 3px rgb(0 0 0 / 35%),
+      0 1px 0 rgb(255 255 255 / 14%),
+      0 0 0 0.5px rgb(255 255 255 / 8%);
+    font-size: 1.2rem;
+  }
+
+  // glossy fill: bright top edge + soft glow fading down from the top. Box-shadows only, so
+  // it works on every fill colour (OK / warning / critical) without extra elements
+  #{$labelled-fill} {
+    height: 100%;
+    border-radius: calc(#{t.v(radius, meter)} - 1px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 55%),
+      inset 0 8px 10px -6px rgb(255 255 255 / 28%);
+  }
+
+  // table meters: the fill is absolutely positioned (Unraid) - keep it inside the 1px inset;
+  // the label is the last span, right-aligned and vertically centred
+  :is(td .usage-disk:not(.mm, .sys), .cui-dk-stat .usage-disk) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    > span:first-child {
+      top: 1px;
+      left: 1px;
+      height: calc(100% - 2px);
+      max-width: calc(100% - 2px);
+    }
+
+    > span:last-child {
+      top: 0;
+      line-height: normal;
+    }
+  }
+}
+
+// Thin meters (no label): VM CPU (.usage-disk.mm), CPU cores / GPU stats (.usage-disk.sys),
+// Top Processes (span.tp-bar). One height (9px, was 3-12px), the same recessed track and
+// a 1px top highlight with a small glow scaled to the height.
+// Compose Manager's load cells redefine .usage-disk.mm later (3px, grey fill, 20px right
+// margin), at the same specificity: listed with its cell class so the theme wins.
+$thin: ".usage-disk.mm", ".compose-load-cell .usage-disk.mm", ".usage-disk.sys", "span.tp-bar";
+$thin-fill:
+  ".usage-disk.mm > span:first-child",
+  ".compose-load-cell .usage-disk.mm > span:first-child",
+  ".usage-disk.sys > span:first-child",
+  "span.tp-fill";
+
+.Theme--black {
+  #{$thin} {
+    height: 9px;
+    border-radius: t.v(radius, meter-thin);
+    background-color: $track;
+    box-shadow:
+      inset 0 1px 0 rgb(0 0 0 / 45%),
+      0 1px 0 rgb(255 255 255 / 12%),
+      0 0 0 0.5px rgb(255 255 255 / 8%);
+  }
+
+  #{$thin-fill} {
+    height: 100%;
+    border-radius: t.v(radius, meter-thin);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 50%),
+      inset 0 3px 4px -2px rgb(255 255 255 / 22%);
+  }
+}
+
+// Custom UI Docker view: small values (a container using 0.5% of 125 GiB) drew a 1px
+// line with square ends; the fill is at least a capsule as wide as it is tall (18px
+// inside the 20px track). The view hides the fill for 0.
+.Theme--black .cui-dk .usage-disk > span:first-child {
+  min-width: 18px;
+}

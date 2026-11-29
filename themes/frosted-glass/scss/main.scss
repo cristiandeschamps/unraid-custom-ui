@@ -1,0 +1,38 @@
+// Frosted Glass: entry point. Order matters: later layers win ties.
+// Built on top of Unraid's own CSS (see ../upstream/ for the reference copy).
+
+@use "tokens/emit";
+@use "unraid/variables";
+@use "global/background";
+@use "shell/header";
+@use "shell/nav";
+@use "shell/footer";
+@use "shell/scroll-fade";
+@use "components/status";
+@use "components/meters";
+@use "components/switches";
+@use "components/menus";
+@use "components/unapi";
+@use "components/forms";
+@use "components/titles";
+@use "components/tabs";
+@use "components/tooltips";
+@use "components/tables";
+@use "components/panels";
+@use "pages/dashboard";
+@use "pages/docker";
+@use "pages/vms";
+@use "pages/tools";
+@use "plugins/disk-location";
+@use "plugins/compose-manager";
+@use "plugins/custom-ui-docker";
+@use "plugins/custom-ui-settings";
+@use "plugins/top-processes";
+@use "plugins/community-applications";
+@use "plugins/docker-networks";
+@use "plugins/zfs-master";
+@use "plugins/unassigned-devices";
+@use "plugins/system-stats";
+@use "plugins/system-profiler";
+@use "plugins/network-stats";
+@use "plugins/plugin-surfaces";

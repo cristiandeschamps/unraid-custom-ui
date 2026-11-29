@@ -1,0 +1,51 @@
+// Wallpaper behind the whole UI. Painted on <html> (fixed), body stays transparent.
+@use "../tokens/index" as t;
+
+html.Theme--black {
+  background:
+    linear-gradient(t.v(page, wallpaper-dim), t.v(page, wallpaper-dim)),
+    t.v(page, wallpaper) t.v(page, wallpaper-position) / t.v(page, wallpaper-size)
+      t.v(page, wallpaper-repeat) fixed,
+    t.v(page, base);
+
+  // iOS ignores background-attachment: fixed: paint the wallpaper on a fixed layer instead
+  @supports (-webkit-touch-callout: none) {
+    background: t.v(page, base);
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(t.v(page, wallpaper-dim), t.v(page, wallpaper-dim)),
+        t.v(page, wallpaper) t.v(page, wallpaper-position) / t.v(page, wallpaper-size)
+          t.v(page, wallpaper-repeat);
+    }
+  }
+}
+
+.Theme--black body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+// scrollbars (scrolling tables, code boxes, ...): thin, faint white thumb, no track.
+// Unraid's ::-webkit-scrollbar (8px, #ccc thumb) is ignored once these are set.
+:where(.Theme--black *) {
+  scrollbar-width: thin;
+}
+
+// (scrollbar-color is inherited: set on the elements, not on <html>, or the page gets it)
+:where(.Theme--black *) {
+  scrollbar-color: rgb(255 255 255 / 22%) transparent;
+}
+
+// page scrollbar: the browser's standard one (full width, arrows, grows on hover) in its
+// dark colours. Unraid's global ::-webkit-scrollbar (8px, grey thumb) would replace it;
+// setting scrollbar-width / scrollbar-color makes Chrome ignore those rules here.
+html.Theme--black {
+  color-scheme: dark;
+  scrollbar-width: auto;
+  scrollbar-color: #686868 #1f1f1f;
+}

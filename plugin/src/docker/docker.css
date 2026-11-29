@@ -1,0 +1,1054 @@
+/*
+ * Custom UI - Docker view: layout only, neutral colours (Unraid variables), so the page
+ * works with any theme. The Frosted Glass theme adds the glass look on top.
+ */
+.cui-dk,
+.cui-dk-toast {
+  --cui-dk-ok: #30d158;
+  --cui-dk-warn: #ff9f0a;
+  --cui-dk-off: #8e8e93;
+  --cui-dk-down: #0a84ff;
+  --cui-dk-bad: #ff453a;
+  --cui-dk-gap: 12px;
+}
+
+/* summary: host meters + counts */
+.cui-dk-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(160px, 260px)) 1fr;
+  gap: var(--cui-dk-gap);
+  align-items: center;
+  margin-bottom: var(--cui-dk-gap);
+}
+.cui-dk-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cui-dk-stat-label {
+  font-size: 0.85em;
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.cui-dk-counts {
+  justify-self: end;
+  opacity: 0.8;
+}
+
+/* toolbar: search, filter, collapse */
+.cui-dk-toolbar {
+  display: flex;
+  gap: var(--cui-dk-gap);
+  align-items: center;
+  margin-bottom: var(--cui-dk-gap);
+}
+.cui-dk-toolbar input[type="search"] {
+  flex: 0 1 360px;
+  min-width: 180px; /* shrinks to this before the labels give way (docker.js fitToolbar) */
+  margin: 0;
+}
+/* buttons with an icon and a label (Collapse All, Create Network, sources) */
+.cui-dk-toolbar button {
+  white-space: nowrap;
+}
+/* only the search field gives way; buttons and filters keep their size (a squeezed
+   control would hide the overflow that fitToolbar looks for) */
+.cui-dk-toolbar > button,
+.cui-dk-toolbar > .cui-dk-filter {
+  flex-shrink: 0;
+}
+.cui-dk-toolbar > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* narrow: icons only, the name stays as the tooltip and for screen readers */
+.cui-dk-toolbar.cui-dk-compact .cui-dk-lbl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cui-dk-toolbar.cui-dk-compact .cui-dk-srcfilter button,
+.cui-dk-toolbar.cui-dk-compact > button {
+  gap: 0;
+}
+/* icon-only buttons: square-ish, without Unraid's 86px button minimum */
+.cui-dk-toolbar.cui-dk-compact > button {
+  min-width: 0;
+  width: 34px;
+  padding-inline: 0;
+  justify-content: center;
+}
+/* narrower still: the search takes its own line, the controls wrap below it */
+.cui-dk-toolbar.cui-dk-wrap {
+  flex-wrap: wrap;
+}
+.cui-dk-toolbar.cui-dk-wrap input[type="search"] {
+  flex: 1 1 100%;
+}
+.cui-dk-filter {
+  display: inline-flex;
+  gap: 2px;
+}
+.cui-dk-filter button,
+#cui-dk-toggle-all,
+.cui-dk-toolbar > button {
+  margin: 0; /* Unraid's 10px button margins made the Networks bar 20px taller */
+}
+#cui-nw-create-btn {
+  margin-left: auto;
+}
+#cui-dk-toggle-all {
+  margin-left: auto;
+}
+
+/* table */
+.cui-dk-table {
+  width: 100%;
+  table-layout: fixed;
+}
+/* Unraid's tablesorter cells are text-align: justify (wrapped lines get stretched gaps);
+   selector outranks its "table.tablesorter tbody tr td" */
+table.tablesorter.cui-dk-table > tbody > tr > td {
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.cui-dk-c-name { width: 20%; }
+.cui-dk-c-rs { width: 6%; }
+.cui-dk-c-state { width: 9%; }
+.cui-dk-c-cpu { width: 10.5%; }
+.cui-dk-c-mem { width: 10.5%; }
+.cui-dk-c-read { width: 10%; }
+.cui-dk-c-write { width: 10%; }
+.cui-dk-c-net { width: 7%; }
+.cui-dk-c-up { width: 9%; }
+.cui-dk-c-upd { width: 9%; }
+/* actions: just the 28px button (fixed layout: the header cell sets the width, so it gets
+   the same padding); Updates keeps only 6px on its right, the rest goes to the meters */
+.cui-dk-c-act { width: 28px; text-align: right !important; }
+table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td).cui-dk-c-act { padding-inline: 4px 8px; }
+table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td).cui-dk-c-upd { padding-right: 6px; }
+
+/* meters inside cells: Unraid's usage-disk with the label inside */
+.cui-dk-table .usage-disk {
+  width: 100%;
+  max-width: 160px;
+}
+
+/* stack (group) rows */
+.cui-dk-group {
+  cursor: pointer;
+  user-select: none;
+}
+.cui-dk-group td {
+  font-weight: 600;
+}
+.cui-dk-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+  opacity: 0.7;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.cui-dk-chev svg {
+  display: block;
+}
+.cui-dk-group:hover .cui-dk-chev {
+  opacity: 1;
+}
+.cui-dk-group.open .cui-dk-chev {
+  transform: rotate(90deg);
+}
+/* stack source (Komodo, Pelican, Unraid, Compose Manager, ...): 18px tile before the name */
+.cui-dk-src {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  border-radius: 5px;
+  overflow: hidden;
+  font-size: 13px;
+  opacity: 0.9;
+}
+.cui-dk-src img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cui-dk-badge {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 9px;
+  font-size: 0.85em;
+  font-weight: 500;
+  background: rgb(127 127 127 / 20%);
+}
+
+/* container rows: indented under their stack */
+/* container icon (22px) centred under its stack's status dot (8px, at cell padding +
+   16px chevron + 6px gap): 6 + 22 + 4 - 11 = 21px */
+.cui-dk-row .cui-dk-c-name {
+  padding-left: 21px;
+}
+.cui-dk-icon {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 5px;
+  object-fit: contain;
+}
+.cui-dk-name a {
+  color: inherit;
+}
+
+/* list items (networks) wrap between items, never inside a name */
+.cui-dk-nowrap {
+  white-space: nowrap;
+}
+
+/* state dots */
+.cui-dk-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: var(--cui-dk-off);
+}
+/* prefixed tones: a bare .warn / .ok is styled globally by Unraid and themes */
+.cui-dk-dot.cui-dk-ok { background: var(--cui-dk-ok); }
+.cui-dk-dot.cui-dk-warn { background: var(--cui-dk-warn); }
+
+/* container state pill (Komodo-like): tinted fill, coloured uppercase label, dot left */
+.cui-dk-state {
+  --cui-dk-tone: var(--cui-dk-off);
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 21px; /* fixed: the compact pill (no label) keeps the same height */
+  padding: 0 9px 0 8px;
+  border-radius: 8px; /* 21px tall: 16/42 corner ratio */
+  background: color-mix(in srgb, var(--cui-dk-tone) 16%, transparent);
+  color: var(--cui-dk-tone);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.cui-dk-state .cui-dk-dot {
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  background: var(--cui-dk-tone);
+}
+/* not enough room: capsule + dot only, the label is in the tooltip */
+.cui-dk-compact-state .cui-dk-state {
+  padding-inline: 8px;
+}
+.cui-dk-compact-state .cui-dk-state .cui-dk-dot {
+  margin-right: 0;
+}
+.cui-dk-compact-state .cui-dk-state-t {
+  display: none;
+}
+.cui-dk-state.cui-dk-ok { --cui-dk-tone: var(--cui-dk-ok); }
+.cui-dk-state.cui-dk-warn { --cui-dk-tone: var(--cui-dk-warn); }
+.cui-dk-state.cui-dk-bad { --cui-dk-tone: var(--cui-dk-bad); }
+.cui-dk-state.cui-dk-off { --cui-dk-tone: var(--cui-dk-down); }
+
+.cui-dk-empty {
+  padding: 24px !important;
+  text-align: center;
+  opacity: 0.7;
+}
+
+@media (max-width: 960px) {
+  .cui-dk-summary { grid-template-columns: 1fr 1fr; }
+  .cui-dk-c-net, .cui-dk-c-read, .cui-dk-c-write { display: none; }
+}
+
+/* updates column + actions */
+.cui-dk-muted {
+  opacity: 0.6;
+}
+/* row toolbar: 6 fixed 24px slots */
+.cui-dk-tools {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+/* the menu button: white whale on Docker blue */
+.cui-dk-more {
+  background: #1d63ed;
+}
+.cui-dk-more > i.fa-docker {
+  color: #fff;
+  font-size: 18px;
+}
+.cui-dk-ico-slot {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+}
+.cui-dk-ico,
+.cui-dk-update {
+  min-width: 0;
+  margin: 0;
+  padding: 2px 8px;
+  line-height: 1.4;
+}
+.cui-dk-busy {
+  opacity: 0.7;
+}
+.cui-dk-spin {
+  margin-right: 6px;
+}
+
+/* floating action menu (one at a time, appended to <body>) */
+.cui-dk-menu {
+  position: fixed;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--background-color, #1c1c1e);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
+}
+.cui-dk-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 1.3rem;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+.cui-dk-menu button:hover,
+.cui-dk-menu button:focus-visible {
+  background: rgb(127 127 127 / 22%);
+  outline: none;
+}
+.cui-dk-menu hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid rgb(127 127 127 / 25%);
+}
+
+/* row highlight: hovered row, and the row whose action menu is open */
+.cui-dk-table > tbody > tr:is(.cui-dk-row, .cui-dk-group):is(:hover, .cui-dk-active) > td {
+  background-color: rgb(127 127 127 / 18%);
+}
+
+/* networks column: icon + count */
+.cui-dk-net {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 8px;
+  line-height: 1.4;
+}
+
+/* hover popup (mini modal) */
+.cui-dk-pop {
+  position: fixed;
+  z-index: 10050;
+  min-width: 220px;
+  max-width: 360px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--background-color, #1c1c1e);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+.cui-dk-pop-title {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.cui-dk-pop-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 0;
+}
+.cui-dk-pop-hint {
+  margin-top: 4px;
+  opacity: 0.55;
+  font-size: 0.9em;
+}
+.cui-dk-mono {
+  font-family: var(--font-bitstream, ui-monospace, monospace);
+}
+
+/* expanded network detail */
+/* detail panel starts where the row's icon / name starts (Containers: icon at 21px,
+   Networks: name at 52px) */
+table.tablesorter.cui-dk-table > tbody > tr.cui-dk-detail > td {
+  padding: 8px 12px 16px 21px;
+  white-space: normal;
+}
+.cui-dk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.cui-dk-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(127 127 127 / 10%);
+}
+.cui-dk-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+/* (not a <dl>: Unraid styles every dl as a settings form) */
+.cui-dk-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 0 0 8px;
+}
+.cui-dk-k {
+  opacity: 0.6;
+}
+/* Status card: a long image reference wraps anywhere instead of widening the card */
+.cui-dk-v-image {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cui-dk-v {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cui-dk-chip {
+  display: inline-block;
+  flex: none;
+  width: auto;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: rgb(127 127 127 / 22%);
+  font-size: 0.85em;
+}
+.cui-dk-chip-on {
+  background: color-mix(in srgb, var(--cui-dk-ok) 22%, transparent);
+  color: var(--cui-dk-ok);
+}
+.cui-dk-rate {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.cui-dk-rate .usage-disk {
+  max-width: none;
+}
+.cui-dk-total {
+  margin-top: 6px;
+  font-size: 0.9em;
+}
+.cui-dk-port {
+  padding: 2px 0;
+}
+
+/* restarts */
+.cui-dk-restarts {
+  font-weight: 700;
+  color: var(--cui-dk-warn);
+}
+.cui-dk-state[data-detail] {
+  cursor: pointer;
+}
+
+/* needs-attention bar */
+.cui-dk-attention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--cui-dk-gap);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cui-dk-warn) 14%, transparent);
+  color: var(--cui-dk-warn);
+}
+.cui-dk-attention[hidden] {
+  display: none;
+}
+.cui-dk-attention > strong {
+  margin-right: 4px;
+}
+.cui-dk-alert {
+  min-width: 0;
+  margin: 0;
+  padding: 2px 10px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.cui-dk-bad-text {
+  color: var(--cui-dk-bad);
+  font-weight: 600;
+}
+
+/* detail: status card + network cards share one grid */
+.cui-dk-netdetail {
+  display: contents;
+}
+.cui-dk-health-k {
+  margin-top: 4px;
+}
+.cui-dk-health {
+  max-height: 120px;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  overflow: auto;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 30%);
+  font-size: 0.85em;
+  white-space: pre-wrap;
+}
+
+/* resources card: sparklines */
+.cui-dk-res-span {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 0.85em;
+}
+/* history graphs: a recessed well like the meters' track, the graph inside it */
+.cui-dk-sparkwell {
+  box-sizing: border-box;
+  height: 132px;
+  margin-top: 6px;
+  padding: 1px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 30%);
+  box-shadow:
+    inset 0 1px 0 rgb(0 0 0 / 45%),
+    inset 0 1px 3px rgb(0 0 0 / 35%),
+    0 1px 0 rgb(255 255 255 / 14%);
+}
+.cui-dk-sparkwell {
+  position: relative;
+}
+/* zoomed graph (memory): the range it shows, in the corner of the well */
+.cui-dk-spark-range {
+  position: absolute;
+  top: 5px;
+  right: 9px;
+  font-size: 0.8em;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.cui-dk-spark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+}
+.cui-dk-spark .cui-dk-spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.cui-dk-spark .cui-dk-spark-gloss {
+  fill: none;
+  stroke: rgb(255 255 255 / 55%);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform: translateY(-0.6px);
+}
+.cui-dk-spark-cpu { color: #0a84ff; }
+.cui-dk-spark-mem { color: #64d2ff; }
+.cui-dk-spark-read { color: #bf5af2; }
+.cui-dk-spark-write { color: #ff9f0a; }
+.cui-dk-spark-netin { color: #30d158; }
+.cui-dk-spark-netout { color: #40c8e0; }
+/* disk I/O: two half wells (Read over Write) = one full well's height */
+.cui-dk-sparkwell-half {
+  height: 63px;
+}
+.cui-dk-sparkwell-half + .cui-dk-sparkwell-half {
+  margin-top: 6px;
+}
+/* the series' name and current rate, top left of its well */
+.cui-dk-spark-label {
+  position: absolute;
+  top: 4px;
+  left: 9px;
+  font-size: 0.8em;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+}
+.cui-dk-spark-label b {
+  font-weight: 600;
+}
+.cui-dk-spark-empty .cui-dk-spark-label {
+  opacity: 0.8;
+}
+.cui-dk-spark-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cui-dk-res .cui-dk-total {
+  margin-top: 8px;
+}
+.cui-dk-res .cui-dk-total b {
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* detail tabs */
+.cui-dk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.cui-dk-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 12px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.cui-dk-tab.active {
+  font-weight: 700;
+}
+.cui-dk-wide {
+  grid-column: 1 / -1;
+}
+.cui-dk-kv {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+/* Unraid gives every table inside .TableContainer min-width: 1000px (its page tables); the
+   small tables inside detail cards must fit their card instead */
+.TableContainer table.cui-dk-kv {
+  min-width: 0;
+}
+.cui-dk-kv th {
+  padding: 3px 12px 6px 0;
+  text-align: left;
+  opacity: 0.6;
+  font-weight: 500;
+}
+.cui-dk-kv td {
+  padding: 3px 12px 3px 0;
+  vertical-align: top;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+/* the key column: as wide as its longest key, never broken (the td rule above, more
+   specific, broke keys one letter per line); the value column wraps instead */
+.cui-dk-kv td.cui-dk-key {
+  width: 1%;
+  white-space: nowrap !important;
+  overflow-wrap: normal;
+  opacity: 0.75;
+}
+.cui-dk-masked {
+  opacity: 0.55;
+  letter-spacing: 0.04em;
+}
+
+/* logs */
+.cui-dk-logbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.cui-dk-logq {
+  flex: 0 1 320px;
+  margin: 0;
+}
+.cui-dk-logfollow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.cui-dk-logcount {
+  margin-left: auto;
+}
+.cui-dk-logpre {
+  height: 360px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 35%);
+  font-family: var(--font-bitstream, ui-monospace, monospace);
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+.cui-dk-log {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cui-dk-log-ts {
+  margin-right: 10px;
+  opacity: 0.45;
+}
+.cui-dk-log-err { color: #ff6961; }
+.cui-dk-log-warn { color: #ffb340; }
+.cui-dk-log mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: #ffd60a;
+  color: #000;
+}
+/* narrow table: "Up To Date" keeps only its check mark (fitStates; the title says it) */
+table.cui-dk-compact-upd .cui-dk-upd-t { display: none; }
+/* CPU, Memory, Disk Read, Disk Write: meters close together (8px apart instead of
+   Unraid's 20px right padding), headers on the same edge as their meters */
+table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td):is(.cui-dk-c-cpu, .cui-dk-c-mem, .cui-dk-c-read, .cui-dk-c-write) {
+  padding-inline: 4px;
+}
+/* Restarts and Networks columns: header and buttons centred (beats the left-aligned cell
+   rule), with even padding so they sit in the middle of the column */
+table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td):is(.cui-dk-c-rs, .cui-dk-c-net) {
+  padding-inline: 6px;
+  text-align: center;
+}
+/* source filter: icon + name in each segment */
+.cui-dk-srcfilter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cui-dk-srcfilter .cui-dk-src {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.cui-dk-filter[hidden] {
+  display: none;
+}
+/* container rows open their details on click */
+tr.cui-dk-row {
+  cursor: pointer;
+}
+tr.cui-dk-row :is(a, button, [data-detail], [data-net]) {
+  cursor: pointer;
+}
+/* action finished notice (bottom right, above Unraid's footer) */
+.cui-dk-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 64px;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(30, 30, 34, 0.92);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  animation: cui-dk-toast-in 0.2s ease-out;
+  transition: opacity 0.4s;
+}
+.cui-dk-toast.cui-dk-ok i { color: var(--cui-dk-ok); }
+.cui-dk-toast.cui-dk-bad i { color: var(--cui-dk-bad); }
+.cui-dk-toast-out { opacity: 0; }
+@keyframes cui-dk-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+/* action button showing the source's logo (Komodo, Unraid, Pelican): brand fill, white logo */
+.cui-dk-more.cui-dk-more-logo { background: transparent; } /* the logo in colour */
+.cui-dk-more-logo img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+/* menu: a line of explanation instead of an action */
+.cui-dk-menu-note {
+  max-width: 220px;
+  padding: 6px 10px;
+  font-size: 0.9em;
+  opacity: 0.7;
+  white-space: normal;
+}
+/* Network tab: ports strip on top, then the networks 4 per row (3 / 2 / 1 when narrow) */
+/* Network tab: 4 network cards per row like the Overview (2 on narrow windows) */
+.cui-dk-cards-net {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1000px) {
+  .cui-dk-cards-net { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .cui-dk-cards-net { grid-template-columns: minmax(0, 1fr); }
+}
+/* network mode on one line, then Ports with one port per line under it */
+.cui-dk-ports {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cui-dk-ports .cui-dk-card-title {
+  margin: 0;
+}
+.cui-dk-portgroup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cui-dk-portgroup.cui-dk-portcol {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.cui-dk-portlist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 22px;
+}
+/* expanded container: its row and the detail panel under it share a blue tint */
+.cui-dk-table > tbody > tr.cui-dk-row.cui-dk-open > td {
+  background-color: rgb(10 132 255 / 20%);
+}
+.cui-dk-table > tbody > tr.cui-dk-detail > td {
+  background-color: rgb(10 132 255 / 20%);
+}
+/* Overview: Status full width on top (two columns of facts), then CPU, Memory, Disk I/O,
+   Network on one row (2 x 2 on narrow windows, 1 on phones) */
+.cui-dk-ov {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* the right column starts where the Memory card below starts: same 4 columns as the graph
+   row; the 36px gap = the row's 12px gap + both cards' 12px side padding */
+.cui-dk-status-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 36px;
+}
+.cui-dk-status-cols > :last-child {
+  grid-column: 2 / -1;
+}
+@media (max-width: 1000px) {
+  .cui-dk-status-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .cui-dk-status-cols { grid-template-columns: minmax(0, 1fr); }
+  .cui-dk-status-cols > :last-child { grid-column: auto; }
+}
+.cui-dk-resboth {
+  display: contents;
+}
+.cui-dk-cards-ov {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1000px) {
+  .cui-dk-cards-ov { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .cui-dk-cards-ov { grid-template-columns: minmax(0, 1fr); }
+}
+/* Compose tab: file buttons, the editor, actions */
+.cui-dk-editbar,
+.cui-dk-editactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cui-dk-editwhere {
+  margin-left: auto;
+  font-size: 0.9em;
+}
+.cui-dk-editmask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+textarea.cui-dk-editor {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 420px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font: 12.5px / 1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+  tab-size: 2;
+  resize: vertical;
+}
+textarea.cui-dk-editor[readonly] {
+  opacity: 0.7;
+}
+.cui-dk-editmsg {
+  margin-left: 6px;
+  font-size: 0.9em;
+}
+/* Ace editor (Compose tab): on the dark glass, rounded like the cards */
+.cui-dk-ace {
+  height: 460px;
+  margin: 8px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.cui-dk-ace.ace_editor,
+.cui-dk-ace .ace_gutter {
+  background: rgb(0 0 0 / 38%);
+}
+.cui-dk-ace .ace_gutter {
+  background: rgb(0 0 0 / 22%);
+}
+.cui-dk-ace .ace_marker-layer .ace_active-line,
+.cui-dk-ace .ace_gutter-active-line {
+  background: rgb(255 255 255 / 6%);
+}
+/* sortable headers: pointer, arrow on the sorted one */
+/* header icons (full name in the tooltip): white like the labels; Disk Read / Write add a
+   small arrow (out of / into the disk) */
+.cui-dk-table thead th i.fa {
+  font-size: 15px;
+  vertical-align: middle;
+}
+.cui-dk-table thead th i.cui-dk-th-dir {
+  margin-left: 3px;
+  font-size: 12px;
+}
+/* "Container" starts over the container icons (not against the table's rounded corner);
+   an indent, not padding, so the fixed layout keeps its widths */
+#cui-dk .cui-dk-table > thead > tr > th.cui-dk-c-name {
+  text-indent: 15px;
+}
+/* icon headers: centred over the meter / count columns (Restarts, CPU, Memory, Disk Read,
+   Disk Write, Networks); left over the text columns (State, Uptime, Updates), on the edge
+   where their text starts, like Container */
+#cui-dk .cui-dk-table > thead > tr > th:is(.cui-dk-c-rs, .cui-dk-c-cpu, .cui-dk-c-mem, .cui-dk-c-read, .cui-dk-c-write, .cui-dk-c-net) {
+  position: relative;
+  text-align: center;
+}
+.cui-dk-table thead th.cui-dk-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.cui-dk-table thead th.cui-dk-sortable:hover {
+  color: inherit;
+  opacity: 1;
+}
+/* sort arrow: 3px after the label (text or icons) on every column, outside the flow so a
+   centred icon stays centred and nothing shifts when the sort changes */
+.cui-dk-table thead th .cui-dk-th-lab {
+  position: relative;
+}
+.cui-dk-table thead th.cui-dk-sorted .cui-dk-th-lab::after {
+  content: "\25B2";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 3px);
+  transform: translateY(-50%);
+  font-size: 8px;
+  letter-spacing: 0;
+  text-indent: 0;
+  opacity: 0.8;
+}
+.cui-dk-table thead th.cui-dk-sorted[data-dir="desc"] .cui-dk-th-lab::after {
+  content: "\25BC";
+}
+/* ---- Networks tab ---- */
+.cui-nw-c-name { width: 19%; }
+.cui-nw-c-driver { width: 10%; }
+.cui-nw-c-subnet { width: 12%; }
+.cui-nw-c-gw { width: 10%; }
+.cui-nw-c-in, .cui-nw-c-out { width: 10%; }
+.cui-nw-c-count { width: 8%; }
+.cui-nw-c-users { white-space: normal; }
+.cui-nw .cui-nw-gap { flex: 1; }
+.cui-nw .cui-nw-kind { width: 16px; margin-right: 8px; text-align: center; opacity: 0.8; }
+.cui-nw .cui-nw-hint { margin-left: 12px; font-size: 0.85em; font-weight: 400; }
+.cui-nw tr.cui-dk-row .cui-nw-c-name { padding-left: 52px; } /* name starts under the group label (after chevron + kind icon) */
+.cui-nw .cui-nw-name { font-weight: 500; }
+.cui-nw .cui-nw-c-users .cui-dk-chip { margin: 1px 2px 1px 0; }
+/* network detail on the Overview's 4 columns: details, Traffic, Containers (2 wide) */
+.cui-nw-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cui-nw-cards > .cui-nw-members { grid-column: span 2; }
+@media (max-width: 1000px) { .cui-nw-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .cui-nw-cards { grid-template-columns: minmax(0, 1fr); } .cui-nw-cards > .cui-nw-members { grid-column: auto; } }
+/* Networks header: "Network" over the network names (after chevron + kind icon), an indent
+   so the widths stay; In / Out icons centred over their meters */
+.cui-nw-table > thead > tr > th.cui-nw-c-name { text-indent: 46px; }
+.cui-nw-table > thead > tr > th:is(.cui-nw-c-in, .cui-nw-c-out) { text-align: center; }
+/* In / Out meters 8px apart, like the Containers tab's */
+table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td):is(.cui-nw-c-in, .cui-nw-c-out) { padding-inline: 4px; }
+.cui-nw-create { margin-bottom: var(--cui-dk-gap); }
+.cui-nw-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 14px;
+  margin: 6px 0 10px;
+}
+.cui-nw-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9em; }
+.cui-nw-form label.cui-nw-check { flex-direction: row; align-items: center; gap: 8px; align-self: end; }
+.cui-nw-form label[hidden] { display: none; }
+.cui-nw-form input[type="text"], .cui-nw-form select { width: 100%; max-width: none; margin: 0; box-sizing: border-box; }
+.cui-dk-uuid { margin-left: 6px; font-size: 0.85em; }
+table.tablesorter.cui-dk-table.cui-nw-table > tbody > tr.cui-dk-detail > td {
+  padding-left: 52px;
+}

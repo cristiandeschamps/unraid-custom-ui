@@ -1,0 +1,166 @@
+// Dashboard: three columns (table.dashboard#db_box1..3) of draggable tiles (tbody.sortable).
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$tile-gap: 18px;
+$cell-padding: 8px;
+// content inset from the tile edge: about half the 34px corner radius, so the header icon
+// sits clear of the squircle curve
+$tile-inset-x: 15px;
+$tile-inset-top: 13px;
+$tile-inset-bottom: 11px;
+$icon-gap: 9px; // icon -> title
+$vm-card-min: 180px;
+$vm-card-gap: 12px;
+$meter-height: 9px; // = Top Processes bars
+
+.Theme--black table.dashboard {
+  border-spacing: 0 $tile-gap;
+  background: transparent;
+  // border-spacing also adds the gap above the first tile: cancel it (+2px that the
+  // tiles' anonymous table wrapper adds, measured), so the first tile sits one standard
+  // gap under the nav like everything else
+  margin-top: calc(-1 * $tile-gap - 2px);
+
+  > tbody.sortable {
+    // A <tbody> is not a real box in Chrome: its background is painted square behind the
+    // cells (ignoring the rounded corners) and backdrop-filter does nothing. As its own
+    // table it becomes a box: corners clip, the blur works.
+    display: table;
+    border-spacing: 0; // inherited from the column (18px) otherwise
+    // no `position: relative !important`: jQuery UI sets position:absolute on the drag helper
+    // no drop shadow: box-shadow ignores corner-shape, so its round-cornered blur showed as
+    // dark patches outside the squircle corners and in the gaps (like the tables / Settings)
+    @include m.glass-panel($shadow: false);
+
+    // full column width, but never on the drag helper: a forced width makes jQuery UI
+    // measure a window-wide helper and drops land far from the cursor (v1 bug)
+    &:not(.ui-sortable-helper) {
+      width: 100%;
+    }
+
+    // Unraid paints the tile on the tbody and gives cells their own background
+    > tr > td {
+      padding: $cell-padding $tile-inset-x;
+      background: transparent;
+    }
+
+    > tr:first-child > td {
+      padding-top: $tile-inset-top;
+    }
+
+    > tr:last-child > td {
+      padding-bottom: $tile-inset-bottom;
+    }
+
+    // the drag helper is a copy of the tile: no blur while it moves
+    &.ui-sortable-helper {
+      backdrop-filter: none;
+    }
+  }
+
+  // icon -> title: Unraid adds a 10px flex gap AND an 8px icon margin (18px, and only 10px
+  // on tiles whose icon has no margin): one gap, same on every tile
+  .tile-header-left {
+    gap: $icon-gap;
+
+    > i,
+    > img {
+      margin-right: 0;
+    }
+  }
+
+  .tile-header-main {
+    font-size: 1.8rem;
+    color: t.v(text, primary);
+  }
+
+  // header controls (settings, wrench, collapse): plain icons, no grey boxes
+  .tile-header-right-controls .control,
+  .tile-header-right-controls i.fa {
+    background: transparent;
+    color: t.v(text, secondary);
+
+    &:hover {
+      color: t.v(text, primary);
+    }
+  }
+
+  // Docker / VM tiles: app icon blocks without Unraid's dark box
+  span.outer.solid {
+    background: transparent;
+  }
+
+  a.blue-text {
+    color: inherit;
+  }
+
+  // Virtual Machines Usage tile: the VM cards float and size to their content
+  // (white-space: nowrap), so a wider live value ("Net: RX 9.73KiB/s ...") pushes a card
+  // to the next row and the layout jumps between 2 and 3 per row as values update.
+  // Equal grid columns: the count depends on the tile width only.
+  #vm_view_usage tr.useupdated > td {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax($vm-card-min, 1fr));
+    gap: 0 $vm-card-gap;
+
+    > span.outer {
+      float: none;
+      width: auto;
+      min-width: 0;
+      white-space: normal;
+    }
+
+    // the Net line wraps when traffic is high: always reserve two lines so the tile
+    // height does not change with the values either
+    [id^="vmmetrics-net-"] > span {
+      display: inline-block;
+      min-height: 2lh;
+    }
+
+    // Guest/Host CPU meters: same size as the other meters, full card width
+    .usage-disk.mm {
+      width: auto;
+      height: $meter-height;
+      margin-right: 0;
+
+      > span:first-child {
+        height: 100%;
+      }
+    }
+  }
+}
+
+// chart time-frame selects ("30 s") in the Processor and Interface tiles: DashStats.css
+// sets `select#cpuline, select#netline { padding: 0 12px 0 0 }` (id selector), which put
+// the text on the left edge and the chevron over it: the theme's field padding back
+.Theme--black select#cpuline,
+.Theme--black select#netline {
+  width: auto;
+  padding: 4px 30px 4px 12px;
+}
+
+// Interface tile: the eth0 / Network traffic selects sit in the title row, the
+// Inbound / Outbound line right under them: room below the selects
+.Theme--black table.dashboard span.network-selects {
+  margin-bottom: 6px;
+}
+
+// Unraid's .content scrolls sideways for old fixed-width pages; the Dashboard grid always
+// fits, but at fractional widths (150% scaling: 1675.33px) the rounding gave it 1px of
+// "overflow" and a full-width scrollbar above the footer
+.Theme--black div.content:has(> div.frame > div.grid) {
+  overflow-x: clip;
+}
+
+// CPU / GPU rows (DashStats: span.w72 / w36 / w26 > span label + div.usage-disk.sys pulled up by
+// -14px beside it): the wrapper clips (overflow hidden) at the bar's bottom, which cut the
+// bottom of the % label once the bar became 9px. Clip sideways only (ellipsis still works)
+// and centre the 9px bar on the ~15px label line.
+.Theme--black span:has(> .usage-disk.sys) {
+  overflow: clip visible;
+
+  > .usage-disk.sys {
+    margin-top: -12px;
+  }
+}

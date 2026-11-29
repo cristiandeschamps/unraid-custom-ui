@@ -1,0 +1,60 @@
+// Stats > Network Stats (networkstats plugin, vnstat): its script writes plain 300px tables
+// into td#int-<interface>-s (summary) and -d (detail). Styled like System Profiler: full
+// width of their column, the interface name as the header band, "Last Updated" dimmed,
+// dates on the section band, striped rows, values 32px after their labels, rounded.
+@use "../tokens/index" as t;
+
+.Theme--black td[id^="int-"] {
+  padding: 0 6px;
+  vertical-align: top;
+
+  > table {
+    width: 100% !important; // the script's inline width:300px
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: t.v(radius, table);
+    overflow: hidden;
+    box-shadow: t.v(edge, hairline);
+
+    > tbody > tr > td {
+      padding: 5px 12px;
+    }
+
+    > tbody > tr > td:first-child:not([colspan]) {
+      width: 1%;
+      padding-right: 32px;
+      white-space: nowrap;
+    }
+
+    // interface name: the header band
+    > tbody > tr:first-child > td {
+      background: rgb(120 120 120 / 30%);
+
+      h4 {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+    }
+
+    > tbody > tr:nth-child(2) > td {
+      color: t.v(text, secondary);
+    }
+
+    // dates in the detail table
+    > tbody > tr:nth-child(n + 3) > td[colspan] {
+      background: rgb(255 255 255 / 8%);
+      font-weight: 600;
+    }
+
+    > tbody > tr:nth-child(n + 3):nth-child(even) > td:not([colspan]) {
+      background: rgb(0 0 0 / 24%);
+    }
+
+    > tbody > tr:nth-child(n + 3):hover > td {
+      background: rgb(255 255 255 / 6%);
+    }
+  }
+}

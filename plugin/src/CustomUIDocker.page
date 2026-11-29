@@ -1,0 +1,72 @@
+Menu="Docker:0"
+Title="Containers"
+Tag="th-list"
+Cond="is_file('/var/run/dockerd.pid') && !preg_match('/^DOCKER_VIEW=\"?no/m', (string)@file_get_contents('/boot/config/plugins/unraid-custom-ui/unraid-custom-ui.cfg'))"
+Nchan="docker_load"
+---
+<?php
+/*
+ * Custom UI - Docker view: the first tab of the Docker page. Containers grouped by compose
+ * project (stack), live CPU / memory from Unraid's "dockerload" channel, search + filter.
+ * Markup reuses Unraid's own classes (TableContainer, tablesorter, usage-disk) so it looks
+ * native in any theme; the Frosted Glass theme styles it like the rest.
+ */
+require_once "$docroot/plugins/unraid-custom-ui/include/lib.php";
+$cui_cfg = cui_cfg();
+$cui_v = @filemtime("$docroot/plugins/unraid-custom-ui/docker/docker.js") ?: time();
+?>
+<link rel="stylesheet" href="/plugins/unraid-custom-ui/docker/docker.css?v=<?= $cui_v ?>">
+
+<div id="cui-dk" class="cui-dk">
+  <div class="cui-dk-summary">
+    <div class="cui-dk-stat"><span class="cui-dk-stat-label">CPU</span><div class="usage-disk"><span id="cui-dk-host-cpu" style="width:0;visibility:hidden"></span><span id="cui-dk-host-cpu-t">-</span></div></div>
+    <div class="cui-dk-stat"><span class="cui-dk-stat-label">Memory</span><div class="usage-disk"><span id="cui-dk-host-mem" style="width:0;visibility:hidden"></span><span id="cui-dk-host-mem-t">-</span></div></div>
+    <div class="cui-dk-stat"><span class="cui-dk-stat-label">Docker Data</span><div class="usage-disk"><span id="cui-dk-host-disk" style="width:0;visibility:hidden"></span><span id="cui-dk-host-disk-t">-</span></div></div>
+    <div class="cui-dk-stat cui-dk-counts" id="cui-dk-counts"></div>
+  </div>
+
+  <div class="cui-dk-toolbar">
+    <input type="search" id="cui-dk-search" placeholder="Search Containers, Stacks, Images" autocomplete="off">
+    <div class="cui-dk-filter" role="group" aria-label="Filter">
+      <button type="button" data-filter="all" class="active">All</button>
+      <button type="button" data-filter="running">Running</button>
+      <button type="button" data-filter="stopped">Stopped</button>
+    </div>
+    <div class="cui-dk-filter cui-dk-srcfilter" id="cui-dk-srcfilter" role="group" aria-label="Source" hidden></div>
+    <button type="button" id="cui-dk-toggle-all" title="Collapse / Expand All Stacks"><i class="fa fa-compress"></i><span class="cui-dk-lbl">Collapse All</span></button>
+  </div>
+
+  <div class="cui-dk-attention" id="cui-dk-attention" hidden></div>
+
+  <div class="TableContainer">
+    <table class="tablesorter cui-dk-table">
+      <thead>
+        <tr>
+          <th class="cui-dk-c-name"><span class="cui-dk-th-lab">Container</span></th>
+          <th class="cui-dk-c-state" title="State" aria-label="State"><span class="cui-dk-th-lab"><i class="fa fa-heartbeat"></i></span></th>
+          <th class="cui-dk-c-rs" title="Restarts Since Created" aria-label="Restarts"><span class="cui-dk-th-lab"><i class="fa fa-repeat"></i></span></th>
+          <th class="cui-dk-c-cpu" title="CPU" aria-label="CPU"><span class="cui-dk-th-lab"><i class="fa fa-tachometer"></i></span></th>
+          <th class="cui-dk-c-mem" title="Memory" aria-label="Memory"><span class="cui-dk-th-lab"><i class="fa fa-microchip"></i></span></th>
+          <th class="cui-dk-c-read" title="Disk Read Per Second (Log Scale: 1 KB/s Empty, 1 MB/s Half, 1 GB/s Full)" aria-label="Disk Read"><span class="cui-dk-th-lab"><i class="fa fa-hdd-o"></i><i class="fa fa-long-arrow-up cui-dk-th-dir"></i></span></th>
+          <th class="cui-dk-c-write" title="Disk Write Per Second (Log Scale: 1 KB/s Empty, 1 MB/s Half, 1 GB/s Full)" aria-label="Disk Write"><span class="cui-dk-th-lab"><i class="fa fa-hdd-o"></i><i class="fa fa-long-arrow-down cui-dk-th-dir"></i></span></th>
+          <th class="cui-dk-c-net" title="Networks" aria-label="Networks"><span class="cui-dk-th-lab"><i class="fa fa-sitemap"></i></span></th>
+          <th class="cui-dk-c-up" title="Uptime" aria-label="Uptime"><span class="cui-dk-th-lab"><i class="fa fa-clock-o"></i></span></th>
+          <th class="cui-dk-c-upd" title="Updates" aria-label="Updates"><span class="cui-dk-th-lab"><i class="fa fa-cloud-download"></i></span></th>
+          <th class="cui-dk-c-act"></th>
+        </tr>
+      </thead>
+      <tbody id="cui-dk-body"><tr><td colspan="11" class="cui-dk-empty">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+window.cuiDocker = {
+  api: '/plugins/unraid-custom-ui/docker/api.php',
+  hideUnraid: <?= ($cui_cfg['DOCKER_HIDE_UNRAID'] ?? 'no') === 'yes' ? 'true' : 'false' ?>,
+  hideCompose: <?= ($cui_cfg['DOCKER_HIDE_COMPOSE'] ?? 'no') === 'yes' ? 'true' : 'false' ?>,
+  hideNetworks: <?= ($cui_cfg['DOCKER_HIDE_NETWORKS'] ?? 'no') === 'yes' ? 'true' : 'false' ?>,
+  logos: <?= json_encode(cui_logo_urls(), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+};
+</script>
+<script src="/plugins/unraid-custom-ui/docker/docker.js?v=<?= $cui_v ?>"></script>

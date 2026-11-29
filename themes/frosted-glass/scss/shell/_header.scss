@@ -1,0 +1,53 @@
+// Header: Unraid API web component <unraid-header> inside #header.
+// The banner image and its gradient overlay are dropped so the wallpaper shows through.
+@use "../tokens/index" as t;
+
+.Theme--black #header.image {
+  background: transparent;
+  color: t.v(text, primary);
+  // the header box keeps 8px empty under its content: let the menu move up over it, so
+  // the nav bar sits one gap (12px) under the header content
+  margin-bottom: -8px;
+}
+
+.Theme--black .unraid-banner-gradient-layer {
+  display: none;
+}
+
+.Theme--black #header {
+  .uh-name,
+  .text-header-text-primary {
+    color: t.v(text, primary);
+  }
+
+  .text-header-text-secondary {
+    color: t.v(text, tertiary);
+  }
+
+  // user menu (☰) and bell icons inherit the dark header colour: force them white
+  .uh-actions svg {
+    color: t.v(text, primary);
+    fill: currentColor;
+  }
+
+  // "Update Available": an important action, so a prominent blue glass button like the
+  // theme's primary buttons (.orange-button): tinted fill, rim, white label (Unraid API:
+  // orange pill, 24px). Radius from its height (corner ratio).
+  .header-update-status {
+    min-height: 24px;
+    padding-inline: 10px;
+    border-radius: t.corner(24px);
+    background: rgb(0 136 255 / 70%);
+    box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+    color: #fff;
+    transition:
+      background t.v(motion, fast),
+      box-shadow t.v(motion, normal);
+
+    &:hover,
+    &:focus-visible {
+      background: rgb(0 136 255 / 85%);
+      box-shadow: t.v(edge, control-rim), t.v(edge, selected-shadow);
+    }
+  }
+}

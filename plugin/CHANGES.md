@@ -1,0 +1,16 @@
+### 2026.11.27
+- First public release of Custom UI (plugin id unraid-custom-ui).
+- Themes: live and per-browser preview channels, version history with restore, GitHub sync
+  (both files from one commit), your own CSS / JS with an editor.
+- Wallpaper: default image (NASA, ESA, CSA, STScI; CC BY 4.0), your own images (copied to
+  the flash assets folder), Fit (Fill Screen,
+  Fit Whole Image, Stretch, Original Size, Tile), Alignment, Darkness.
+- Docker page: Containers view (stacks, live CPU / memory / disk / network, health,
+  logs with search, compose editing, stack actions) and Networks view, optional Komodo
+  and Pelican integration. Komodo / Pelican logos from Dashboard Icons by default
+  (fetched and cached), or a URL, or an icon only.
+- Security: stored API keys are root-only and deleted on uninstall; values from containers
+  are escaped; caches live in a private folder.
+- No file uploads from the settings pages: Unraid 7.4.1 never completes multipart posts
+  behind its login check. Themes come from GitHub (or the deploy script), wallpapers from
+  the flash assets folder, logos from Dashboard Icons or a URL.

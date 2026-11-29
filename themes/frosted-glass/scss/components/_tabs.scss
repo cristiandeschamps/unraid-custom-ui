@@ -1,0 +1,203 @@
+// Page tabs (nav.tabs > .tabs-container > button[role=tab], aria-selected marks the
+// current one; MainContentTabbed.php): a glass bar with the same sliding pill as the top
+// navigation, and the same item height / padding, so the same corner ratio. The container
+// scrolls, so the glass and rim sit on nav.tabs around it.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+.Theme--black nav.tabs {
+  position: relative;
+  padding: t.v(size, bar-padding);
+  border-radius: t.v(radius, bar);
+  background: t.v(glass, bar-fill);
+  backdrop-filter: t.v(glass, panel-filter);
+  box-shadow: t.v(edge, hairline);
+  @include m.rim;
+
+  .tabs-container {
+    gap: 2px;
+    scrollbar-width: none;
+    @include m.glass-indicator('button[role="tab"]', '[aria-selected="true"]', $label: self);
+  }
+
+  button[role="tab"] {
+    display: flex;
+    align-items: center;
+    height: t.v(size, bar-item);
+    margin: 0;
+    padding: 0 14px;
+    border: 0;
+    border-radius: t.v(radius, bar-inner);
+    color: t.v(text, idle);
+    opacity: 1; // Unraid dims unselected tabs to 50% on top of the colour
+    // same type as the top nav (12px, letter-spaced), normal capitalisation kept
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+  }
+}
+
+// page title at the start of a sub-page's tab bar (js/page-title.js: "icon Name |"): the
+// tab type, white like a heading, not clickable; a thin divider before the tabs like the
+// one before the nav bar's tools (1px, 16% white, 55% of the bar's height)
+.Theme--black nav.tabs .fg-tabs-title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: t.v(size, bar-item);
+  margin-right: 8px;
+  padding: 0 calc(14px + 9px) 0 14px; // the tab padding, plus room for the divider
+  background: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 16%)) right center / 1px 55%
+    no-repeat;
+  color: t.v(text, primary);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+  cursor: default;
+
+  img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+}
+
+// content under the tabs: the same gap as between the bars (Unraid: 20px)
+.Theme--black nav.tabs ~ .tab-content {
+  padding-top: t.v(size, gap);
+}
+
+// controls at the end of the tab bar (Main: span.status = reads/writes <-> speed toggle):
+// same as a tool button in the top nav (36px high, 8/7px icon padding, glass hover)
+.Theme--black nav.tabs > span.status {
+  display: flex;
+  align-items: center;
+  margin-left: 4px;
+  // its icon ends as far from the bar's right edge as the first tab's icon starts from the
+  // left edge (17px: 3px bar padding + 14px tab padding); was 10px
+  margin-right: 7px;
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: t.v(size, bar-item);
+    padding-inline: 8px 7px;
+    border-radius: t.v(radius, bar-inner);
+    color: t.v(text, idle);
+    opacity: 1; // Unraid dims unselected tabs to 50% on top of the colour
+    transition:
+      background t.v(motion, fast),
+      box-shadow t.v(motion, normal);
+
+    &:hover {
+      @include m.glass-hover;
+      color: t.v(text, primary);
+    }
+  }
+
+  i {
+    color: inherit;
+  }
+}
+
+// buttons placed in the tab bar (Plugins: span.status#checkall "Check For Updates", inside
+// .tabs-container): Unraid's 10px button margins made the bar 56px instead of 42px. The
+// 30px button is centred in the 36px row instead.
+.Theme--black nav.tabs span.status {
+  display: flex;
+  align-items: center;
+
+  :is(input[type="button"], input[type="submit"], button) {
+    margin-block: 0;
+    margin-right: 3px; // 6px from the bar's edge on every side (3px row inset + 3px)
+  }
+}
+
+// Tab sections (the content under a tab bar: Main > Array Devices, Plugins > Install
+// Plugin, Docker, ...): the outer glass panel. Table panels inside are nested glass;
+// corners are concentric (section 23 = table 11 + 12px padding).
+$section-padding: t.v(size, gap);
+
+// Pages without tabs (Settings > ZFS Master, most plugin settings pages) render straight
+// into #displaybox > div.content: the same panel. Not the Dashboard (its tiles are the
+// panels) nor index pages built from tiles (Settings, Tools: div.Panels).
+.Theme--black
+  :is(
+    nav.tabs ~ section.tab-content,
+    #displaybox > div.content:not(:has(> div.Panels, > div.frame > div.grid))
+  ) {
+  @include m.glass-box(section);
+  margin-top: t.v(size, gap);
+  padding: $section-padding;
+
+  // nested glass (table panels, bare list tables) keeps its fill but drops the blur: the
+  // section behind is already blurred, and a second backdrop-filter re-blurred the whole
+  // table (Docker: 1500x4400px, cells updated every second) on every live update, which
+  // kept the GPU busy (fans up). Blurring an already blurred backdrop looked the same.
+  :is(
+      div.TableContainer,
+      div.TableContainer--no-min-width,
+      #zfs_master_div,
+      table.tablesorter
+    )::before {
+    backdrop-filter: none;
+  }
+
+  // nested glass boxes are stacking contexts (isolation), painted under the section's rim
+  // (::after, z-index 2): a tooltip leaving the box (Unraid's fixed a.info bubbles, e.g.
+  // Main's Spin buttons in the last row) was crossed by the section's edge line. Above it.
+  :is(div.TableContainer, div.TableContainer--no-min-width, #zfs_master_div, table.tablesorter) {
+    z-index: 3;
+  }
+
+  // nested boxes follow the section's corner: title bars (ZFS Master's refresh bar, ...)
+  // at the table radius, concentric with the section (23 - 12px padding)
+  div.title {
+    border-radius: t.v(radius, table);
+  }
+
+  // the first block starts at the panel padding, like the left side: Unraid's form top
+  // padding (10px) and the first paragraph's margin (13px) added 23px
+  > form:first-of-type {
+    padding-top: 0;
+  }
+
+  > form:first-of-type > :first-child {
+    margin-top: 0;
+  }
+
+  // bare list tables (no .TableContainer around them: Plugins > Plugin File Install
+  // Errors): the same nested glass table as the table panels. Rounded by the cells, since
+  // a table does not clip its rows (inherit would read the row's 0).
+  table.tablesorter:not(:is(.TableContainer, .TableContainer--no-min-width, #zfs_master_div) *) {
+    @include m.glass-box(table);
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+
+    > :first-child > tr:first-child > :first-child {
+      border-top-left-radius: t.v(radius, table);
+    }
+
+    > :first-child > tr:first-child > :last-child {
+      border-top-right-radius: t.v(radius, table);
+    }
+
+    > :last-child > tr:last-child > :first-child {
+      border-bottom-left-radius: t.v(radius, table);
+    }
+
+    > :last-child > tr:last-child > :last-child {
+      border-bottom-right-radius: t.v(radius, table);
+    }
+  }
+}
+
+// tabless pages: the nav's own bottom spacing is the gap (the 12px margin is for sections
+// under a tab bar)
+.Theme--black #displaybox > div.content:not(:has(> div.Panels, > div.frame > div.grid)) {
+  margin-top: 0;
+}

@@ -1,0 +1,4 @@
+# Unraid upstream reference: local only (own git repo inside, see README)
+/upstream/
+# this clone's Unraid server for the build / deploy scripts (tools/host.sh)
+/.unraid-host

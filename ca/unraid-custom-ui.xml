@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- Community Applications template for the Custom UI plugin. Before submitting: check the
+     fields against the current CA rules, replace the Support link with the plugin's Unraid
+     forum thread, and add the Icon (a square PNG in this repository). -->
+<Plugin>
+  <Name>Custom UI</Name>
+  <PluginURL>https://raw.githubusercontent.com/cristiandeschamps/unraid-custom-ui/main/plugin/unraid-custom-ui.plg</PluginURL>
+  <PluginAuthor>cristiandeschamps</PluginAuthor>
+  <Category>Tools:System Other:</Category>
+  <Overview>Customise the Unraid web UI. Themes: load a theme (CSS + JS) and your own CSS / JS on every page, with a per-browser preview channel, version history with restore, GitHub sync and a wallpaper with fit, alignment and darkness. Includes the Frosted Glass theme for the black display theme. Docker: Containers and Networks views on the Docker page (stacks, live CPU / memory / disk / network, logs, compose editing, stack actions, optional Komodo and Pelican integration); they can be switched off if you only want the theme. Not affiliated with Lime Technology.</Overview>
+  <Support>https://github.com/cristiandeschamps/unraid-custom-ui/issues</Support>
+  <Project>https://github.com/cristiandeschamps/unraid-custom-ui</Project>
+  <Icon></Icon>
+  <MinVer>7.4.1</MinVer>
+</Plugin>

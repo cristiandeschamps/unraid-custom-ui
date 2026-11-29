@@ -1,0 +1,351 @@
+@use "sass:map";
+// Custom UI Docker view (Docker > Containers): the parts the theme's generic rules don't
+// cover. The plugin ships layout only; tables, meters and fields are themed already.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$more: 24px; // row action button
+
+// row / stack toolbar icons (and ⋯): small icon buttons, no fill until hovered (the
+// generic 30px glass button made every row ~58px tall). Stop turns red and start green
+// on hover; the icon stays white at rest (button text rule).
+.Theme--black .cui-dk button.cui-dk-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $more;
+  min-width: 0;
+  height: $more;
+  min-height: 0;
+  margin: 0; // Unraid's 10px button margins made the rows 20px taller
+  padding: 0;
+  border-radius: t.corner($more);
+  background: transparent;
+  box-shadow: none;
+  color: t.v(text, secondary);
+
+  &:hover,
+  &:focus-visible {
+    @include m.glass-hover;
+    color: t.v(text, primary);
+  }
+
+  > i.fa-docker {
+    color: #fff;
+    font-size: 18px;
+  }
+}
+
+// the row / stack menu button (28 x 24): the source's real logo at rest (Komodo, Unraid,
+// Pelican; Docker's whale in its brand blue), on the same glass as the other buttons.
+// Hovered, focused or with its menu open (row .cui-dk-active): a see-through tint of the
+// source's brand colour, logo unchanged (the whale and Komodo's logo turn white: same
+// colour on its own tint won't read).
+$menu-h: 24px;
+$menu-tints: (
+  docker: rgb(29 99 237 / 55%),
+  komodo: rgb(44 163 101 / 45%),
+  unraid: rgb(241 90 44 / 40%),
+  pelican: rgb(42 164 221 / 40%),
+);
+
+.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more {
+  @include m.glass-control;
+  width: 28px;
+  height: $menu-h;
+  border-radius: t.corner($menu-h);
+
+  > i.fa-docker {
+    color: #2496ed;
+  }
+
+  > img {
+    filter: none;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &:is(tr.cui-dk-active *) {
+    background: map.get($menu-tints, docker);
+    box-shadow: t.v(edge, control-rim), t.v(edge, hover-shadow);
+
+    > i.fa-docker {
+      color: #fff;
+    }
+  }
+
+  @each $src, $tint in $menu-tints {
+    @if $src != docker {
+      &.cui-dk-more-#{$src}:is(:hover, :focus-visible, tr.cui-dk-active *) {
+        background: $tint;
+      }
+    }
+  }
+
+  // Komodo's green logo disappears into its green tint: white on hover instead
+  &.cui-dk-more-komodo:is(:hover, :focus-visible, tr.cui-dk-active *) > img {
+    filter: brightness(0) invert(1);
+  }
+}
+
+// Update button in the Updates column: prominent (accent fill, white label), compact
+.Theme--black .cui-dk button.cui-dk-update {
+  min-height: $more;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: t.corner($more);
+  background: rgb(0 136 255 / 70%);
+  color: #fff;
+
+  &:hover {
+    background: rgb(0 136 255 / 85%);
+  }
+}
+
+// floating action menu: the same dark glass as Unraid's context menus (components/_menus)
+$menu-padding: 6px;
+
+.Theme--black .cui-dk-menu {
+  padding: $menu-padding;
+  border-radius: t.v(radius, button);
+  corner-shape: squircle;
+  background: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 12px 40px rgb(0 0 0 / 45%);
+  color: t.v(text, primary);
+
+  button {
+    min-height: 0;
+    border-radius: t.v(radius, meter);
+    color: t.v(text, primary);
+    font-weight: normal;
+  }
+
+  button:hover,
+  button:focus-visible {
+    background: t.v(tint, accent);
+    color: #fff;
+  }
+
+  hr {
+    height: 0.5px;
+    margin: 4px 6px;
+    border: 0;
+    background: rgb(255 255 255 / 14%);
+  }
+}
+
+// row highlight (hovered row / row with its menu open): a light glass band, brighter than
+// the alternating rows, so the menu clearly belongs to that container
+.Theme--black
+  .cui-dk-table
+  > tbody
+  > tr:is(.cui-dk-row, .cui-dk-group):is(:hover, .cui-dk-active)
+  > td {
+  background-color: rgb(255 255 255 / 22%); // alternating rows are 12%
+}
+
+// Networks column: a compact glass button (network icon + count), 24px like the row
+// buttons; selected glass while its detail row is open
+.Theme--black .cui-dk button.cui-dk-net {
+  @include m.glass-control;
+  min-width: 0; // Unraid's button min-width stretched it across the cell
+  min-height: 0;
+  height: $more;
+  margin: 0;
+  padding: 0 9px;
+  border-radius: t.corner($more);
+  color: t.v(text, primary);
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    @include m.glass-hover;
+  }
+
+  &.open {
+    @include m.glass-selected;
+  }
+}
+
+// hover popup: the menus' dark glass
+.Theme--black .cui-dk-pop {
+  border-radius: t.v(radius, button);
+  corner-shape: squircle;
+  background: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 12px 40px rgb(0 0 0 / 45%);
+  color: t.v(text, primary);
+}
+
+// detail cards: nested in the glass table panel, fill only (no second blur)
+.Theme--black .cui-dk-card {
+  border-radius: t.v(radius, table);
+  background: rgb(255 255 255 / 6%);
+  box-shadow: t.v(edge, control-rim);
+}
+
+.Theme--black .cui-dk-chip {
+  border-radius: t.corner(18px);
+}
+
+// needs-attention bar: orange-tinted glass strip (42px tall like the bars: corner 16);
+// its items are compact glass buttons with white labels (button text rule)
+.Theme--black .cui-dk-attention {
+  min-height: 42px;
+  box-sizing: border-box;
+  border-radius: t.corner(42px);
+  background: rgb(255 159 10 / 16%);
+  box-shadow: t.v(edge, control-rim);
+  color: #ffb340;
+}
+
+.Theme--black .cui-dk button.cui-dk-alert {
+  @include m.glass-control;
+  text-transform: none; // sentences, not the buttons' small caps
+  letter-spacing: normal;
+  font-weight: 400;
+  min-height: 0;
+  height: $more;
+  margin: 0;
+  border-radius: t.corner($more);
+  color: t.v(text, primary);
+
+  &:hover,
+  &:focus-visible {
+    @include m.glass-hover;
+  }
+}
+
+.Theme--black .cui-dk-health {
+  border-radius: t.corner(24px);
+}
+
+// detail tabs: compact glass buttons (26px), selected glass on the open one; log box and
+// buttons with the radius of their height
+$tab-h: 26px;
+
+.Theme--black .cui-dk {
+  button.cui-dk-tab,
+  button.cui-dk-logfollow {
+    @include m.glass-control;
+    min-height: 0;
+    height: $tab-h;
+    margin: 0;
+    border-radius: t.corner($tab-h);
+    color: t.v(text, primary);
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      @include m.glass-hover;
+    }
+
+    &.active {
+      @include m.glass-selected;
+    }
+  }
+
+  .cui-dk-logpre {
+    border-radius: t.v(radius, table);
+  }
+}
+
+// host summary (CPU · Memory · Docker Data · counts): its own wide glass panel, like the
+// toolbar under it. 8px / 14px padding around label + meter: 55px tall.
+.Theme--black .cui-dk .cui-dk-summary {
+  @include m.glass-panel($shadow: true);
+  padding: 8px 14px;
+  border-radius: t.corner(55px); // 55px tall (label + meter + padding)
+}
+
+// toolbar (search · All/Running/Stopped · Collapse all): one glass panel, the controls
+// inside it. 30px controls + 6px padding = 42px bar, radius corner(42px).
+.Theme--black .cui-dk .cui-dk-toolbar {
+  @include m.glass-panel($shadow: true);
+  border-radius: t.corner(42px);
+  padding: 6px;
+
+  input[type="search"] {
+    height: 30px;
+  }
+
+  // wrapped onto more lines (narrow screens, Custom UI's fitToolbar): same corner-to-height
+  // ratio as corner(), from the height the plugin measures (--cui-dk-tb-h)
+  &.cui-dk-wrap {
+    row-gap: 6px;
+    border-radius: round(calc(var(--cui-dk-tb-h, 78px) * 16 / 42), 1px);
+  }
+
+  // the filter is one choice out of three: a segmented control with the sliding glass
+  // pill (like the nav / Top Processes CPU-MEM). 24px items + 3px padding = 30px, same
+  // height as the search field and the button beside it.
+  .cui-dk-filter {
+    gap: 2px;
+    padding: 3px;
+    border-radius: t.corner(30px);
+    background: t.v(glass, bar-fill);
+    box-shadow: t.v(edge, hairline);
+    @include m.glass-indicator(
+      "button",
+      ".active",
+      $radius: small-bar-inner,
+      $label: self,
+      $name: --cui-dk-filter
+    );
+
+    button {
+      height: 24px;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      padding: 0 14px;
+      border-radius: t.corner(24px);
+      color: t.v(text, secondary);
+      line-height: 24px;
+    }
+  }
+}
+
+// expanded row (tabs + cards): the theme's 3px table cell padding wins over the plugin's
+// (its :is() holds an id), which left the cards touching the next row
+.Theme--black :is(#cui-dk, #cui-nw) tr.cui-dk-detail > td {
+  padding: 8px 12px 16px 21px; // starts under the container icon
+}
+
+.Theme--black #cui-nw tr.cui-dk-detail > td {
+  padding-left: 52px; // starts under the network name
+}
+
+// zebra rows: much fainter than other tables' 8% (stack rows already break the list up,
+// and the stripes looked like a second, random grouping)
+.Theme--black #cui-dk {
+  --dynamix-tablesorter-tbody-row-alt-bg-color: rgb(255 255 255 / 3.5%);
+}
+
+// action finished notice: dark glass like the menus, above the floating footer
+.Theme--black .cui-dk-toast {
+  bottom: calc(12px + 34px + #{t.v(size, gap)});
+  border-radius: t.corner(40px);
+  background: rgb(36 36 40 / 72%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: t.v(edge, box-rim), t.v(edge, float-small-shadow);
+}
+
+// expanded container: the row and its detail panel in the same accent blue (the row
+// brighter on hover / menu open), so the two read as one block
+.Theme--black .cui-dk-table > tbody > tr.cui-dk-row.cui-dk-open > td {
+  background-color: rgb(10 132 255 / 18%);
+}
+
+.Theme--black .cui-dk-table > tbody > tr.cui-dk-row.cui-dk-open:is(:hover, .cui-dk-active) > td {
+  background-color: rgb(10 132 255 / 28%);
+}
+
+.Theme--black :is(#cui-dk, #cui-nw) .cui-dk-table > tbody > tr.cui-dk-detail > td {
+  background-color: rgb(10 132 255 / 18%);
+}

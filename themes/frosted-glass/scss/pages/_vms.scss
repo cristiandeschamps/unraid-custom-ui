@@ -1,0 +1,39 @@
+// VMs > Virtual Machines (#kvm_table): the same compact rows as the Docker list and
+// Compose (pages/_docker.scss). CSS only (Unraid builds and refreshes the rows).
+@use "../tokens/index" as t;
+
+// VM Usage Statistics (#vmstats) gets the same row spacing
+.Theme--black #vmstats > tbody > tr > td {
+  padding-block: 7px;
+  font-size: 0.95em;
+}
+
+.Theme--black #kvm_table {
+  // #kvm_table outranks the shared table rule (its :is() holds an id)
+  > tbody > tr > td {
+    padding-block: 7px;
+    font-size: 0.95em;
+    line-height: 1.35;
+  }
+
+  // VM name and vCPU count were Unraid's link blue: white like every label (they stay
+  // clickable: name = VM details, vCPUs = pinning tooltip)
+  td.vm-name span.inner > a,
+  a[class^="vcpu-"] {
+    color: t.v(text, primary);
+  }
+
+  // Graphics, IP address, vDisks were 11px: the row's size like the other columns.
+  // The vDisks text reused the green "started" class (span.state): plain white, the
+  // snapshot line under it muted is not possible (same text node), so all white
+  span.vmgraphics,
+  td:not(.vm-name) > span.state {
+    font-size: inherit;
+    color: t.v(text, primary);
+  }
+
+  // (span.state is bold for the status line; the vDisks text is plain)
+  td:not(.vm-name) > span.state {
+    font-weight: normal;
+  }
+}

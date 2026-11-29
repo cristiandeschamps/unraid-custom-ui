@@ -1,0 +1,211 @@
+// Top navigation: ONE glass bar. Pages (#menu .nav-tile) on the left with the sliding
+// glass pill; tools (#menu .nav-tile.right) always visible at the right end after a thin
+// divider. Only the pages scroll when they don't fit. Below 768px Unraid stacks the two
+// groups: each then gets its own glass bar. (A collapsed "•••" tools variant is kept in
+// git tag nav-tools-collapsed.)
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$outer-x: 10px; // bar inset from the window edges
+$outer-y: 12px;
+$bar-padding: t.v(size, bar-padding);
+$meter-width: 100px; // array usage meter (inside the tools panel)
+$item-height: t.v(size, bar-item); // page and tool items (Unraid: 4rem = 40px)
+$tool-glyph-padding: 8px; // tool buttons: padding each side of the 14px icon (Unraid: 10px)
+$item-padding: 12px; // page buttons: horizontal padding
+$item-gap: 2px; // page buttons: gap between them
+
+// glass bar surface (used by the single bar, and by each group on small screens)
+@mixin bar-glass {
+  border-radius: t.v(radius, bar);
+  background: t.v(glass, bar-fill);
+  backdrop-filter: t.v(glass, panel-filter);
+  box-shadow: t.v(edge, hairline), t.v(edge, float-shadow); // floats over the page when scrolled
+}
+
+.Theme--black #menu {
+  box-sizing: border-box; // Unraid: width 100% + padding = 20px wider than the window
+  padding: $outer-y $outer-x;
+
+  .nav-tile {
+    position: relative;
+    height: auto;
+    min-height: $item-height;
+    line-height: $item-height;
+    padding: $bar-padding;
+    background: transparent; // Unraid: --header-background-color
+    // pages scroll when they don't fit: thin, faint scrollbar
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 22%) transparent;
+  }
+
+  .nav-item {
+    height: $item-height;
+    line-height: $item-height;
+    border-radius: t.v(radius, bar-inner);
+
+    a {
+      color: t.v(text, idle);
+    }
+
+    b.system,
+    i.system {
+      color: t.v(text, idle);
+    }
+
+    // Unraid marks the current page with a 2px underline: the glass pill replaces it
+    &::after {
+      display: none;
+    }
+  }
+
+  // pages: one sliding glass pill (current page, follows the hovered item)
+  .nav-tile:not(.right) {
+    @include m.glass-indicator(".nav-item", ".active", $label: "a");
+  }
+
+  // tools: the same sliding glass pill as the pages. "Selected" = Help when its inline help
+  // is on (Unraid toggles .active), File Manager on its page (html.fg-file-manager, set by
+  // js/page-flags.js when #dfm_filter exists: html:has() slowed every DOM change).
+  // With nothing selected the pill only appears under the hovered tool.
+  .nav-tile.right {
+    overflow: visible; // never scrolls or crops: it is the fixed end of the bar
+    @include m.glass-indicator(
+      ".nav-item",
+      ":is(.active, .BrowseButton:is(html.fg-file-manager *))",
+      $label: "b.system"
+    );
+
+    // icons centred in the box (baseline alignment left them ~2px low at 36px)
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: $item-height;
+      // 1px less on the right: optically centred on screen (pixel snapping at 1.5x left
+      // the right side looking wider; measured ink is centred within half a pixel)
+      padding-inline: $tool-glyph-padding calc($tool-glyph-padding - 1px);
+    }
+
+    // Unraid's empty "nav-user" slots (where Buttons plugins render) were 38px tall and
+    // stretched the whole bar: same height as the items
+    .nav-user {
+      height: $item-height;
+    }
+  }
+
+  // array usage meter (Unraid's my_usage(): how full the array is). Its side margins equal
+  // the padding around a tool icon, so every gap in the tools reads the same:
+  // lock | meter | search | ... | help
+  .usage-bar {
+    width: $meter-width;
+    // Unraid's 8px top/bottom margins made the bar 2px taller than the items: centred instead
+    margin: 0 $tool-glyph-padding;
+    align-self: center;
+    // its look (track, fill, label) is shared with the table meters: components/_meters
+  }
+
+  // ---- one bar (from Unraid's 768px breakpoint, where the groups sit side by side) ----
+  @media (min-width: 768px) {
+    // pages take what is left, tools keep their width (never cropped)
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+
+    // the bar itself is drawn behind both groups (#menu keeps its outer spacing):
+    // glass in ::before, rim in ::after, both inset by the outer spacing
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      @include bar-glass;
+    }
+
+    @include m.rim;
+
+    // after the rim mixin (inset: 0, radius inherited from #menu = square)
+    &::before,
+    &::after {
+      inset: $outer-y $outer-x;
+    }
+
+    &::after {
+      border-radius: t.v(radius, bar);
+    }
+
+    // pages area: scrolls without a scrollbar (trackpad / Shift + wheel); its edges fade
+    // when there is more to scroll, driven by the scroll position (no JS). The fade only
+    // touches the items: the glass is drawn by #menu.
+    .nav-tile:not(.right) {
+      scrollbar-width: none;
+      animation: fg-nav-overflow-fade linear both;
+      animation-timeline: scroll(self inline);
+
+      // reaching cut-off pages (hover reveal, wheel, back to the current page on leave) is
+      // done by js/nav-scroll.js: CSS cannot tell which page sits at the visible edge
+      scroll-behavior: smooth;
+    }
+
+    .nav-tile {
+      z-index: 1;
+    }
+
+    .nav-tile:not(.right) {
+      gap: $item-gap;
+    }
+
+    // tools: always visible, thin divider on the left
+    .nav-tile.right {
+      padding-left: calc($bar-padding + 8px);
+      // the last icon ends as far from the bar's right edge as the first page label starts
+      // from its left edge (15px: 3px bar padding + 12px item padding); was 10px
+      padding-right: calc($bar-padding + 5px);
+      background: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 16%)) left center / 1px
+        55% no-repeat;
+    }
+  }
+
+  // ---- small screens: Unraid stacks the groups, each is its own glass bar ----
+  @media (max-width: 767.98px) {
+    row-gap: $outer-y;
+
+    .nav-tile {
+      @include bar-glass;
+      @include m.rim;
+    }
+  }
+
+  // page buttons: roomy; a little tighter on narrow windows (they scroll if still too wide)
+  .nav-tile:not(.right) .nav-item a {
+    padding-inline: $item-padding;
+  }
+
+  @media (max-width: 1250px) {
+    .nav-tile:not(.right) .nav-item a {
+      padding-inline: calc($item-padding - 3px);
+      letter-spacing: 1.2px;
+    }
+  }
+}
+
+// pages area edge fade: right edge at the start, both edges midway, left edge at the end
+// (inactive when the pages fit: no scroll range, no animation)
+@keyframes fg-nav-overflow-fade {
+  from {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  }
+
+  1%,
+  99% {
+    mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  }
+
+  to {
+    mask-image: linear-gradient(90deg, transparent, #000 48px);
+  }
+}
+
+// content area: Unraid adds 10px on top, which made the gap under the nav 22px; the
+// menu's own bottom padding is the gap (12px) between the nav and whatever comes next
+.Theme--black #displaybox {
+  padding-top: 0;
+}

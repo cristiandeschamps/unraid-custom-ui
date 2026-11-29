@@ -1,0 +1,151 @@
+Menu="CustomUI:4"
+Title="Overrides"
+Tag="code"
+---
+<?php
+require_once "$docroot/plugins/unraid-custom-ui/include/settings.php";
+[$cui_msg, $cui_err] = cui_settings_post();
+$cfg = cui_cfg();
+$opt = fn($key, $label) => mk_option($cfg[$key], 'yes', 'Yes') . mk_option($cfg[$key], 'no', 'No');
+$h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
+$csrf = $h($var['csrf_token'] ?? '');
+?>
+<?= cui_settings_style() ?>
+<?= cui_settings_notice($cui_msg, $cui_err) ?>
+
+<?php
+$user_css = is_file(CUI_FLASH . '/user.css') ? file_get_contents(CUI_FLASH . '/user.css') : '';
+$user_js = is_file(CUI_FLASH . '/user.js') ? file_get_contents(CUI_FLASH . '/user.js') : '';
+$assets = trim(shell_exec('du -sh ' . escapeshellarg(CUI_FLASH . '/assets') . ' 2>/dev/null | cut -f1'));
+?>
+<div class="cui-panel" markdown="1">
+<div class="cui-panel-title">Your CSS & JS</div>
+
+<form markdown="1" method="POST">
+<input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+<input type="hidden" name="cui_action" value="user">
+_(Your CSS)_:
+: <textarea class="cui-code" name="user_css" data-ace-mode="css" spellcheck="false"><?= $h($user_css) ?></textarea>
+  <span class="cui-dim">Loaded after the theme, in both channels.</span>
+
+_(Your JS)_:
+: <textarea class="cui-code" name="user_js" data-ace-mode="javascript" spellcheck="false"><?= $h($user_js) ?></textarea>
+  <span class="cui-dim">Runs on every page with your admin session: only paste code you trust.
+  If a script breaks the WebGUI, open any page with <code>?customui=off</code> to load it without Custom UI.</span>
+
+&nbsp;
+: <input type="submit" value="_(Save)_">
+</form>
+</div>
+
+<div class="cui-panel" markdown="1">
+<div class="cui-panel-title">Assets</div>
+
+<form markdown="1" method="POST">
+<input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+<input type="hidden" name="cui_action" value="assets">
+_(Assets)_:
+: <input type="submit" value="_(Sync Now)_">
+  <span>Current size: <?= $h($assets ?: '0') ?>. Put images and fonts in
+  <a href="/Main/Browse?dir=<?= rawurlencode(CUI_FLASH . '/assets') ?>"><code><?= CUI_FLASH ?>/assets/</code></a>,
+  use them as <code>url('<?= CUI_URL ?>/assets/my-image.png')</code>. Synced at boot and with this button.</span>
+</form>
+</div>
+
+<script src="/webGui/javascript/ace/ace.js"></script>
+<script>
+// Your CSS / Your JS: Unraid's own Ace editor (the one Compose Manager uses for YAML) over
+// each textarea, with a header (file name, unsaved state, Search / Wrap / Full Screen) and
+// the cursor position under it. The textarea stays the form field (hidden, kept in sync),
+// so Save is unchanged and the plain box comes back if Ace cannot load.
+(function () {
+  if (!window.ace) return;
+  ace.config.set('basePath', '/webGui/javascript/ace');
+  var FILES = { css: 'user.css', javascript: 'user.js' };
+
+  function button(label, title) {
+    var b = document.createElement('input');
+    b.type = 'button';
+    b.value = label;
+    b.title = title;
+    return b;
+  }
+
+  document.querySelectorAll('textarea.cui-code[data-ace-mode]').forEach(function (ta) {
+    var mode = ta.dataset.aceMode;
+    var wrap = document.createElement('div');
+    wrap.className = 'cui-ace-wrap';
+    wrap.innerHTML = '<div class="cui-ace-head"><span class="cui-ace-file"></span>'
+      + '<span class="cui-ace-dirty" hidden>Unsaved Changes</span><span class="cui-ace-tools"></span></div>'
+      + '<div class="cui-ace"></div><div class="cui-ace-foot"></div>';
+    wrap.querySelector('.cui-ace-file').textContent = FILES[mode] || mode;
+    ta.insertAdjacentElement('beforebegin', wrap);
+    ta.style.display = 'none';
+
+    var box = wrap.querySelector('.cui-ace');
+    var foot = wrap.querySelector('.cui-ace-foot');
+    var dirty = wrap.querySelector('.cui-ace-dirty');
+    var tools = wrap.querySelector('.cui-ace-tools');
+    var ed = ace.edit(box, {
+      mode: 'ace/mode/' + mode,
+      theme: 'ace/theme/tomorrow_night',
+      value: ta.value,
+      tabSize: 2,
+      useSoftTabs: true,
+      showPrintMargin: false,
+      fontSize: '12px',
+      wrap: false,
+      useWorker: false // the syntax-check workers would load more files; colours are enough
+    });
+    ed.clearSelection();
+
+    // the tab is hidden when the page loads (Unraid shows one tab at a time): Ace measures 0
+    // and draws nothing. Redraw whenever the box gets (or changes) its size.
+    if (window.ResizeObserver) new ResizeObserver(function () { ed.resize(); }).observe(box);
+
+    ed.session.on('change', function () {
+      ta.value = ed.getValue();
+      dirty.hidden = false;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      ta.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    function position() {
+      var c = ed.getCursorPosition();
+      foot.textContent = 'Line ' + (c.row + 1) + ', Col ' + (c.column + 1);
+    }
+    ed.selection.on('changeCursor', position);
+    position();
+
+    var search = button('Search', 'Search and replace (Ctrl+F)');
+    search.onclick = function () { ed.execCommand('replace'); };
+
+    var wrapBtn = button('Wrap', 'Wrap long lines');
+    wrapBtn.setAttribute('aria-pressed', 'false');
+    wrapBtn.onclick = function () {
+      var on = !ed.session.getUseWrapMode();
+      ed.session.setUseWrapMode(on);
+      wrapBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      ed.focus();
+    };
+
+    var full = button('Full Screen', 'Fill the window (Esc to return)');
+    function setFull(on) {
+      wrap.classList.toggle('cui-ace-full', on);
+      full.value = on ? 'Exit Full Screen' : 'Full Screen';
+      full.setAttribute('aria-pressed', on ? 'true' : 'false');
+      ed.resize();
+      ed.focus();
+    }
+    full.onclick = function () { setFull(!wrap.classList.contains('cui-ace-full')); };
+    wrap.addEventListener('keydown', function (e) {
+      // Esc leaves full screen, unless it is closing the search box first
+      if (e.key === 'Escape' && wrap.classList.contains('cui-ace-full') && !wrap.querySelector('.ace_search:not([style*="none"])')) {
+        setFull(false);
+      }
+    });
+
+    tools.append(search, wrapBtn, full);
+  });
+})();
+</script>

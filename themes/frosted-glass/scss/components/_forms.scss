@@ -1,0 +1,414 @@
+// Form controls, one look everywhere (Unraid settings pages, plugin pages, dialogs).
+// Unraid styles them with zero-specificity :where(:not(.unapi *)) rules and a few
+// variables (themes/black.css); the Unraid API web components (.unapi) style their own
+// controls, so they are left alone here too.
+@use "sass:list";
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$field-height: t.v(size, control);
+$focus-ring: 0 0 0 3px rgb(0 136 255 / 35%);
+$not-unapi: ":where(:not(.unapi *))";
+
+// Unraid's button / input variables -> glass (every rule using them follows)
+:root.Theme--black {
+  --button-border: none;
+  --button-text-color: #{t.v(text, primary)};
+  --button-background: #{t.v(glass, control-fill)};
+  --button-background-size: auto;
+  --hover-button-border: none;
+  --hover-button-text-color: #{t.v(text, primary)};
+  // = the hover state below; plugins with their own id-scoped :hover rules use this
+  // variable too (Docker Networks), so they follow
+  --hover-button-background: #{t.v(glass, selected-fill)};
+  --input-border-color: #{t.v(text, secondary)}; // only the select chevron still uses it
+  --input-bg-color: transparent;
+  --focus-input-bg-color: rgb(255 255 255 / 12%);
+}
+
+// ---- fields ---------------------------------------------------------------------------
+$fields: (
+  'input[type="text"]',
+  'input[type="password"]',
+  'input[type="number"]',
+  'input[type="url"]',
+  'input[type="email"]',
+  'input[type="date"]',
+  'input[type="search"]',
+  'input[type="time"]',
+  'input[type="datetime-local"]',
+  'input[type="file"]',
+  "textarea",
+  "select"
+);
+
+@function scoped($list, $suffix: "") {
+  $out: ();
+  @each $sel in $list {
+    $out: list.append($out, "#{$sel}#{$suffix}#{$not-unapi}", comma);
+  }
+  @return $out;
+}
+
+.Theme--black {
+  #{scoped($fields)} {
+    min-height: $field-height;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: t.v(radius, field);
+    background-color: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
+    color: t.v(text, primary);
+    transition:
+      background-color t.v(motion, fast),
+      box-shadow t.v(motion, normal);
+
+    &::placeholder {
+      color: t.v(text, placeholder);
+    }
+  }
+
+  #{scoped($fields, ":hover")} {
+    background-color: rgb(255 255 255 / 12%);
+  }
+
+  #{scoped($fields, ":focus")},
+  #{scoped($fields, ":focus-visible")} {
+    outline: none;
+    background-color: rgb(255 255 255 / 14%);
+    box-shadow: t.v(edge, control-rim), $focus-ring;
+  }
+
+  #{scoped($fields, "[disabled]")} {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  // select: Unraid draws the chevron with two background gradients at the right edge;
+  // move it inside the rounded box and leave room for it
+  select#{$not-unapi} {
+    padding-right: 30px;
+    background-position:
+      calc(100% - 16px) center,
+      calc(100% - 12px) center;
+  }
+
+  textarea#{$not-unapi} {
+    line-height: 1.5;
+  }
+
+  // file input: the native "Choose File" button as a glass button
+  input[type="file"]#{$not-unapi} {
+    padding: 2px 4px; // its inner button + padding must fit the 30px control height
+    cursor: pointer;
+
+    &::file-selector-button {
+      margin-right: 10px;
+      padding: 2px 12px;
+      border: 0;
+      border-radius: calc(#{t.v(radius, field)} - 3px);
+      background: t.v(glass, control-fill);
+      box-shadow: t.v(edge, control-rim);
+      color: t.v(text, primary);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    &::file-selector-button:hover {
+      background: t.v(glass, hover-fill);
+    }
+  }
+
+  // checkboxes / radios / sliders: native, in the accent colour
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: t.v(tint, accent);
+  }
+
+  // a checkbox's label in <small> (Array Operation: "Write corrections to parity", "Yes, I
+  // want to do this") at the normal size, like the other checkbox labels on the page
+  input:is([type="checkbox"], [type="radio"]) + small {
+    font-size: inherit;
+  }
+}
+
+// ---- buttons ----------------------------------------------------------------------------
+$buttons: (
+  'input[type="button"]', 'input[type="reset"]', 'input[type="submit"]', "button", "a.button"
+);
+
+.Theme--black {
+  #{scoped($buttons)} {
+    min-height: t.v(size, control);
+    padding-block: 0; // Unraid: 8px; the label is centred by the browser
+    padding-inline: 16px; // Unraid: 8px; the label gets room like the nav items
+    border-radius: t.v(radius, button);
+    box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+    transition:
+      background t.v(motion, fast),
+      box-shadow t.v(motion, normal),
+      backdrop-filter t.v(motion, normal);
+  }
+
+  // States follow the navigation, adapted to a control that is visible at rest: hover =
+  // the nav's selected glass (rest is already 10%, the nav hover 11% would not show),
+  // pressed / toggled on = the nav's selected-hover.
+  #{scoped($buttons, ":hover")} {
+    @include m.glass-selected;
+  }
+
+  #{scoped($buttons, ":active")},
+  #{scoped($buttons, ".active")},
+  #{scoped($buttons, ".selected")},
+  #{scoped($buttons, '[aria-pressed="true"]')} {
+    @include m.glass-selected;
+    background: t.v(glass, selected-hover-fill);
+  }
+
+  // primary action (plugins mark it .orange-button): a prominent button, tinted
+  // with the accent instead of orange text
+  #{scoped((".orange-button"))} {
+    background: rgb(0 136 255 / 70%);
+    color: #fff;
+  }
+
+  #{scoped((".orange-button"), ":hover")} {
+    background: rgb(0 136 255 / 85%);
+    color: #fff;
+  }
+
+  #{scoped($buttons, ":focus-visible")} {
+    outline: none;
+    box-shadow: t.v(edge, control-rim), $focus-ring;
+  }
+
+  // disabled: Unraid paints an old gradient here; plain dimmed glass instead
+  #{scoped($buttons, "[disabled]")},
+  #{scoped($buttons, "[disabled]:hover")},
+  #{scoped($buttons, "[disabled]:active")} {
+    background: t.v(glass, control-fill);
+    backdrop-filter: none;
+    box-shadow: t.v(edge, control-rim);
+    color: t.v(text, primary);
+    opacity: 0.4;
+  }
+}
+
+// Settings forms (<dl>: label | field): Unraid makes every <dd> a flex column, which
+// stretches a button to the 400px field width (its max-width list meant to skip buttons,
+// but ":not(submit), :not(button)" matches everything). Buttons keep their content width.
+.Theme--black
+  dd
+  > :is(input:is([type="submit"], [type="button"], [type="reset"]), button, a.button) {
+  align-self: flex-start;
+}
+
+// SweetAlert dialogs (plugin install / update "Dismiss", confirm / cancel everywhere):
+// Unraid forces .sweet-alert.nchan button.confirm to orange with !important, and SweetAlert
+// writes inline background colours: the glass button needs !important to win.
+.Theme--black .sweet-alert button:is(.confirm, .cancel) {
+  min-height: t.v(size, control);
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: t.v(radius, button) !important;
+  background: t.v(glass, control-fill) !important;
+  box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow) !important;
+  color: t.v(text, primary) !important;
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-fill) !important;
+    backdrop-filter: t.v(glass, selected-filter);
+    box-shadow: t.v(edge, control-rim), t.v(edge, selected-shadow) !important;
+  }
+
+  &:active {
+    background: t.v(glass, selected-hover-fill) !important;
+  }
+}
+
+// div.textarea: Unraid's scrolling box for file trees (Install Plugin "Select local plugin
+// file", ...): only a bottom border (a stray line in a panel). An inset field box instead,
+// the field look at the field radius.
+.Theme--black div.textarea {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: t.v(radius, field);
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim);
+}
+
+// SweetAlert dialogs (confirmations, alerts): the box was a solid #1d1b1b. The context
+// menus' dark glass instead, the theme's dialog corner (radius panel), a soft rim and
+// shadow. Set here, not through --dynamix-sweet-alert-icon-bg-color: that variable also
+// paints the success icon's animation masks.
+.Theme--black .sweet-alert {
+  border: 0;
+  border-radius: t.v(radius, panel);
+  background-color: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 20px 60px rgb(0 0 0 / 50%);
+}
+
+// backdrop behind every SweetAlert: SweetAlert's 40% black left the page too present. 60%,
+// like the CA modal (plugins/_community-applications.scss).
+.Theme--black .sweet-overlay {
+  background-color: rgb(0 0 0 / 60%);
+}
+
+// Task sheets (.sweet-alert.nchan: plugin install / update, Unraid update, changelogs):
+// a 42px title band (Unraid's padding made it ~41px), the dialog's corners from it (THE
+// corner rule: corner(42) = 16px; the panel token's 34px was made for big tiles and looked
+// blown up on a title bar), and the minimise / close control a 30px glass circle centred in
+// the band (Unraid: 24px outlined circle, orange on hover), white icon.
+$sheet-title: 42px;
+
+.Theme--black .sweet-alert.nchan {
+  border-radius: t.corner($sheet-title);
+
+  > h2 {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: $sheet-title;
+    padding: 0 calc(#{t.v(size, control)} + 12px) 0 16px; // clear of the control
+    line-height: 1.2;
+  }
+
+  // status band: the theme's system tints (Unraid: its own #3b82c4 / #3a9c47 / #e24b4a)
+  .nchan-state {
+    &.nchan-running {
+      background: rgb(10 132 255 / 14%);
+
+      i {
+        color: t.v(tint, system-blue);
+      }
+    }
+
+    &.nchan-done {
+      background: rgb(48 209 88 / 14%);
+
+      i {
+        color: t.v(tint, system-green);
+      }
+    }
+
+    &.nchan-error {
+      background: rgb(255 69 58 / 14%);
+
+      i {
+        color: t.v(tint, system-red);
+      }
+    }
+  }
+
+  // the log (p > pre#swaltext, which scrolls): the paragraph becomes a recessed well 12px
+  // inside the sheet (was text straight on the glass); the log scrolls 12px inside the well,
+  // so its scrollbar stays clear of the rounded corners. The <hr> Unraid adds after the log
+  // would draw a line inside the well.
+  > p {
+    @include m.inset-box(12px);
+    margin: t.v(size, gap);
+  }
+
+  > p > hr {
+    display: none;
+  }
+
+  // footer (Dismiss): no hairline (the well already separates it), the button 12px under
+  // the well and lined up with its right edge (Unraid: 7px / 12px padding and a border-top)
+  .sa-button-container {
+    padding: 0 t.v(size, gap) t.v(size, gap);
+    border-top: 0;
+  }
+
+  .nchan-close {
+    top: ($sheet-title - 30px) * 0.5; // centred in the band, as far from the right edge
+    right: ($sheet-title - 30px) * 0.5;
+    width: t.v(size, control);
+    height: t.v(size, control);
+    border: 0;
+    border-radius: 50%;
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+    color: t.v(text, primary);
+    font-size: 12px;
+
+    &:hover {
+      @include m.glass-hover;
+      border-color: transparent;
+      color: t.v(text, primary);
+    }
+  }
+}
+
+// the success icon hides parts of its circle while it draws with pieces painted in the
+// dialog colour (::before, ::after, .sa-fix): on glass they showed as dark half-discs.
+// Transparent: the circle simply shows whole.
+.Theme--black .sweet-alert .sa-icon.sa-success {
+  &::before,
+  &::after,
+  .sa-fix {
+    background: transparent !important;
+  }
+}
+
+// Dropdown checklists (jQuery dropdownchecklist: New Config's "Preserve current
+// assignments", New Permissions, Share Settings' included / excluded disks ...): the closed
+// field was underlined text with Unraid's select chevron. The same glass field as a native
+// select: 30px, glass fill and rim, chevron inside, text 12px in (the text adds 5px).
+.Theme--black .ui-dropdownchecklist-selector-wrapper {
+  box-sizing: border-box;
+  display: inline-flex !important; // the plugin sets inline-block inline
+  align-items: center;
+  height: $field-height;
+  padding: 0 30px 0 7px;
+  border: 0;
+  border-radius: t.v(radius, field);
+  background-color: t.v(glass, control-fill);
+  background-position:
+    calc(100% - 16px) center,
+    calc(100% - 12px) center;
+  box-shadow: t.v(edge, control-rim);
+  vertical-align: middle;
+  transition: background-color t.v(motion, fast);
+
+  &:hover {
+    background-color: rgb(255 255 255 / 12%);
+  }
+
+  &:focus-within {
+    background-color: rgb(255 255 255 / 14%);
+    box-shadow: t.v(edge, control-rim), $focus-ring;
+  }
+
+  .ui-dropdownchecklist-selector {
+    display: inline-flex !important; // (inline-block inline, on a 0px font baseline)
+    align-items: center;
+    border: 0;
+    background: transparent;
+    outline: none;
+  }
+
+  // (Unraid: .ui-dropdownchecklist { line-height: 2.5rem }: the text sat low)
+  line-height: normal;
+
+  .ui-dropdownchecklist-selector,
+  .ui-dropdownchecklist-text {
+    line-height: normal;
+    vertical-align: middle;
+  }
+
+  .ui-dropdownchecklist-text {
+    color: t.v(text, primary);
+  }
+
+  // disabled (e.g. New Config while the array runs)
+  &:has(.ui-state-disabled) {
+    opacity: 0.45;
+  }
+}

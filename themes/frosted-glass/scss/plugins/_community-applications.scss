@@ -1,0 +1,787 @@
+// Community Applications (Apps page): the vertical category menu
+// (#mobileMenu > div.menuItems > ul.caMenu > li.caMenuItem, .selectedMenu = current) as a
+// glass panel with the same sliding pill as the navigation. Same corner ratio as the bars
+// at 30px rows; panel corner concentric with the items (11 + 6 padding).
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$row: 30px;
+$panel-padding: 6px;
+
+.Theme--black #mobileMenu div.menuItems {
+  position: relative;
+  padding: $panel-padding;
+  border-radius: t.v(radius, list);
+  background: t.v(glass, bar-fill);
+  backdrop-filter: t.v(glass, panel-filter);
+  box-shadow: t.v(edge, hairline), t.v(edge, panel-shadow);
+  @include m.rim;
+
+  // rows: the top-level items (li) and the sub-items (Installed Apps > Docker / Plugins,
+  // categories with sub-categories), which CA writes as ul.caMenuItem inside a
+  // li.subCategory. Both get the pill; disabled items (Favourite Repo) never do.
+  ul.caMenu {
+    margin: 0;
+    padding: 0;
+    @include m.glass-indicator(
+      ":is(li, ul).caMenuItem:not(.caMenuDisabled)",
+      ".selectedMenu",
+      $radius: list-inner,
+      $label: self
+    );
+  }
+
+  // every row spans the menu (CA: width fit-content, so the pill hugged the label);
+  // long names ("Home Automation") wrap: min-height, not a fixed 30px line
+  .caMenuItem {
+    box-sizing: border-box;
+    width: auto;
+    min-height: $row;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: t.v(radius, list-inner);
+    color: t.v(text, secondary);
+    font-weight: 400;
+    line-height: 18px;
+  }
+
+  // CA makes the current item bold: the label is white on the pill instead, and keeps
+  // its width (bold text re-wrapped long names)
+  .selectedMenu {
+    font-weight: 400;
+  }
+
+  // sub-items: same rows, label indented under the parent's (10px + 14px)
+  li.subCategory {
+    margin: 0;
+    padding: 0;
+
+    ul.caMenuItem {
+      padding-left: 24px;
+    }
+  }
+
+  // the parent of an open sub-menu reads as open: white label, no pill
+  li.caMenuItem:has(+ li.subCategory:not([style*="none"])) {
+    color: t.v(text, primary);
+  }
+
+  // Support: the link fills its row, so the whole row opens it
+  li.caMenuItem > a.caMenuItem {
+    display: block;
+    min-height: 0;
+    margin: -6px -10px;
+    padding: 6px 10px;
+  }
+
+  // dividers (some in a li.caMenuItem): 6px above and below, never a hover target
+  li:has(> hr),
+  li.caMenuItem:has(> hr) {
+    min-height: 0;
+    margin: 6px 0;
+    padding: 0;
+    pointer-events: none;
+
+    > hr {
+      width: auto;
+      margin: 0;
+    }
+  }
+
+  // VERSION / version number: plain text, on the labels' 10px line
+  li:not([class]):not(:has(> hr)) {
+    padding: 0 10px;
+    color: t.v(text, tertiary);
+    font-size: 1.2rem;
+    line-height: 18px;
+  }
+}
+
+// Search (sticky row between the nav and the page): CA placed it 19.5rem in (neither the
+// panel's edge nor the cards'), as a dark box with a separate square icon button.
+// Now a glass search field on the page's right edge (10px, like the nav and the panel),
+// the magnifier inside its right end, 12px above the panel like every bar gap.
+$search-width: 300px;
+$control: t.v(size, control);
+
+.Theme--black {
+  .searchAreaHolder {
+    height: auto;
+    margin-bottom: t.v(size, gap);
+    padding: 0;
+  }
+
+  // right-aligned; the search stays last (flush with the panel's right edge) and CA's
+  // extra row items (per-page / Docker Hub search buttons in result views, category
+  // label) line up to its left
+  .searchArea {
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    padding-left: 0;
+  }
+
+  #searchFilter {
+    position: relative;
+    order: 1;
+  }
+
+  #searchBox {
+    position: static;
+    box-sizing: border-box;
+    width: $search-width;
+    height: $control;
+    margin: 0;
+    padding-right: $control; // room for the magnifier
+    // the field floats over the wallpaper (no panel behind it): blur like the bars
+    background-color: t.v(glass, control-fill);
+    backdrop-filter: t.v(glass, panel-filter);
+
+    &:hover {
+      background-color: rgb(255 255 255 / 12%);
+    }
+
+    &:focus {
+      background-color: rgb(255 255 255 / 14%);
+    }
+  }
+
+  .searchSubmit {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: $control;
+    min-width: 0;
+    height: $control;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: t.v(text, secondary);
+    font-size: 1.2rem;
+  }
+
+  #searchButton:hover {
+    color: t.v(text, primary);
+  }
+}
+
+// App cards (.ca_holder): nested glass tiles in the page panel (were opaque #191818
+// boxes): the panel fill without a second blur (nested in a blurred panel, see
+// components/_tabs), the table panels' 11px corners (nested boxes), the OFFICIAL /
+// Deprecated ribbons clipped to them.
+.Theme--black .ca_holder {
+  overflow: hidden;
+  border-radius: t.v(radius, table);
+  background: t.v(glass, panel-fill);
+  box-shadow: t.v(edge, control-rim);
+  transition: background t.v(motion, fast);
+
+  // hover: a lighter glass (CA darkened the card and added a square drop shadow)
+  &:hover {
+    background: t.v(glass, hover-fill);
+    box-shadow: t.v(edge, control-rim);
+  }
+}
+
+// card buttons (Info / Support / Install, 22px): glass buttons with white labels, not
+// CA's white pills with black text
+.Theme--black .caButton {
+  // CA sets color: var(--support-popup-text) !important (black): set the variable here
+  --support-popup-text: #{t.v(text, primary)};
+  border-radius: t.corner(22px);
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim);
+  color: t.v(text, primary);
+
+  &:hover {
+    @include m.glass-hover;
+    color: t.v(text, primary);
+  }
+}
+
+// search moved into the panel, top of the left menu (js/ca-search.js): the menu's width,
+// 8px above the first menu item; the bar it left is hidden while empty
+.Theme--black {
+  #mobileMenu .fg-ca-search {
+    margin-bottom: 8px;
+
+    #searchFilter {
+      width: 100%;
+    }
+
+    #searchBox {
+      width: 100%;
+      backdrop-filter: none; // inside the blurred panel now
+    }
+  }
+
+  .searchAreaHolder.fg-ca-empty {
+    display: none;
+  }
+
+  // cards and menu 16px apart (CA: 45px of left padding on the cards' area)
+  .ca_display_area > .mainArea {
+    padding-left: 16px;
+  }
+
+  // the card's description ran past its bottom padding: cards 11px taller (CA:
+  // 20rem, home page 24rem !important) with 16px under the text
+  .ca_holder {
+    height: calc(20rem + 11px);
+    padding-bottom: 12px; // 12px under the text, like the card's other sides
+    padding-right: 12.5px; // CA: 6.25px, half its left padding
+  }
+
+  .ca_holder.spotlightHome {
+    height: calc(24rem + 11px) !important;
+  }
+}
+
+// home page rows (Recently Added, Spotlight ...: .ca_homeTemplates, scrolled sideways):
+// CA fixed them at 29.5rem, so the taller cards ran under the row's scrollbar. The row
+// takes its cards' height, and the full-size scrollbar like the page's vertical one
+// (the theme's thin one was hard to grab).
+.Theme--black .ca_homeTemplates {
+  height: auto;
+  scrollbar-width: auto;
+
+  // the scrollbar 4px under the cards (CA's 10px card margin left a gap)
+  .ca_holder {
+    margin-bottom: 4px;
+  }
+}
+
+// card description: CA clipped it at 65 / 70px (4 and a third 15px lines) and laid a "..."
+// over it fading to its old opaque card colour (#191818: a dark box on the glass). Exactly
+// 4 lines now, the browser's own ellipsis at the end of the 4th.
+.Theme--black .ca_holder {
+  .cardDescription {
+    height: auto;
+    max-height: none;
+  }
+
+  .cardDesc {
+    display: -webkit-box;
+    max-height: none;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
+// result views (Show More, categories, search): the cards fill the row (CA: fixed 386px
+// cards in a flex row, ~160px left empty on the right), 10px apart
+.Theme--black .ca_templatesDisplay {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 10px;
+
+  > div {
+    width: auto;
+    min-width: 0;
+  }
+
+  // CA floats the cards as inline-blocks: both shrink an auto width to the content (short
+  // descriptions gave narrower cards, a long unbreakable word ran one under its
+  // neighbour). As plain blocks each card fills its grid cell; long words (URLs) wrap.
+  .ca_holder {
+    display: block;
+    float: none;
+    width: auto !important; // CA: .spotlightHome { width: 36rem !important }
+    margin: 0;
+  }
+
+  .cardDesc,
+  .cardCategory {
+    overflow-wrap: anywhere;
+  }
+
+  // corner ribbons (BETA, OFFICIAL, INSTALLED ...): CA puts them before the card and
+  // shifts them onto it with offsets that only worked with floated cards (without the
+  // float a ribbon took its own line, pushing its card down, and sat on the neighbour's
+  // corner). Pinned to their own card's top right corner, over it, its 11px corner kept.
+  > div {
+    position: relative;
+  }
+
+  :is(
+      .officialCardBackground,
+      .LTOfficialCardBackground,
+      .spotlightCardBackground,
+      .warningCardBackground,
+      .betaCardBackground,
+      .greenCardBackground,
+      .installedCardBackground
+    ) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: auto;
+    z-index: 2;
+    margin: 0;
+    border-top-right-radius: t.v(radius, table);
+  }
+}
+
+// CA's page bar ("Displaying 1 - 36 (of 4743)" + page numbers) is position: fixed at the
+// bottom, but inside the page panel, whose backdrop-filter makes the panel its containing
+// block: it sat on the panel's bottom edge, behind the floating footer (page numbers
+// hidden) with 120px kept empty above it. In the flow instead: a centred glass pill under
+// the last row of cards, text and numbers on one line.
+$pager-h: 42px;
+
+.Theme--black {
+  #templates_content {
+    margin-bottom: 0;
+  }
+
+  .navigationSection {
+    position: static;
+    box-sizing: border-box;
+    width: max-content;
+    height: $pager-h;
+    margin: t.v(size, gap) auto 0;
+    padding: 0 16px;
+    border-radius: t.corner($pager-h);
+    @include m.glass-panel($shadow: false);
+
+    .navigationArea {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 100%;
+
+      > br {
+        display: none;
+      }
+    }
+
+    // CA: 30px under each part (text, numbers) pushed them to the top of the pill
+    .pageNavigation {
+      margin: 0;
+    }
+
+    // page numbers: white labels (CA: cyan links, orange current page); the current one
+    // on a small glass pill, the others full white on hover
+    .pageNumber {
+      margin: 0 2px;
+      padding: 0 7px;
+      border-radius: t.corner(22px);
+      color: t.v(text, idle);
+      line-height: 22px;
+    }
+
+    a.pageNumber:hover {
+      color: t.v(text, primary);
+    }
+
+    .pageSelected {
+      background: t.v(glass, hover-fill);
+      color: t.v(text, primary);
+      font-weight: 600;
+    }
+  }
+}
+
+// CA's result-view tools (Results Per Page, the view's name) stay in CA's bar above the
+// panel (moving them broke CA's view switch). The bar is laid over the panel instead: it
+// takes no room (negative margin = its height + the 12px gap) and sits 12px inside the
+// panel's top right corner, on the Sort By line.
+$ca-bar: t.v(size, control);
+
+.Theme--black .searchAreaHolder:not(.fg-ca-empty) {
+  position: relative;
+  top: t.v(size, gap);
+  z-index: 2;
+  height: $ca-bar;
+  margin-bottom: calc(-1 * #{$ca-bar});
+  pointer-events: none; // the bar spans the page width: only its items take clicks
+
+  .searchArea {
+    padding-right: calc(10px + #{t.v(size, gap)});
+
+    > * {
+      pointer-events: auto;
+    }
+  }
+}
+
+// The line the bar sits on: CA's Sort By line in category / search views. "Show More"
+// views (Recently Added, Spotlight ...) have a fixed sort and hide that line, so the bar
+// landed on the first row of cards. Both now share one line height (the bar's 22px
+// buttons + the 12px gap); with the Sort By line hidden, js/ca-search.js flags <html>
+// and the cards keep that line free.
+$ca-line: 26px; // the bar's buttons (the Sort By items' size), the title's line
+$sort-bar: 32px; // the Sort By segmented bar: 26px items + 3px padding
+
+.Theme--black {
+  #sortIconArea {
+    box-sizing: content-box;
+    height: $sort-bar;
+    padding-bottom: t.v(size, gap);
+    color: t.v(text, secondary);
+    line-height: $sort-bar;
+  }
+
+  &.fg-ca-bar-line #templates_content {
+    padding-top: calc(#{$ca-line} + #{t.v(size, gap)});
+  }
+}
+
+// The view's name ("Crypto Currency", "Recently Added" ...) as a title at the top left of
+// the cards' area, above Sort By (js/ca-search.js copies CA's label into .fg-ca-title).
+// On the bar's 22px line: Results Per Page stays at the top right, level with it. CA's own
+// label stays in the bar, visually hidden (not display: none: the script reads it).
+.Theme--black {
+  .fg-ca-title {
+    height: $ca-line;
+    margin: 0 0 t.v(size, gap);
+    padding: 0;
+    overflow: hidden;
+    color: t.v(text, primary);
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: $ca-line;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .searchArea > .category {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// CA's alternate view (Change Log, Credits, Statistics): a full-screen 90% black layer with
+// the text in a 500px column under a fixed "CLOSE" at the window's left edge, running under
+// the footer. Now a modal like the SweetAlert dialogs ("Updating Content"): the layer is
+// their dark backdrop over the whole window (js/ca-search.js moves it to the end of <body>
+// so it covers the nav and the footer; a click on it closes), the dialog a fixed-size box
+// in their glass, centred, the text scrolling inside it.
+$dlg-w: min(800px, calc(100vw - 32px));
+$dlg-h: min(640px, calc(100vh - 96px));
+$dlg-top: calc((100vh - #{$dlg-h}) / 2);
+$dlg-left: calc((100vw - #{$dlg-w}) / 2);
+$dlg-pad: 24px;
+// footer band for Close: the button centred in it, 24px above and below
+$dlg-head: calc(2 * #{$dlg-pad} + #{t.v(size, control)});
+$dlg-inset: t.v(size, gap); // the scrolling area sits 12px inside the box: its scrollbar
+// clears the round corners
+
+.Theme--black #alternateView {
+  inset: 0;
+  z-index: 10001; // over the floating footer (10000)
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: rgb(0 0 0 / 60%); // dark like the "Updating Content" dialog
+  color: t.v(text, secondary);
+  opacity: 1;
+
+  // the dialog box (drawn behind the content, which scrolls in it)
+  &::before {
+    content: "";
+    position: absolute;
+    top: $dlg-top;
+    left: $dlg-left;
+    width: $dlg-w;
+    height: $dlg-h;
+    border-radius: t.v(radius, panel);
+    background-color: rgb(40 40 44 / 62%);
+    backdrop-filter: blur(30px) saturate(180%);
+    box-shadow:
+      t.v(edge, box-rim),
+      0 20px 60px rgb(0 0 0 / 50%);
+    pointer-events: none;
+  }
+
+  // Close: a glass button centred in the dialog's footer band, like the SweetAlert
+  // dialogs' buttons; Title Case label (CA writes "CLOSE")
+  .alternateViewClose {
+    position: absolute;
+    top: auto;
+    right: auto;
+    bottom: calc(#{$dlg-top} + #{$dlg-pad}); // the box is centred: same offset as its top
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: block;
+    width: max-content;
+    height: t.v(size, control);
+    margin: 0;
+    padding: 0 14px;
+    border-radius: t.v(radius, button); // 30px tall: the controls' corner, not the 22px card buttons'
+    font-size: 0;
+    line-height: t.v(size, control);
+
+    &::after {
+      content: "Close";
+      font-size: 1.3rem;
+    }
+  }
+
+  // the scrolling area: 24px under the top edge (lines are cut there, not at the box's
+  // edge) and above a footer band that holds Close (24px + the 30px button + 24px), so the
+  // text never passes under it. Text 24px from the left edge; on the right the
+  // scrollbar sits 12px inside the box (clear of the corners) with 20px before the text.
+  .alternateViewContent {
+    position: absolute;
+    top: calc(#{$dlg-top} + #{$dlg-pad});
+    left: calc(#{$dlg-left} + #{$dlg-inset});
+    box-sizing: border-box;
+    width: calc(#{$dlg-w} - 2 * #{$dlg-inset});
+    height: calc(#{$dlg-h} - #{$dlg-head} - #{$dlg-pad});
+    margin: 0;
+    padding: 0 20px 0 calc(#{$dlg-pad} - #{$dlg-inset});
+    overflow: auto;
+    // the page's scrollbar (full size, arrows, its thumb colour; the theme's thin faint one
+    // was hard to see on the dialog), on a faint dark track instead of its opaque one
+    scrollbar-width: auto;
+    scrollbar-color: #686868 rgb(0 0 0 / 25%);
+  }
+
+  table {
+    background-color: transparent;
+  }
+}
+
+// Change Log: one readable column (CA: 500px), the title as a heading on Close's line,
+// versions as sub-headings, entries in the secondary text colour
+.Theme--black #alternateView .alternateViewContent > div[style*="width:500px"] {
+  width: auto !important;
+  // Statistics sets font-weight: bold on the shared content box and CA never resets it:
+  // the Change Log opened after it was all bold
+  font-weight: 400;
+
+  > br {
+    display: none;
+  }
+
+  > .ca_center:first-child {
+    height: t.v(size, control);
+    margin-bottom: 8px;
+    line-height: t.v(size, control);
+
+    font {
+      color: t.v(text, primary);
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+  }
+
+  h3 {
+    margin: 20px 0 6px;
+    color: t.v(text, primary);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  li {
+    margin: 2px 0;
+    line-height: 1.5;
+  }
+}
+
+// Statistics: CA's orange values and cyan links on the glass → white values, the theme's
+// link blue; its box forced a sideways scrollbar (overflow: scroll, empty arrows) → only
+// when the table is wider than the sheet
+.Theme--black #alternateView {
+  .alternateViewContent > div[style*="overflow:scroll"] {
+    overflow: auto !important;
+  }
+
+  td.ca_table {
+    color: t.v(text, secondary);
+  }
+
+  td.ca_stat {
+    color: t.v(text, primary);
+  }
+
+  a.popUpLink {
+    color: var(--link-text-color);
+
+    &:hover {
+      color: t.v(text, primary);
+    }
+  }
+}
+
+// corner ribbons everywhere (home page rows too, where cards keep CA's own layout and the
+// ribbon its offsets): the card's 11px top right corner, not a square one sticking out
+.Theme--black
+  :is(
+    .officialCardBackground,
+    .LTOfficialCardBackground,
+    .spotlightCardBackground,
+    .warningCardBackground,
+    .betaCardBackground,
+    .greenCardBackground,
+    .installedCardBackground
+  ) {
+  border-top-right-radius: t.v(radius, table);
+}
+
+// Spotlight badge (cards of apps in the monthly spotlight): CA's 150px image (a glowing ring
+// with "MONTHLY SPOTLIGHT" baked in) with the month under it, placed with offsets from the
+// end of the card's text, so it sat higher on cards with a short description. Now a
+// small round badge pinned to the card's top right corner (16px in), the label and the
+// month inside it: dark glass, an orange ring and glow (CA's colour). On cards with a
+// corner ribbon (CA puts it just before the card) it moves left, clear of the ribbon.
+$badge: 60px;
+
+.Theme--black .ca_holder {
+  position: relative; // the badge's reference
+}
+
+.Theme--black .homespotlightIconArea {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: $badge;
+  height: $badge;
+  border: 2px solid t.v(tint, system-orange);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+  box-shadow:
+    0 0 14px rgb(255 159 10 / 45%),
+    inset 0 0 10px rgb(255 159 10 / 25%);
+  line-height: 1.2;
+
+  // the image (and its baked-in text) gives way to the label
+  > div:has(> img.spotlightIcon) {
+    display: none;
+  }
+
+  &::before {
+    content: "Spotlight";
+    color: t.v(tint, system-orange);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .spotlightDate {
+    margin: 1px 0 0;
+    color: t.v(text, primary);
+    font-size: 1.05rem;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+}
+
+// with a corner ribbon: left of its diagonal (the 90px ribbon)
+.Theme--black
+  :is(
+    .officialCardBackground,
+    .LTOfficialCardBackground,
+    .spotlightCardBackground,
+    .warningCardBackground,
+    .betaCardBackground,
+    .greenCardBackground,
+    .installedCardBackground
+  )
+  ~ .ca_holder
+  .homespotlightIconArea {
+  right: 66px; // its ring clears the diagonal by a few px
+}
+
+// Sort By: the options (CA: orange / white text links) in a glass segmented bar with the
+// nav's sliding pill on the current sort, like the Top Processes CPU / MEM switch
+// (js/ca-search.js wraps them in .fg-ca-sort). 26px items, small-bar corners.
+.Theme--black #sortIconArea .fg-ca-sort {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 3px;
+  border-radius: t.v(radius, small-bar);
+  background: t.v(glass, bar-fill);
+  box-shadow: t.v(edge, hairline);
+  line-height: 26px;
+  vertical-align: middle;
+  @include m.glass-indicator("a.sortIcons", ".enabledIcon", $radius: small-bar-inner, $label: self);
+
+  a.sortIcons {
+    height: 26px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: t.v(radius, small-bar-inner);
+    color: t.v(text, secondary);
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  // CA: .enabledIcon { color: var(--unraid-66-color) !important } (orange): the variable
+  // carries the pill's label colours instead (white, dimmed while another is hovered)
+  a.sortIcons.enabledIcon {
+    --unraid-66-color: #{t.v(text, primary)};
+  }
+
+  &:has(a.sortIcons:hover) a.sortIcons.enabledIcon:not(:hover) {
+    --unraid-66-color: #{t.v(text, idle)};
+  }
+}
+
+// CA's bar buttons (Results Per Page; DockerHub / Apps in search views): 22px with 10px
+// text: now the Sort By options' size (26px items, 12px padding, the page's 13px text)
+// (CA gave DockerHub / Apps a 10px bottom margin that Results Per Page lacks: centred in
+// the bar they sat 5px higher; even 10px gaps instead of margins)
+.Theme--black .searchArea {
+  gap: 10px;
+}
+
+.Theme--black .searchArea > .caButton {
+  box-sizing: border-box;
+  height: 26px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: t.corner(26px);
+  font-size: 1.3rem;
+  line-height: 26px;
+}
+
+// Results Per Page menu: js/ca-search.js puts its left edge on the button's right edge;
+// shifted back by its own width, the right edges line up
+.Theme--black #dropdown-maxPerPage {
+  margin: 0; // (Bootstrap's .dropdown-menu: 2px)
+  translate: -100% 1px; // 1px under the button: the two rims don't merge
+  // the current choice: CA's green text and check → white like the other labels (the
+  // check alone marks it)
+  .ca_green,
+  .ca_fa-checkmark {
+    color: inherit;
+  }
+}

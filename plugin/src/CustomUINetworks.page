@@ -1,0 +1,71 @@
+Menu="Docker:1"
+Title="Networks"
+Tag="sitemap"
+Cond="is_file('/var/run/dockerd.pid') && !preg_match('/^DOCKER_VIEW=\"?no/m', (string)@file_get_contents('/boot/config/plugins/unraid-custom-ui/unraid-custom-ui.cfg'))"
+---
+<?php
+/*
+ * Custom UI - Docker networks: the second tab of the Docker page, in the Containers tab's
+ * style. Networks grouped by kind (shared, stack, host, built in), their containers with
+ * IP / MAC, create a network, delete an unused one. Attaching containers stays with the
+ * Docker Networks plugin (it keeps Unraid templates in step).
+ */
+$cui_v = @filemtime("$docroot/plugins/unraid-custom-ui/docker/networks.js") ?: time();
+?>
+<link rel="stylesheet" href="/plugins/unraid-custom-ui/docker/docker.css?v=<?= @filemtime("$docroot/plugins/unraid-custom-ui/docker/docker.css") ?: time() ?>">
+
+<div id="cui-nw" class="cui-dk cui-nw">
+  <div class="cui-dk-toolbar">
+    <input type="search" id="cui-nw-search" placeholder="Search Networks, Subnets, Containers" autocomplete="off">
+    <div class="cui-dk-filter" id="cui-nw-filter" role="group" aria-label="Filter">
+      <button type="button" data-filter="all" class="active">All</button>
+      <button type="button" data-filter="used">In Use</button>
+      <button type="button" data-filter="unused">Unused</button>
+    </div>
+    <span class="cui-nw-gap"></span>
+    <button type="button" id="cui-nw-create-btn" title="Create Network"><i class="fa fa-plus"></i><span class="cui-dk-lbl">Create Network</span></button>
+    <button type="button" id="cui-nw-toggle-all" title="Collapse / Expand All Networks"><i class="fa fa-compress"></i><span class="cui-dk-lbl">Collapse All</span></button>
+  </div>
+
+  <form class="cui-dk-card cui-nw-create" id="cui-nw-create" hidden autocomplete="off">
+    <div class="cui-dk-card-title"><i class="fa fa-plus-circle"></i>Create Network</div>
+    <div class="cui-nw-form">
+      <label>Name<input type="text" name="name" required placeholder="web-myapp" data-1p-ignore data-lpignore="true"></label>
+      <label>Driver<select name="driver"><option value="bridge">bridge</option><option value="macvlan">macvlan</option><option value="ipvlan">ipvlan</option></select></label>
+      <label class="cui-nw-parent" hidden>Host Interface<select name="parent"></select></label>
+      <label>Subnet<input type="text" name="subnet" placeholder="automatic, or 172.20.0.0/24"></label>
+      <label>Gateway<input type="text" name="gateway" placeholder="automatic, or 172.20.0.1"></label>
+      <label>IP Range<input type="text" name="range" placeholder="optional, e.g. 172.20.0.128/25"></label>
+      <label class="cui-nw-check"><input type="checkbox" name="internal"> Internal (no internet access)</label>
+    </div>
+    <div class="cui-dk-editactions">
+      <button type="submit" class="cui-dk-tab"><i class="fa fa-check"></i>Create</button>
+      <button type="button" class="cui-dk-tab" id="cui-nw-create-cancel"><i class="fa fa-times"></i>Cancel</button>
+      <span class="cui-dk-editmsg" id="cui-nw-create-msg"></span>
+    </div>
+  </form>
+
+  <div class="TableContainer">
+    <table class="tablesorter cui-dk-table cui-nw-table">
+      <thead>
+        <tr>
+          <th class="cui-nw-c-name">Network</th>
+          <th class="cui-nw-c-driver">Driver</th>
+          <th class="cui-nw-c-subnet">Subnet</th>
+          <th class="cui-nw-c-gw">Gateway</th>
+          <th class="cui-nw-c-count">Containers</th>
+          <th class="cui-nw-c-in" title="In: Traffic Into Its Containers Per Second (Log Scale: 1 KB/s Empty, 1 MB/s Half, 1 GB/s Full)" aria-label="In"><i class="fa fa-sitemap"></i><i class="fa fa-long-arrow-down cui-dk-th-dir"></i></th>
+          <th class="cui-nw-c-out" title="Out: Traffic Sent By Its Containers Per Second (Log Scale: 1 KB/s Empty, 1 MB/s Half, 1 GB/s Full)" aria-label="Out"><i class="fa fa-sitemap"></i><i class="fa fa-long-arrow-up cui-dk-th-dir"></i></th>
+          <th class="cui-nw-c-users">Used By</th>
+          <th class="cui-dk-c-act"></th>
+        </tr>
+      </thead>
+      <tbody id="cui-nw-body"><tr><td colspan="9" class="cui-dk-empty">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+window.cuiNetworks = { api: '/plugins/unraid-custom-ui/docker/api.php' };
+</script>
+<script src="/plugins/unraid-custom-ui/docker/networks.js?v=<?= $cui_v ?>"></script>

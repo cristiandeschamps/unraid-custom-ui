@@ -1,0 +1,62 @@
+// Tooltips (tooltipster, .tooltipster-sidetip; default-dynamix.css): a dark frosted glass
+// bubble without the arrow. Unraid's tooltip variables are pointed at the
+// glass first, so every rule using them follows; the box gets the blur and the rim.
+@use "../tokens/index" as t;
+
+// opaque: Unraid's a.info bubbles live inside glass panels (tables), where backdrop-filter
+// has no effect (nested glass), and a translucent fill let the panel's lines show through.
+// tooltipster bubbles use the same fill so every tooltip looks the same.
+$tooltip-fill: rgb(36 36 40);
+
+:root.Theme--black {
+  --dynamix-tooltipster-sidetip-bg-from: #{$tooltip-fill};
+  --dynamix-tooltipster-sidetip-bg-to: #{$tooltip-fill};
+  --dynamix-tooltipster-sidetip-content-text-color: #{t.v(text, primary)};
+  --dynamix-tooltipster-sidetip-arrow-bg-color: transparent;
+  --dynamix-tooltipster-sidetip-arrow-border-color: transparent;
+  --dynamix-tooltipster-sidetip-box-border-color: transparent;
+}
+
+.Theme--black .tooltipster-sidetip {
+  .tooltipster-box {
+    border: 0;
+    border-radius: t.v(radius, field);
+    background: $tooltip-fill;
+    box-shadow:
+      t.v(edge, box-rim),
+      0 8px 24px rgb(0 0 0 / 35%);
+  }
+
+  .tooltipster-content {
+    padding: 6px 12px;
+    color: t.v(text, primary);
+    font-size: 1.2rem;
+    line-height: 1.5;
+  }
+
+  .tooltipster-arrow {
+    display: none;
+  }
+}
+
+// Unraid's CSS tooltips (a.info > span: status dots, icons on Main, ...): fixed, placed by
+// JS next to the cursor; same dark glass bubble as tooltipster. Unraid's background is
+// --background-color (transparent in this theme): unreadable over the tables.
+.Theme--black a.info span {
+  // inherited from the cell: ZFS Master's dataset names pull their first line back
+  // (text-indent), which shifted the tooltip's first line; Unraid's small caps were hard to
+  // read in long lists (dataset properties): plain text like the other tooltips
+  text-indent: 0;
+  font-variant: normal;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: t.v(radius, field);
+  background: $tooltip-fill;
+  box-shadow:
+    t.v(edge, box-rim),
+    0 8px 24px rgb(0 0 0 / 35%);
+  color: t.v(text, primary);
+  font-size: 1.2rem;
+  line-height: 1.5;
+  z-index: 1000;
+}

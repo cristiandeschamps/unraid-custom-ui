@@ -1,0 +1,21 @@
+{
+  "name": "frosted-glass",
+  "private": true,
+  "description": "Frosted Glass: a theme for the Unraid web UI (Custom UI plugin), written on top of Unraid's own CSS",
+  "scripts": {
+    "build": "sass --no-source-map --style=expanded scss/main.scss dist/style.css && biome format --write dist/style.css >/dev/null && node tools/build-js.js",
+    "watch": "sass --no-source-map --watch scss/main.scss dist/style.css",
+    "lint": "biome check scss js",
+    "format": "biome format --write scss js",
+    "check": "npm run lint && npm run build && node tools/analyze.js dist --report",
+    "preview": "npm run build && ./deploy.sh preview",
+    "live": "npm run check && ./deploy.sh live"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "css-tree": "^3.2.1",
+    "postcss": "^8.5.33",
+    "pngjs": "^7.0.0",
+    "sass": "^1.108.2"
+  }
+}

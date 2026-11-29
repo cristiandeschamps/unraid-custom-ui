@@ -1,0 +1,119 @@
+# Custom UI for Unraid
+
+**Custom UI**, an Unraid 7.4 plugin that loads themes and adds Docker and Networks views, and **Frosted Glass**, its frosted glass theme for the web UI.
+
+| Folder | What it is |
+| --- | --- |
+| [`themes/frosted-glass/`](themes/frosted-glass/) | The theme: frosted glass panels, controls and tables for Unraid's black theme. SCSS plus a little JavaScript, built on top of Unraid's own CSS. |
+| [`plugin/`](plugin/) | **Custom UI** (`unraid-custom-ui`), an Unraid plugin for the web UI: injects a theme (CSS + JS) and your own CSS/JS into every page (live and preview channels, version history and rollback, wallpaper with fit, alignment and darkness), and adds **Containers** and **Networks** views to the Docker page (stacks, live CPU / memory / disk / network, logs, compose editing, stack actions, optional Komodo and Pelican integration). Switch the Docker views off in **Settings > Custom UI > Docker** if you only want the theme. |
+| [`tools/`](tools/) | Maintenance scripts: `fetch-upstream.sh` builds a local reference copy of Unraid's web UI files, `upstream-check.sh` checks the theme against a new Unraid release. |
+
+## Install
+
+1. Tell the scripts which server to use: `echo tower > .unraid-host` (your server's SSH
+   host; the file is git-ignored), or set `UNRAID_HOST`.
+   Build and install the plugin: `plugin/build.sh install`.
+   The built files are `plugin/dist/unraid-custom-ui.plg` and its `.txz` package. A release
+   is installed from **Plugins > Install Plugin** with the plugin URL
+   (`plugin/unraid-custom-ui.plg` in this repository). Releasing: `plugin/build.sh release
+   YYYY.MM.DD`, publish the GitHub release with the `.txz` first, then push the `.plg`
+   (see the header of `plugin/build.sh`).
+2. Build the theme: in `themes/frosted-glass/`, run `npm install`, then `npm run build`.
+3. Load it: `npm run preview` sends the build to the preview channel (only browsers with
+   preview switched on see it, from **Settings > Custom UI**). Then `npm run live` puts it
+   live for everyone. The plugin can also pull the theme from a GitHub repository (settings
+   **GitHub Repository**, **Preview Ref**, **Live Ref**).
+4. Set Unraid's display theme to **black** (**Settings > Display Settings**). The glass
+   applies only to the black theme, so switching themes turns it off.
+
+Safe mode: add `?customui=off` to any web UI URL to load the page without the plugin.
+
+Uninstall deletes the stored API keys (GitHub token, Komodo key, Pelican key). Themes,
+history and settings stay in `/boot/config/plugins/unraid-custom-ui` so a reinstall restores
+them; delete that folder to remove everything. Updates keep the keys.
+
+## Known Limitations
+
+- **Phones and tablets are not fully tested.** The theme and the Containers / Networks views
+  are designed and tested on desktop browsers. On narrow screens the toolbars adapt, but
+  expect some layout and usability issues elsewhere (wide tables, some Dashboard tiles).
+  Unraid's own web UI is only partly responsive too.
+- **No file uploads from the settings pages.** Unraid 7.4.1 never completes multipart form
+  posts behind its login check (even its own upload endpoint hangs), so Custom UI offers
+  none: install themes from GitHub (or the deploy script), add wallpapers by copying them to
+  `config/plugins/unraid-custom-ui/assets` on the flash share, and use Dashboard Icons or an
+  image URL for the Komodo / Pelican logos.
+- Tested on Unraid 7.4.1 only (the plugin requires 7.4.1 or later). The glass theme applies
+  to Unraid's **black** display theme only.
+
+## Keeping up with Unraid
+
+The theme targets the markup and CSS of a specific Unraid release. After an Unraid or
+plugin update, `tools/upstream-check.sh` fetches the server's web UI files and lists:
+
+- the files that changed,
+- the theme's classes and ids touched by those changes,
+- the theme's selectors that no longer match anything on the server.
+
+The reference copy of Unraid's files (`upstream/`) is kept locally and never committed
+here: it is Lime Technology's and the plugin authors' code. Build your own from your
+server (SSH host from `UNRAID_HOST` or `.unraid-host`):
+
+```
+tools/fetch-upstream.sh                      # creates upstream/ (its own local git repo)
+cd upstream && git add -A && git commit -m "upstream: Unraid 7.4.0" && git tag unraid-7.4.0
+```
+
+That commit is the baseline: `tools/upstream-check.sh` compares the server against it.
+Commit again (and tag each new Unraid release) once the theme is checked against the new
+state, so the next check only shows what changed since.
+
+## Security And Trust
+
+- Custom UI injects the theme's JavaScript (and your own) into every web UI page, where it
+  runs with your admin session, like any code in the web UI. Install themes only from a
+  source you trust.
+- **GitHub sync**: whoever can push to the configured repository and ref controls what runs
+  on your server. Use a repository you own, and a tag or a commit (not a branch) for the
+  Live ref. A sync resolves the ref to one commit and takes both files from it.
+- API keys (GitHub token, Komodo, Pelican) are stored on the flash drive, readable by root
+  only, and never sent to the browser. Uninstalling the plugin deletes them.
+- To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Privacy
+
+Custom UI collects nothing and loads no external fonts, analytics or scripts. The only
+outbound requests:
+
+- `api.github.com`, only when you sync a theme from GitHub;
+- container icon URLs from Docker templates and labels, fetched by the server (as stock
+  Unraid does) and cached on the flash drive;
+- your own Komodo and Pelican servers, only when their API keys are set;
+- `cdn.jsdelivr.net`, for the Komodo / Pelican logos from Dashboard Icons, or the logo URL you
+  set: only when a Komodo or Pelican stack is shown on the Containers page (then cached, and
+  refreshed weekly). Choose **Icon Only** in **Settings > Custom UI > Docker** to make none.
+
+In the browser: one functional cookie (`customui-preview`, the preview channel switch) and
+`localStorage` for view preferences (filters, collapsed stacks). No consent banner is needed
+for these.
+
+## Credits
+
+- Unraid web UI by Lime Technology. This project is not affiliated with or endorsed by
+  Lime Technology.
+- Custom UI's structure was inspired by WuSiYu's
+  [Simple Custom WebUI CSS](https://github.com/WuSiYu/unraid-custom-css) plugin (MIT); see
+  [`plugin/NOTICE`](plugin/NOTICE).
+- No third-party logos are bundled. Komodo and Pelican stacks are marked with their icons
+  from [Dashboard Icons](https://dashboardicons.com) by Homarr Labs (Apache 2.0 icon files;
+  the logos belong to their owners, shown for identification only), downloaded at run time
+  and cached; or an image URL you choose; or a Font Awesome icon.
+- Wallpaper (`plugin/src/assets/cosmic-cliffs.jpg`, installed by Custom UI): "Cosmic Cliffs" in the Carina
+  Nebula, James Webb Space Telescope. Credit: NASA, ESA, CSA, STScI
+  ([source](https://esawebb.org/images/weic2205a)). Licensed
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized; not covered by this
+  project's MIT license.
+
+## License
+
+[MIT](LICENSE), except the wallpaper (CC BY 4.0, see Credits).

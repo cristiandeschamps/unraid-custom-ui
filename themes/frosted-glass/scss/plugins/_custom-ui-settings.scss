@@ -1,0 +1,78 @@
+// Custom UI settings page (Settings → Custom UI): each group of settings (Preview, GitHub,
+// Theme Loading, Docker, ...) is a .cui-panel: a glass panel like the Dashboard tiles,
+// its title in the tile-header style.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+.Theme--black .cui-panel {
+  @include m.glass-panel;
+  margin: 0 0 t.v(size, gap);
+  padding: 14px 20px 8px;
+  border: 0;
+
+  .cui-panel-title {
+    margin: 0 0 8px;
+    color: t.v(text, primary);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+}
+
+// Overrides tab: Unraid's Ace editor over Your CSS / Your JS (.cui-ace-wrap: header with the
+// file name, unsaved state and Search / Wrap / Full Screen, the editor, the cursor position).
+// One glass field around all three (fill, rim, field corner, full width); hairlines between
+// them. Ace's tomorrow_night theme keeps its syntax colours, its own #1d1f21 background and
+// gutter become transparent. Full screen: an opaque dark glass panel over the page.
+.Theme--black .cui-ace-wrap {
+  max-width: none;
+  border: 0;
+  border-radius: t.v(radius, field);
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim);
+
+  .cui-ace-head {
+    border-bottom: 0.5px solid rgb(255 255 255 / 10%);
+  }
+
+  .cui-ace-file {
+    color: t.v(text, primary);
+  }
+
+  .cui-ace-dirty {
+    color: t.v(tint, system-orange);
+  }
+
+  .cui-ace-foot {
+    border-top: 0.5px solid rgb(255 255 255 / 10%);
+    color: t.v(text, tertiary);
+    opacity: 1;
+  }
+
+  .cui-ace {
+    max-width: none;
+  }
+
+  .ace_editor,
+  .ace_gutter {
+    background: transparent;
+  }
+
+  .ace_gutter {
+    border-right: 0.5px solid rgb(255 255 255 / 10%);
+    color: t.v(text, tertiary);
+  }
+
+  .ace_gutter-active-line,
+  .ace_marker-layer .ace_active-line {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  &.cui-ace-full {
+    border-radius: t.v(radius, panel);
+    background: rgb(30 30 34 / 94%);
+    backdrop-filter: blur(30px) saturate(180%);
+    box-shadow:
+      t.v(edge, box-rim),
+      0 20px 60px rgb(0 0 0 / 50%);
+  }
+}

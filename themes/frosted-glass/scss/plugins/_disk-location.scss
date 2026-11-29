@@ -1,0 +1,777 @@
+// Disk Location plugin (Dashboard tile + its own page): drive slots as glass.
+// Each slot is a `.flex-container-layout_h > div` with its colour as an INLINE
+// background-color (per disk type, from the plugin settings), so overriding it needs
+// !important. Defaults (settings.json bgcolor_*): parity EB4F41, array ED8B73,
+// cache 41B5EF, others C2C2C2, empty 828282.
+@use "sass:color";
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+// (occupied bays have id="bg…", empty bays no id: match the inline colour instead).
+// Dashboard tile: .flex-container-layout_h > div; Tools > Disk Location: .flex-container_h
+// > div (same colours). No blur of their own: they sit in the blurred page panel.
+$slot: ":is(.flex-container-layout_h, .flex-container_h) > div[style*='background-color']";
+
+// glass tint for a slot type: translucent colour + control rim
+@mixin slot-tint($color, $alpha: 0.32) {
+  background-color: color.change($color, $alpha: $alpha) !important; // beats the inline colour
+}
+
+.Theme--black #{$slot} {
+  // any colour (also custom ones): keep the hue, darken it so it sits in the glass
+  background-image: linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 45%));
+  border: 0;
+  border-radius: t.v(radius, meter);
+  box-shadow: t.v(edge, control-rim);
+  color: t.v(text, primary);
+
+  // known defaults: real translucent tints (the theme's system colours)
+  &[style*="#EB4F41" i] {
+    @include slot-tint(#ff453a); // parity: red
+    background-image: none;
+  }
+
+  &[style*="#ED8B73" i] {
+    @include slot-tint(#ff9f0a); // array: orange
+    background-image: none;
+  }
+
+  &[style*="#41B5EF" i] {
+    @include slot-tint(#0a84ff, 0.38); // cache: blue
+    background-image: none;
+  }
+
+  &[style*="#C2C2C2" i] {
+    @include slot-tint(#fff, 0.14); // others: neutral glass
+    background-image: none;
+  }
+
+  // empty bay: a faint recessed slot
+  &[style*="#828282" i] {
+    @include slot-tint(#000, 0.22);
+    background-image: none;
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 35%),
+      0 0 0 0.5px rgb(255 255 255 / 10%);
+  }
+}
+
+// Drive groups (one per enclosure/pool: "Om", "Parity", "m2", "Unassigned"): each floated
+// .dl-group-wrap becomes an inset glass box. Corner = slot radius (6) + padding (6), so the
+// slots sit concentric in it.
+$group-padding: 6px;
+$group-gap: 8px;
+
+.Theme--black .dl-group-wrap {
+  margin: 0 $group-gap $group-gap 0;
+  padding: 4px $group-padding $group-padding;
+  border-radius: t.v(radius, button);
+  background: rgb(255 255 255 / 5%);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+
+  // group name above the slots
+  > div:first-child {
+    margin-bottom: 4px;
+    color: t.v(text, secondary);
+  }
+}
+
+// Tools > Disk Location: each group's grid has one column per bay of the configured layout
+// (the first group was 10 x 434px = 4340px wide: a sideways scroll, its centred title "Om"
+// off screen). Every group is a full-width panel, its bays wrap onto the next lines from
+// the left (their inline order kept), so the page only scrolls down. A bay grows to its
+// text (each line on one line; the plugin fixed 400 x 70px, so long lines wrapped and the
+// m2 bays' last line spilled out), never smaller than that size.
+.Theme--black .dl-group-wrap {
+  box-sizing: border-box;
+  float: none;
+  width: calc(100% - #{$group-gap});
+  max-width: none;
+
+  > .grid-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start !important; // the plugin centres them inline
+  }
+
+  .flex-container_h > div[style*="background-color"] {
+    width: auto !important;
+    min-width: 400px;
+    height: auto !important;
+    box-sizing: border-box;
+    min-height: 118px; // = a drive tray's height (with a role chip): every bay matches
+    white-space: nowrap;
+  }
+}
+
+// group titles ("Om", "Parity", "m2" ...): left, white and larger like a section heading,
+// an icon before the name (js/disk-location.js)
+.Theme--black .dl-group-wrap > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+  padding-left: 6px;
+  color: t.v(text, primary);
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: left !important; // inline: center
+
+  .fg-dl-icon {
+    width: 1.2em;
+    color: t.v(tint, accent);
+    font-size: 0.95em;
+    text-align: center;
+  }
+}
+
+// ---- Tray Allocations (html.fg-dl-page, js/disk-location.js) -------------------------
+// Rows and the legend carry the plugin's colours inline (standby #C2C2C2, normal #41B5EF,
+// critical #EB4F41, warning #ED8B73, empty #828282): bright boxes under white text. The
+// same glass tints as the trays. The Locate / remove buttons were white (#F2F2F2 / #FFF
+// inline): glass buttons.
+@mixin dl-tints {
+  &[style*="#C2C2C2" i] {
+    background-color: rgb(255 255 255 / 8%) !important;
+  }
+
+  &[style*="#41B5EF" i] {
+    background-color: rgb(10 132 255 / 32%) !important;
+  }
+
+  &[style*="#EB4F41" i] {
+    background-color: rgb(255 69 58 / 32%) !important;
+  }
+
+  &[style*="#ED8B73" i] {
+    background-color: rgb(255 159 10 / 30%) !important;
+  }
+
+  &[style*="#828282" i] {
+    background-color: rgb(0 0 0 / 22%) !important;
+  }
+
+  // SMART tab: failed #AA2D2F, warning #BE7317, acknowledged / passed #5B7845 (solid,
+  // much brighter than the Information tab's): the same translucent tints
+  &[style*="#AA2D2F" i] {
+    background-color: rgb(255 69 58 / 32%) !important;
+  }
+
+  &[style*="#BE7317" i] {
+    background-color: rgb(255 159 10 / 30%) !important;
+  }
+
+  &[style*="#5B7845" i] {
+    background-color: rgb(48 209 88 / 24%) !important;
+  }
+
+  // no colour (unassigned devices, history: "background: #;"): neutral glass
+  &[style*="background: #;" i] {
+    background-color: rgb(255 255 255 / 6%) !important;
+  }
+}
+
+.Theme--black.fg-dl-page #displaybox {
+  // drive rows (allocations, unassigned devices, history): tinted, every other one a
+  // little darker like the other tables, 6px above and below the content
+  tr[style*="background"] {
+    @include dl-tints;
+
+    &:nth-child(even) {
+      background-image: linear-gradient(rgb(0 0 0 / 16%), rgb(0 0 0 / 16%));
+    }
+
+    > td {
+      padding-block: 6px !important;
+      color: t.v(text, primary);
+    }
+  }
+
+  // legend (Critical / Warning / Normal / Standby / Empty trays)
+  td[style*="background"] {
+    @include dl-tints;
+    padding: 4px 10px !important;
+    border-radius: t.v(radius, meter);
+    color: t.v(text, primary);
+  }
+
+  // the small tray maps above the table: 6px between the trays
+  .dl-group-wrap > .grid-container {
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  // the plugin pads this tab's layout table (10px) and each group (20px each side, inline):
+  // everything starts at the panel's padding instead, like the Dashboard tab. The tray
+  // maps keep 6px inside their group, under the title.
+  // (also its 10px + 10px above the first group: the tab started 20px lower)
+  table.fg-dl-outer > tbody > tr > td {
+    padding-top: 0 !important;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+
+    > form {
+      padding-top: 0 !important;
+    }
+  }
+
+  // content 12px inside every box, like the other panels (Docker summary ...): group
+  // titles, the trays (Dashboard tab: they keep their own 5px margin, so 7px), the small
+  // tray maps (their 1px margin, so 11px)
+  // ... and 12px above the title and under the trays too
+  .dl-group-wrap[style*="padding: 0"] {
+    padding: 12px 0 0 !important;
+  }
+
+  .dl-group-wrap > h2 {
+    margin: 0 0 8px;
+    padding-left: 12px;
+    line-height: 1;
+  }
+
+  .dl-group-wrap[style*="padding: 0;"] > .grid-container {
+    padding: 0 7px 7px;
+  }
+
+  .dl-group-wrap[style*="padding: 0 20px"] > .grid-container {
+    padding: 0 11px 11px;
+  }
+
+  input.diskLocation {
+    border-radius: t.corner(30px);
+    background: t.v(glass, control-fill) !important;
+    box-shadow: t.v(edge, control-rim);
+    color: t.v(text, primary);
+  }
+
+  // remove / delete / re-add (History) buttons: the icon alone, no button around it
+  button[name^="hash_"] {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    border-radius: 50%;
+    background: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    color: t.v(text, secondary);
+
+    &:hover {
+      color: t.v(tint, system-red);
+    }
+
+    &[name="hash_add"]:hover {
+      color: t.v(tint, system-green);
+    }
+  }
+
+  // Tray number menus: the plugin makes them 40px wide, all of it taken by the theme's
+  // padding and arrow, so the number didn't show
+  select[name^="drives["] {
+    width: 52px !important;
+    max-width: none !important;
+    padding-left: 10px !important;
+    padding-right: 22px !important;
+    // the arrow is two 4px halves side by side (forms): both moved 4px right, kept apart
+    background-position:
+      calc(100% - 12px) 50%,
+      calc(100% - 8px) 50% !important;
+  }
+
+  select[name^="groups["] {
+    width: 120px !important;
+  }
+
+  // the tables around the allocations take the panel's width (they were width: 0, so
+  // they grew to the 20-column table); that table scrolls sideways in its own box
+  table.fg-dl-outer {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  // ... as a glass box like the drive groups above (Allocations + Unassigned Devices in
+  // one, History in another)
+  // inside: the headings ("Allocations", "History") 12px from the box's edge like the
+  // group titles (their cell's 10px left padding removed), the rows too (10px + the
+  // table's 2px spacing); same right edge as the groups (their 8px margin)
+  .fg-dl-scroll {
+    box-sizing: border-box;
+    max-width: calc(100% - #{$group-gap});
+    margin-bottom: $group-gap;
+    padding: 10px 10px 12px;
+    overflow-x: auto;
+    border-radius: t.v(radius, button);
+    background: rgb(255 255 255 / 5%);
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 14%),
+      inset 0 1px 0 rgb(255 255 255 / 6%);
+    scrollbar-width: auto;
+  }
+}
+
+.Theme--black.fg-dl-page #displaybox {
+  .fg-dl-scroll td[style*="padding: 10px 10px 0 10px"] {
+    padding-left: 0 !important;
+  }
+
+  // a 40px spacer div after the groups: the groups' own 8px gap is enough
+  .dl-group-wrap ~ div[style*="padding: 0 0 40px 0"] {
+    padding: 0 !important;
+  }
+
+  // the colour legends (Information: Critical / Warning / Normal ..., SMART: Failed /
+  // Warning / Acknowledged; both tables with an inline 3px border-spacing): that spacing
+  // moved them off the boxes' edge, and the box under them needs the boxes' 8px gap
+  table:has(> tbody > tr > td[style*="#EB4F41" i]),
+  form > table[style*="border-spacing: 3px"] {
+    margin-left: -3px;
+    margin-bottom: $group-gap;
+  }
+}
+
+// Allocations / History tables: titles and notes (rows .fg-dl-note) without the plugin's
+// spacing (10px cell padding, 16px heading margin, an empty 30px red line): the title 12px
+// from the box's top, 8px between lines, 12px before the column names. Later titles
+// ("Unassigned Devices") get 16px above. Column names (.fg-dl-head) as the theme's table
+// header: grey band, small uppercase, like Main's tables.
+.Theme--black.fg-dl-page #displaybox .fg-dl-scroll {
+  tr.fg-dl-note > td {
+    padding: 0 0 12px !important;
+  }
+
+  tr.fg-dl-note:not(:first-child) > td {
+    padding-top: 16px !important;
+  }
+
+  tr.fg-dl-note h2 {
+    margin: 0 0 8px;
+  }
+
+  tr.fg-dl-note p {
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+  }
+
+  tr.fg-dl-note p[style*="padding: 0 0 30px"] {
+    display: none;
+  }
+
+  tr.fg-dl-head > td {
+    padding-block: 6px !important;
+    background: rgb(120 120 120 / 30%);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    vertical-align: middle;
+
+    b {
+      font-weight: 400;
+    }
+  }
+
+  // History's sort buttons (up / down under each column name): 22px circles, the arrow
+  // centred (the theme's 30px minimum height made them pills)
+  // on the column name's line, after it (the plugin put them under it with a <br>)
+  tr.fg-dl-head > td:has(> button[name="sort"]) {
+    vertical-align: middle;
+
+    > br {
+      display: none;
+    }
+
+    > b {
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+  }
+
+  tr.fg-dl-head button[name="sort"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px !important;
+    height: 22px !important;
+    min-height: 0;
+    margin: 0 2px 0 0 !important;
+    border-radius: 50%;
+    // the glass buttons' rim lights the left and right edges only: on a 22px circle that
+    // read as an oval. An even ring instead.
+    box-shadow:
+      inset 0 0 0 0.75px rgb(255 255 255 / 32%),
+      0 1px 3px rgb(0 0 0 / 25%) !important;
+    vertical-align: middle; // inline buttons sat on their glyph's baseline: down was lower
+
+    i {
+      font-size: 12px !important;
+      line-height: 1;
+      transform: translateX(1px); // the glyphs sit 1px left of their box's centre
+    }
+
+    // Font Awesome's sort-up / sort-down glyphs sit at the top / bottom of their box
+    .fa-sort-up {
+      margin-top: 5px;
+    }
+
+    .fa-sort-down {
+      margin-bottom: 5px;
+    }
+  }
+
+  tr.fg-dl-head[style*="border"] {
+    border: 0 !important;
+  }
+}
+
+// save errors (js/disk-location.js gathers them in .fg-dl-alert): a red-tinted glass box
+// like the help notes, a red accent bar, the title with a warning icon
+.Theme--black.fg-dl-page #displaybox .fg-dl-alert {
+  box-sizing: border-box;
+  max-width: calc(100% - #{$group-gap});
+  margin-bottom: $group-gap;
+  padding: 12px 16px;
+  border-left: 3px solid t.v(tint, system-red);
+  border-radius: t.v(radius, table);
+  background: rgb(255 69 58 / 14%);
+  box-shadow: t.v(edge, hairline);
+
+  > h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px !important;
+    color: t.v(tint, system-red) !important;
+    font-size: 1.6rem;
+  }
+
+  > br {
+    display: none;
+  }
+
+  > span {
+    font-size: 1.3rem !important;
+    line-height: 1.6;
+  }
+}
+
+// drive trays (Tools > Disk Location, rebuilt by js/disk-location.js into .fg-dl-*): a
+// status row (bay number badge, each light with its label), a hairline, then three lines:
+// type, name and role chip / model / device · size · speed · serial (dimmer)
+.Theme--black.fg-dl-page #displaybox .fg-dl-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 10px 14px 12px !important;
+  white-space: nowrap;
+
+  > .flex-container-start {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 0 0 8px;
+    border-bottom: 0.5px solid rgb(255 255 255 / 14%);
+    font-size: 1.15rem;
+  }
+
+  .fg-dl-bay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    margin-right: 2px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 11px;
+    background: rgb(255 255 255 / 16%);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 22%);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .fg-dl-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    > a.info {
+      display: inline-flex;
+      line-height: 1;
+    }
+
+    i.orb-disklocation {
+      font-size: 9px;
+    }
+  }
+
+  .fg-dl-light-t {
+    color: t.v(text, secondary);
+  }
+
+  > .flex-container-middle_h {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fg-dl-l1 {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .fg-dl-type {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .fg-dl-name {
+    color: t.v(text, secondary);
+    font-size: 1.25rem;
+  }
+
+  .fg-dl-role {
+    align-self: center;
+    margin-left: auto;
+    padding: 1px 8px;
+    border-radius: t.corner(18px);
+    background: rgb(255 255 255 / 14%);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .fg-dl-model {
+    font-size: 1.3rem;
+  }
+
+  .fg-dl-meta {
+    color: t.v(text, secondary);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// a title moved into a box (Information's "Disk Information"): like the other box titles
+.Theme--black.fg-dl-page #displaybox .fg-dl-scroll > h2.fg-dl-box-title {
+  margin: 2px 0 12px !important;
+  padding: 0 !important;
+}
+
+// Information's table has no cell spacing: 2px more padding so its content starts where
+// the Allocations table's does
+.Theme--black.fg-dl-page #displaybox .fg-dl-scroll:has(> h2.fg-dl-box-title) {
+  padding-inline: 12px;
+}
+
+// Information: a <div> of two <br>s between the legend and the table (52px)
+.Theme--black.fg-dl-page #displaybox div:not([class]):has(+ .fg-dl-scroll) {
+  display: none;
+}
+
+// Configuration tab: each column in a glass box like the drive groups (js/disk-location.js
+// wraps their content in .fg-dl-cfg); 8px between them; titles at the box's top
+.Theme--black.fg-dl-page #displaybox {
+  td.fg-dl-cfg-cell {
+    padding: 0 !important;
+    vertical-align: top;
+
+    & + td.fg-dl-cfg-cell {
+      width: 100%;
+      padding-left: $group-gap !important;
+    }
+  }
+
+  // the form sits in a cell padded 10px: boxes start at the panel's padding like the
+  // other tabs; the buttons under them without the plugin's <hr> and 75px indent
+  td[style*="padding: 0 10px 0 10px"]:has(.fg-dl-cfg) {
+    padding: 0 $group-gap 0 0 !important;
+  }
+
+  form:has(.fg-dl-cfg) {
+    > table:has(.fg-dl-cfg) {
+      width: 100%;
+    }
+
+    > hr {
+      display: none;
+    }
+
+    span[style*="padding: 0 0 0 75px"] {
+      padding: 0 !important;
+    }
+
+    > table:not(:has(.fg-dl-cfg)) {
+      margin-top: 12px;
+
+      td {
+        padding: 0 12px 0 0 !important;
+      }
+    }
+  }
+
+  .fg-dl-cfg {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 12px 14px 14px;
+    border-radius: t.v(radius, button);
+    background: rgb(255 255 255 / 5%);
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 14%),
+      inset 0 1px 0 rgb(255 255 255 / 6%);
+
+    h2 {
+      margin-top: 0 !important;
+    }
+
+    h2 ~ h2,
+    table h2 {
+      margin-top: 16px !important;
+    }
+  }
+
+  // colour pickers (Critical, Warning ... Empty trays): rounded chips, no square frame
+  input[type="color"] {
+    width: 56px;
+    height: 28px;
+    padding: 3px;
+    border: 0;
+    border-radius: t.corner(28px);
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
+    cursor: pointer;
+
+    &::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    &::-webkit-color-swatch {
+      border: 0;
+      border-radius: t.corner(22px);
+    }
+
+    &::-moz-color-swatch {
+      border: 0;
+      border-radius: t.corner(22px);
+    }
+  }
+}
+
+// Layout tab (js/disk-location-layout.js): the groups as cards that wrap (8px apart, the
+// boxes' gap), each as wide as its content (the tray preview has one cell per tray) and at
+// least 280px; delete / swap as 30px glass icon buttons in the card's top right corner;
+// Add Group / Save as labelled buttons under the cards. The plugin's icons are 600% /
+// 500% inline: back to the controls' size.
+.Theme--black {
+  table.fg-dl-layout-outer {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  // the cell holding the cards: no 1px padding, the cards line up with the title
+  table.fg-dl-layout-outer > tbody > tr > td:has(> .fg-dl-layout) {
+    padding: 0 !important;
+  }
+
+  .fg-dl-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .fg-dl-card {
+    position: relative;
+    flex: 0 1 auto;
+    min-width: 280px;
+    max-width: 100%;
+    overflow-x: auto;
+    @include m.inset-box;
+
+    > p:first-of-type {
+      margin-top: 0;
+    }
+
+    // the tray preview (one cell per tray, all on one line: 10 trays made a 520px card):
+    // 4 trays per row at most, then a new row, aligned left; every card the same width
+    > .grid-container {
+      grid-template-columns: repeat(4, auto) !important;
+      grid-template-rows: none !important;
+      grid-auto-flow: row !important;
+      justify-content: start;
+      width: fit-content;
+      margin: 0;
+    }
+  }
+
+  .fg-dl-card-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: t.v(size, control);
+      min-width: 0;
+      height: t.v(size, control);
+      margin: 0;
+      padding: 0;
+    }
+
+    i {
+      font-size: 1.3rem !important;
+    }
+  }
+
+  .fg-dl-layout-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    i {
+      font-size: 1.3rem !important;
+    }
+  }
+}
+
+// System > Database backups (js/disk-location.js: .fg-dl-backups): the box as wide as its
+// table, rows 6px / 12px like the other tables, every other one striped, the total under
+// a hairline in the secondary colour
+.Theme--black.fg-dl-page #displaybox .fg-dl-backups {
+  width: fit-content;
+  margin-top: 8px;
+
+  > table {
+    width: auto !important;
+    border-collapse: collapse;
+  }
+
+  td {
+    padding: 6px 12px !important;
+  }
+
+  tr:not(.fg-dl-head, .fg-dl-total):nth-child(odd) {
+    background: rgb(0 0 0 / 18%);
+  }
+
+  tr.fg-dl-total > td {
+    border-top: 0.5px solid t.v(table, separator);
+    color: t.v(text, secondary);
+  }
+}

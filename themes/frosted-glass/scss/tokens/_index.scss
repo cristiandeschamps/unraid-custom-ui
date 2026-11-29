@@ -1,0 +1,183 @@
+// Design tokens: the single source of truth for the theme's look.
+// Emitted as CSS custom properties (--fg-*) by tokens/_emit.scss, so values can be
+// tuned live in DevTools; components use them through tokens.v(name).
+//
+// Values tuned by eye in Nov 2026:
+// clear glass panels, gradient rim lit top-left/bottom-right, squircle corners,
+// no scale effects on hover.
+@use "sass:map";
+@use "sass:math";
+
+// THE corner rule: a box's radius keeps the nav bar's corner-to-height ratio (16px on its
+// 42px height). Any new rounded box: corner(its height), never a token made for another size.
+@function corner($height) {
+  @return math.round(math.div($height * 16, 42));
+}
+
+// panel: tiles, cards, table panels, dialogs, menus · medium: inset boxes, editors
+// bar: nav bars, search · bar-inner: items inside bars (bar - 3px padding, concentric)
+// Sub-navs keep the bar's corner-to-height ratio (13/36) at their own item size:
+// small-bar / small-bar-inner: 26px items (Top Processes CPU/MEM)
+// list / list-inner: 30px items in a vertical menu with 6px padding (Apps categories)
+// table: table panels, from their 30px header row (30 x 16/42)
+// section: tab sections around table panels: concentric = table 11 + 12px padding
+// button / field: 30px controls (buttons, text fields, selects) · footer: 34px footer bar
+// meter: 20px labelled usage bars · meter-thin: 9px bars (CPU cores, VM CPU, GPU)
+$radius: (
+  panel: 34px,
+  medium: 22px,
+  bar: 16px,
+  bar-inner: 13px,
+  small-bar: 12px,
+  small-bar-inner: 9px,
+  list: 17px,
+  list-inner: 11px,
+  table: 11px,
+  section: 23px,
+  button: corner(30px),
+  field: corner(30px),
+  meter: corner(20px),
+  meter-thin: corner(9px),
+  footer: corner(34px),
+);
+
+// bar-item: height of items in every nav / tab bar; bar-padding: inset of the items in the
+// bar. Same sizes everywhere = same corner-to-height ratio (bar 16px / items 13px).
+// gap: spacing between stacked bars and the content below them
+// control: height of form fields and buttons
+$size: (
+  bar-item: 36px,
+  bar-padding: 3px,
+  gap: 12px,
+  control: 30px,
+);
+
+$text: (
+  primary: #fff,
+  secondary: rgb(255 255 255 / 85%),
+  // idle: labels of nav / tab items that are not selected (selected = primary)
+  idle: rgb(255 255 255 / 75%),
+  tertiary: rgb(255 255 255 / 55%),
+  placeholder: rgb(255 255 255 / 50%),
+  shadow: rgb(0 0 0 / 35%),
+);
+
+// accent: tinted control / focus; system-*: system colours (dark)
+// (no bare colour names as keys: Sass would read `cyan` as a colour and emit `aqua`)
+$tint: (
+  accent: #08f,
+  system-blue: #0a84ff,
+  system-cyan: #32ade6,
+  system-green: #30d158,
+  system-orange: #ff9f0a,
+  system-red: #ff453a,
+);
+
+// Glass materials: fill + backdrop filter
+// Panels and bars: the white sheen over a dark tint (`$dim`) so text stays readable where
+// the wallpaper is bright. Tune the darkness with $dim alone.
+$dim: rgb(0 0 0 / 35%);
+$glass: (
+  panel-fill: linear-gradient(rgb(255 255 255 / 5%), rgb(255 255 255 / 5%)) #{$dim},
+  panel-filter: blur(14px) saturate(180%),
+  bar-fill: linear-gradient(rgb(255 255 255 / 10%), rgb(255 255 255 / 10%)) #{$dim},
+  control-fill: rgb(255 255 255 / 10%),
+  hover-fill: rgb(255 255 255 / 11%),
+  hover-filter: blur(8px) saturate(180%) brightness(1.18),
+  selected-fill: rgb(255 255 255 / 20%),
+  selected-hover-fill: rgb(255 255 255 / 26%),
+  selected-filter: blur(10px) saturate(180%) brightness(1.25),
+);
+
+// Edges and depth
+$edge: (
+  // hairline drawn by a ::after ring on panels (see lib/_mixins.scss rim)
+  // the faintest part (50%) stays visible: on wide short panels it lands on the top
+  // edge and 5% read as a gap over bright wallpaper
+  rim-gradient:
+    linear-gradient(
+      135deg,
+      rgb(255 255 255 / 60%) 0%,
+      rgb(255 255 255 / 16%) 18%,
+      rgb(255 255 255 / 12%) 50%,
+      rgb(255 255 255 / 14%) 82%,
+      rgb(255 255 255 / 42%) 100%
+    ),
+  hairline: 0 0 0 0.5px rgb(255 255 255 / 8%),
+  // small-control rim (box-shadow only: works on <input>, no pseudo needed)
+  control-rim: (
+    inset 1.25px 0 0 -0.25px rgb(255 255 255 / 45%),
+    inset -1.25px 0 0 -0.25px rgb(255 255 255 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    0 0 0 0.5px rgb(255 255 255 / 14%),
+  ),
+  // rim for boxes that cannot take a ::after (textareas, editors, Vue popovers)
+  box-rim: (
+    inset 1px 1px 0 rgb(255 255 255 / 30%),
+    inset -1px -1px 0 rgb(255 255 255 / 14%),
+    0 0 0 0.5px rgb(255 255 255 / 10%),
+  ),
+  panel-shadow: 0 8px 30px rgb(0 0 0 / 25%),
+  control-shadow: 0 4px 12px rgb(0 0 0 / 12%),
+  hover-shadow: 0 4px 14px rgb(0 0 0 / 20%),
+  selected-shadow: 0 4px 16px rgb(0 0 0 / 25%),
+  // bars floating over the scrolling page (top nav, footer, preview badge): a deep wide
+  // shadow plus a tight contact one, so they lift off the rows passing underneath
+  float-shadow: (
+    0 14px 40px rgb(0 0 0 / 65%),
+    0 3px 10px rgb(0 0 0 / 45%),
+  ),
+  float-small-shadow: (
+    0 8px 22px rgb(0 0 0 / 60%),
+    0 2px 6px rgb(0 0 0 / 45%),
+  )
+);
+
+$table: (
+  header: rgb(120 120 120 / 30%),
+  stripe: rgb(0 0 0 / 24%),
+  cell: rgb(0 0 0 / 6%),
+  hover: rgb(255 255 255 / 8%),
+  separator: rgb(255 255 255 / 8%),
+);
+
+$page: (
+  // Custom UI's Wallpaper settings set --cui-wallpaper (url() or none), --cui-wallpaper-dim
+  // and the fit / alignment (-size, -repeat, -position); without them: the Cosmic Cliffs
+  // image Custom UI installs in its assets, a 70% veil, filling the screen from the bottom
+  // right (Custom UI's default alignment)
+  wallpaper: var(--cui-wallpaper, url("/plugins/unraid-custom-ui/assets/cosmic-cliffs.jpg")),
+  wallpaper-dim: var(--cui-wallpaper-dim, rgb(0 0 0 / 70%)),
+  wallpaper-size: var(--cui-wallpaper-size, cover),
+  wallpaper-repeat: var(--cui-wallpaper-repeat, no-repeat),
+  wallpaper-position: var(--cui-wallpaper-position, right bottom),
+  // base: shown while the wallpaper loads
+  base: #152843,
+);
+
+// spring: the selection indicator travelling between items (slight overshoot)
+$motion: (
+  fast: 0.15s ease,
+  normal: 0.25s ease,
+  spring: 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+);
+
+$groups: (
+  radius: $radius,
+  size: $size,
+  text: $text,
+  tint: $tint,
+  glass: $glass,
+  edge: $edge,
+  table: $table,
+  page: $page,
+  motion: $motion,
+);
+
+// var(--fg-<group>-<name>) with a compile-time check that the token exists
+@function v($group, $name) {
+  @if not map.has-key($groups, $group) or not map.has-key(map.get($groups, $group), $name) {
+    @error "Unknown token #{$group}.#{$name}";
+  }
+  @return var(--fg-#{$group}-#{$name});
+}

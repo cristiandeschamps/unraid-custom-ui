@@ -1,0 +1,142 @@
+// Footer (#footer: array status left, temperatures / fans / copyright right): a floating
+// glass bar like the navigation, inset from the window edges, instead of Unraid's flat
+// grey strip glued to the bottom. The page keeps room under its content so the last tile
+// clears the bar by more than the usual gap.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$outer-x: 10px; // same inset as the navigation bar
+$outer-y: 12px;
+$height: 34px;
+$badge-height: t.v(size, control); // Custom UI preview badge
+$room: calc(#{$outer-y + $height} + 2 * #{t.v(size, gap)}); // space kept under the page content
+
+:root.Theme--black {
+  --footer-background-color: transparent;
+}
+
+.Theme--black #footer {
+  @media (min-width: 768px) {
+    position: fixed;
+    inset: auto $outer-x $outer-y;
+    width: auto;
+    min-height: $height;
+    align-items: center;
+    padding: 0 16px;
+    border-radius: t.v(radius, footer);
+    background: t.v(glass, bar-fill);
+    backdrop-filter: t.v(glass, panel-filter);
+    box-shadow: t.v(edge, hairline), t.v(edge, float-shadow);
+    color: t.v(text, secondary);
+    @include m.rim;
+
+    &::after {
+      border-radius: t.v(radius, footer);
+    }
+
+    // temperatures / fans / copyright: never a scrollbar row, it scrolls sideways if needed
+    #copyright {
+      scrollbar-width: none;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .Theme--black #displaybox {
+    padding-bottom: $room;
+  }
+
+  // things pinned to the bottom of the window go above the floating footer (it sits on
+  // top of them, z-index 10000): toast notifications (Unraid
+  // API ol[data-slot=viewport]), the task tray (#opTray: minimised plugin / update
+  // dialogs), the Custom UI preview badge (inline style)
+  .Theme--black :is(ol[data-slot="viewport"], #opTray) {
+    bottom: calc(#{$outer-y + $height} + #{t.v(size, gap)});
+  }
+
+  // when the preview badge shows, the page keeps room for it too (badge + one more gap).
+  // html.customui-preview is set by the Custom UI plugin: html:has(#badge) made every DOM
+  // change re-check the whole document (Docker list: seconds of style recalculation)
+  html.customui-preview.Theme--black #displaybox {
+    padding-bottom: calc(#{$outer-y + $height} + #{$badge-height} + 3 * #{t.v(size, gap)});
+  }
+}
+
+// Custom UI preview badge: a glass button like the theme's buttons (30px control, its
+// radius), white label like every button (coloured text on glass is hard to read).
+// Its inline style needs !important.
+.Theme--black #customui-preview-badge {
+  left: $outer-x !important;
+  bottom: calc(#{$outer-y + $height} + #{t.v(size, gap)}) !important;
+  display: inline-flex;
+  align-items: center;
+  height: $badge-height;
+  padding: 0 14px !important;
+  border-radius: t.v(radius, button) !important;
+  background: t.v(glass, control-fill) !important;
+  backdrop-filter: t.v(glass, panel-filter);
+  box-shadow: t.v(edge, control-rim), t.v(edge, float-small-shadow) !important;
+  color: t.v(text, primary) !important;
+  // longhands: `inherit` is not allowed inside the font shorthand (the whole line was
+  // dropped, leaving the badge's inline 12px/1.6 sans-serif)
+  font-family: inherit !important;
+  font-size: 1.2rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  transition:
+    background t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+
+  &:hover {
+    background: t.v(glass, selected-fill) !important;
+    backdrop-filter: t.v(glass, selected-filter);
+    box-shadow: t.v(edge, control-rim), t.v(edge, float-small-shadow) !important;
+  }
+}
+
+// task tray (#opTray, bottom right): minimised plugin install / update dialogs as cards.
+// Aligned with the footer's right edge; each card a dark glass card like the tooltips,
+// its status colour kept as the left stripe. Radius from the card's 27px height.
+.Theme--black .op-tray {
+  right: $outer-x;
+
+  .op-task {
+    border: 0;
+    border-left: 3px solid var(--brand-orange);
+    border-radius: t.corner(27px);
+    background: rgb(36 36 40 / 82%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      t.v(edge, box-rim),
+      0 8px 24px rgb(0 0 0 / 35%);
+    color: t.v(text, primary);
+    // the whole card opens the task (js/task-tray.js)
+    cursor: pointer;
+    transition: background t.v(motion, fast);
+
+    &:hover {
+      background: rgb(52 52 58 / 86%);
+    }
+
+    &.op-done {
+      border-left-color: t.v(tint, system-green);
+    }
+
+    &.op-error {
+      border-left-color: t.v(tint, system-red);
+    }
+  }
+
+  .op-act:hover,
+  .op-tray-head .op-act:hover {
+    color: t.v(tint, accent);
+  }
+}
+
+// Unraid's floating scroll arrows (scroll to top / to the end): hidden on every page
+// (the user finds them useless; the browser's scrollbar and keyboard do the same)
+.Theme--black :is(a.back_to_top, a.move_to_end) {
+  display: none !important; // Unraid shows them with an inline style while scrolling
+}

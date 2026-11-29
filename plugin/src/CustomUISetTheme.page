@@ -1,0 +1,121 @@
+Menu="CustomUI:1"
+Title="Theme"
+Tag="paint-brush"
+---
+<?php
+require_once "$docroot/plugins/unraid-custom-ui/include/settings.php";
+[$cui_msg, $cui_err] = cui_settings_post();
+$cfg = cui_cfg();
+$opt = fn($key, $label) => mk_option($cfg[$key], 'yes', 'Yes') . mk_option($cfg[$key], 'no', 'No');
+$h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
+$csrf = $h($var['csrf_token'] ?? '');
+?>
+<?= cui_settings_style() ?>
+<?= cui_settings_notice($cui_msg, $cui_err) ?>
+
+<div class="cui-panel" markdown="1">
+<div class="cui-panel-title">Channels</div>
+
+<div markdown="1">
+_(This Browser)_:
+: <span id="cui-mode"></span>
+  <input type="button" id="cui-mode-btn" value="">
+  <span class="cui-dim">Preview is per browser (cookie); everyone else keeps seeing live.</span>
+
+</div>
+
+<?php // raw <dl>: Unraid's markdown would split a multi-line table out of its field ?>
+<dl>
+  <dt>Theme Files:</dt>
+  <dd>
+    <table class="cui-table">
+      <tr><th></th><th>Live</th><th>Preview</th></tr>
+      <tr><td>CSS</td><td><?= cui_info('live/theme.css') ?></td><td><?= cui_info('preview/theme.css') ?></td></tr>
+      <tr><td>JS</td><td><?= cui_info('live/theme.js') ?></td><td><?= cui_info('preview/theme.js') ?></td></tr>
+    </table>
+    <form class="cui-inline" method="POST">
+      <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+      <input type="hidden" name="cui_action" value="promote">
+      <input type="submit" value="Promote Preview To Live" onclick="return confirm('Make the preview theme live for everyone?')">
+    </form>
+  </dd>
+</dl>
+</div>
+
+<form markdown="1" method="POST">
+<input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+<input type="hidden" name="cui_action" value="options">
+<div class="cui-panel" markdown="1">
+<div class="cui-panel-title">Theme Loading</div>
+
+_(Inject CSS)_:
+: <select name="CSS"><?= $opt('CSS', '') ?></select>
+
+_(Inject JS)_:
+: <select name="JS"><?= $opt('JS', '') ?></select>
+
+_(Load Theme Last)_:
+: <select name="LOADLAST"><?= $opt('LOADLAST', '') ?></select>
+  <span class="cui-dim">Moves the theme after Unraid's page and plugin stylesheets so it wins ties.</span>
+
+_(Disable custom.css Plugin)_:
+: <select name="TAKEOVER"><?= $opt('TAKEOVER', '') ?></select>
+  <span class="cui-dim">Turns off the custom.css plugin's stylesheets on every page (always off while previewing).</span>
+
+_(Versions Kept)_:
+: <input type="number" name="HISTORY" min="1" max="50" value="<?= $h($cfg['HISTORY']) ?>" style="width:6em">
+
+&nbsp;
+: <input type="submit" value="_(Apply)_">
+
+</div>
+</form>
+
+<div class="cui-panel" markdown="1">
+<div class="cui-panel-title">Credits</div>
+
+<div markdown="1">
+_(Inspired By)_:
+: <span class="cui-dim">WuSiYu's <a href="https://github.com/WuSiYu/unraid-custom-css" target="_blank">Simple Custom WebUI CSS</a>
+  plugin (MIT).</span>
+
+_(Wallpaper)_:
+: <span class="cui-dim">"Cosmic Cliffs" in the Carina Nebula, James Webb Space Telescope. Credit: NASA, ESA, CSA, STScI.
+  <a href="https://esawebb.org/images/weic2205a" target="_blank">CC BY 4.0</a>.</span>
+
+_(Logos)_:
+: <span class="cui-dim">The <a href="https://komo.do" target="_blank">Komodo</a> and
+  <a href="https://pelican.dev" target="_blank">Pelican Panel</a> logos on the Containers tab identify those projects;
+  they are trademarks of their owners.</span>
+
+_(Icons)_:
+: <span class="cui-dim">Font Awesome, from the Unraid web UI.</span>
+
+_(Unraid)_:
+: <span class="cui-dim">Unraid and its web UI are by Lime Technology. Custom UI is a community plugin, not affiliated
+  with or endorsed by Lime Technology.</span>
+
+_(License)_:
+: <span class="cui-dim">MIT. The wallpaper and the logos keep their own licenses. Full texts in the
+  <a href="<?= CUI_URL ?>/NOTICE" target="_blank">NOTICE</a>.</span>
+</div>
+</div>
+
+<script>
+(function () {
+  var cookie = '<?= CUI_PREVIEW_COOKIE ?>';
+  var on = document.cookie.split('; ').indexOf(cookie + '=1') >= 0;
+  var mode = document.getElementById('cui-mode');
+  var btn = document.getElementById('cui-mode-btn');
+  mode.textContent = on ? 'Preview' : 'Live';
+  btn.value = on ? 'Back To Live' : 'Switch To Preview';
+  btn.onclick = function () {
+    // secure only over https: a browser drops a secure cookie set on an http:// page
+    // (Unraid without SSL), and the switch would do nothing
+    var attrs = ';path=/;samesite=lax' + (location.protocol === 'https:' ? ';secure' : '');
+    document.cookie = on ? cookie + '=0;max-age=0' + attrs
+                         : cookie + '=1;max-age=31536000' + attrs;
+    location.reload();
+  };
+})();
+</script>

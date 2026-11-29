@@ -1,0 +1,12 @@
+// Unassigned Devices: the icon buttons in its section title bars (settings gear, refresh)
+// white like the other title-bar labels, instead of link blue; dimmed while hovered.
+@use "../tokens/index" as t;
+
+.Theme--black .ud_titleFix a.info > i {
+  color: t.v(text, primary);
+  transition: opacity t.v(motion, fast);
+}
+
+.Theme--black .ud_titleFix a.info:hover > i {
+  opacity: 0.7;
+}

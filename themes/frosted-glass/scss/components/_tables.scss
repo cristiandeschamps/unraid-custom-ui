@@ -1,0 +1,143 @@
+// Table panels (Unraid's .TableContainer around every list table: Main, Shares, Users,
+// Docker, ...; ZFS Master's #zfs_master_div): rounded glass panels.
+// - round corners, not squircle: the container scrolls horizontally and Chrome clips a
+//   scroll container with round corners; a squircle edge would not match its clip
+// - no drop shadow: Unraid's scroll box around it cuts shadows into square corner patches
+// - rows and header are clipped to the rounded shape (overflow already set by Unraid)
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+.Theme--black :is(div.TableContainer, div.TableContainer--no-min-width, #zfs_master_div) {
+  // same corner ratio as the bars (16/42), from the 30px header row
+  @include m.glass-box(table);
+
+  > table {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+// body rows: Unraid's 1px cell padding made 29px rows; 2px more above and below for air.
+// The header row keeps its 30px (the table radius is derived from it).
+.Theme--black
+  :is(
+    div.TableContainer,
+    div.TableContainer--no-min-width,
+    #zfs_master_div,
+    section.tab-content table.tablesorter
+  )
+  tbody
+  td {
+  padding-block: 3px;
+}
+
+// Docker containers: Unraid leaves 20px right of every cell, so the 10 columns needed
+// ~1570px and Uptime was cropped (sideways scroll) at ~1540px windows. 8px saves ~110px
+// (the page scrollbar, shown again, takes 10px of it).
+.Theme--black #docker_containers > * > tr > :is(th, td) {
+  padding-right: 8px;
+}
+
+// Main > Pool Devices: member rows ("Device 1" under "Cache") start with an empty 16px
+// spacer, the empty folder slot and a 3px orb margin: the status dot sat 19px right of
+// the pool name. Without the spacer and margin the dot lines up under the name (a tree).
+// Sibling selectors, scoped to the pool tables: a td:has(> span:empty) rule was re-checked
+// on every text change in any table (Docker list: ~10s of style recalculation on load).
+.Theme--black tbody[id^="pool_device"] td > span[style*="padding-left:16px"]:empty {
+  display: none;
+
+  ~ a.info i.orb {
+    margin-left: 0;
+  }
+}
+
+// Main > Array Devices footer: Spin Down / Spin Up all (i.control.fa-toggle-down / -up in
+// a.info, tooltip span next to it). Font Awesome's caret-square glyph at 18px read heavy:
+// 22px glass circles with an even ring (like Disk Location's sort buttons) and a small
+// white CSS triangle in place of the glyph.
+.Theme--black i.control:is(.fa-toggle-down, .fa-toggle-up) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: t.v(glass, control-fill);
+  box-shadow:
+    inset 0 0 0 0.75px rgb(255 255 255 / 32%),
+    0 1px 3px rgb(0 0 0 / 25%);
+  color: t.v(text, primary);
+  font-size: 0;
+  vertical-align: middle;
+  transition: background t.v(motion, fast);
+
+  &:hover {
+    background: t.v(glass, hover-fill);
+  }
+
+  &::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-right: 4px solid transparent;
+    border-left: 4px solid transparent;
+  }
+
+  // Spin Down centred under the disks' status lights (it started at the folder icon);
+  // 24.67px = 37 device pixels at 150%
+  &.fa-toggle-down {
+    margin-left: 24.67px;
+  }
+
+  // tooltip (fixed, placed by Unraid's JS 16px below / right of the link's top left): the
+  // 22px circle is taller than that, the bubble covered its lower edge. Below it instead.
+  + span {
+    margin-top: 10px;
+  }
+
+  &.fa-toggle-down::before {
+    margin-top: 1px; // optical centre: a triangle's mass sits at its wide end
+    border-top: 5px solid currentcolor;
+  }
+
+  &.fa-toggle-up::before {
+    margin-bottom: 1px;
+    border-bottom: 5px solid currentcolor;
+  }
+}
+
+// Sortable tables (tablesorter: System Drivers, Plugins ...): Unraid pins the sort arrow
+// (19px image, sorted column only) to the header cell's right edge, far from its label and
+// above its centre line. Drawn right after the label instead, vertically centred.
+.Theme--black table.tablesorter thead tr {
+  .tablesorter-headerAsc,
+  .tablesorter-headerDesc {
+    background-image: none;
+  }
+
+  .tablesorter-header-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  // a CSS triangle (Unraid's image draws its arrow in the top part of the square, so it
+  // read high even when the square was centred), in the label's colour
+  :is(.tablesorter-headerAsc, .tablesorter-headerDesc) .tablesorter-header-inner::after {
+    content: "";
+    flex: none;
+    width: 0;
+    height: 0;
+    margin-left: 2px;
+    border-right: 4px solid transparent;
+    border-bottom: 5px solid currentcolor;
+    border-left: 4px solid transparent;
+    opacity: 0.85;
+  }
+
+  .tablesorter-headerDesc .tablesorter-header-inner::after {
+    border-top: 5px solid currentcolor;
+    border-bottom: 0;
+  }
+}

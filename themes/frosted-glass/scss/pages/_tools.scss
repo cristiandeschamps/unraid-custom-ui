@@ -1,0 +1,238 @@
+// Tools pages.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+// System Log (and other full-height logs, pre.js-fill-available-height): long lines wrap
+// instead of a sideways scroll. Unraid paints each categorised line (login, warning,
+// array, system, error) on a bright pastel background (#ffddd1, #feefb3 ...): on the dark
+// glass the coloured text alone says it. The filter legend keeps a small tinted chip.
+.Theme--black {
+  pre.js-fill-available-height {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    span:is(.login, .warn, .array, .system, .error) {
+      background: none;
+    }
+  }
+
+  span.label:is(.login, .warn, .array, .system, .error) {
+    padding: 2px 8px;
+    border-radius: t.corner(22px);
+    background: color-mix(in srgb, currentColor 18%, transparent);
+
+    label {
+      color: inherit;
+    }
+  }
+}
+
+// Tools > Open Terminal: the note under the title (js/terminal-page.js) instead of an empty
+// line: centred, the terminal glyph above two lines of text, 32px of room around it; the
+// empty paragraph holding Unraid's hidden "Popup blocked" message takes no space
+.Theme--black {
+  .fg-terminal-note {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 32px 16px;
+    color: t.v(text, secondary);
+    text-align: center;
+
+    &[hidden] {
+      display: none;
+    }
+
+    .fa {
+      margin-bottom: 6px;
+      color: t.v(text, tertiary);
+      font-size: 3.2rem;
+    }
+
+    strong {
+      color: t.v(text, primary);
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+  }
+
+  .fg-terminal-note + p:has(> #popupFailed[style*="none"]) {
+    display: none;
+  }
+}
+
+// Forms on Tools pages (New Config, New Permissions, PHP Settings, Parity Problems
+// Assistant, Onboarding, Internal Boot): the controls sat straight on the panel (the two
+// wizards in a padded box with no surface, so their text looked shifted). Each form in an
+// inset glass box, 12px from the text above. Not the forms that are a table (System
+// Drivers: its table panel is the box) or a lone search field.
+.Theme--black.fg-page-tools
+  #displaybox
+  > .content
+  > form:not(:has(table, .TableContainer, input[type="search"])) {
+  margin: 12px 0 0;
+  @include m.inset-box;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child,
+  > :nth-last-child(2):has(+ input[type="hidden"]) {
+    margin-bottom: 0;
+  }
+
+  // the last row's buttons: no bottom margin (Unraid: 10px), so the box's padding is even
+  > :last-child,
+  > :nth-last-child(2):has(+ input[type="hidden"]),
+  > div > p:last-child {
+    :is(input[type="button"], input[type="submit"], button) {
+      margin-bottom: 0;
+    }
+  }
+
+  // the wizards' own box (inline margin / padding / max width) gives way to this one
+  > div[style*="padding:1.25rem"] {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+
+    > p:first-child {
+      margin-top: 0;
+    }
+
+    > p:last-child {
+      margin-bottom: 0 !important;
+    }
+  }
+}
+
+// the same box for a page's controls block when it has no <form> (js/tools-forms.js)
+.Theme--black.fg-page-tools #displaybox > .content > .fg-tools-controls {
+  margin: 12px 0 0;
+  @include m.inset-box;
+
+  &:not(.flex) {
+    display: block; // (Docker Safe New Perms: a <font>)
+  }
+
+  > p:first-child {
+    margin-top: 0;
+  }
+
+  > p:last-child {
+    margin-bottom: 0;
+  }
+
+  :is(input[type="button"], input[type="submit"], button) {
+    margin-bottom: 0;
+  }
+}
+
+// Active Streams (table.share_status in a tab): no table styling of its own reached it;
+// the System Profiler's look: header as a grey uppercase band, striped rows, the row under
+// the pointer highlighted, rounded with a hairline edge
+.Theme--black.fg-page-tools #displaybox table.share_status:not(.small) {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: t.v(radius, table);
+  box-shadow: t.v(edge, hairline);
+
+  > :is(thead, tbody) > tr > td {
+    padding: 6px 12px;
+  }
+
+  > thead > tr > td {
+    background: rgb(120 120 120 / 30%);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  > tbody > tr:nth-child(even) {
+    background: rgb(0 0 0 / 24%);
+  }
+
+  > tbody > tr:hover {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  // the empty state ("No active streams"): even padding, not Unraid's extra 12px on top
+  > tbody > tr > td[colspan] {
+    padding-block: 12px !important;
+    color: t.v(text, secondary);
+  }
+}
+
+// old <font color="red"> warnings (Docker Safe New Perms, ...): the theme's red, not #f00
+.Theme--black #displaybox font[color="red" i] {
+  color: t.v(tint, system-red);
+}
+
+// an empty paragraph (<p><br></p>) near the end of a page (Hardware Profile, after its
+// buttons) only made the panel's bottom padding look uneven
+.Theme--black.fg-page-tools #displaybox > .content > p:has(> br:only-child):nth-last-child(-n + 3) {
+  display: none;
+}
+
+// Unraid notices (div.notice: a 60px line, a 40px warning icon 30px in, the text 100px
+// in; Language.css adds 70px above and 30px below): in a form box that was a huge gap.
+// Compact: 12px under it only, the icon 28px, 12px in, the text right after it.
+.Theme--black #displaybox div.notice {
+  height: auto;
+  min-height: 40px;
+  margin: 0 0 12px;
+  padding-left: 52px;
+  background-position: 12px center;
+  background-size: 28px;
+  line-height: 40px;
+}
+
+// System Drivers: the search field sat right on the table, and the cells' text touched
+// their column's edge (padding-left 0, the header 6px). The search keeps the title's
+// usual 20px above it, then the theme's 12px to the table; cells 6px in like the header
+// and the other tables.
+.Theme--black.fg-page-tools #displaybox > .content {
+  > form:has(#driversearch) {
+    margin: 0 0 12px;
+  }
+
+  // (every column: their text sat 6-8px left of its header label)
+  table.t1 > tbody > tr > td {
+    padding-left: 6px;
+  }
+
+  // a driver's modprobe.d config (Modprobe.d config file column) is a textarea, disabled
+  // until its edit icon is clicked: it showed as a small glass box with a scrollbar.
+  // At rest just its text, as tall as its lines; editing (enabled) keeps the glass field.
+  // (its edit / delete icons stay on the left, the text beside them)
+  table.t1 td:has(> textarea) > .pin {
+    float: left;
+    margin-right: 12px;
+  }
+
+  table.t1 textarea[disabled] {
+    field-sizing: content;
+    box-sizing: border-box;
+    width: calc(100% - 25px); // the icons (13px) + 12px
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: t.v(text, secondary);
+    opacity: 1;
+    resize: none;
+    cursor: default;
+  }
+
+  // editing: the theme's field padding (SysDrivers.css: textarea[id^="text"] { padding: 0
+  // !important })
+  table.t1 textarea[id^="text"]:not([disabled]) {
+    width: calc(100% - 25px);
+    padding: 6px 12px !important;
+  }
+}

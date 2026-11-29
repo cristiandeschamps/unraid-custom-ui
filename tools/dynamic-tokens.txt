@@ -1,0 +1,4 @@
+# Classes/ids built at runtime by string concatenation, so they never appear literally in
+# upstream files. tools/upstream-check.sh does not report these as dead.
+# token  source
+tp-ok  plugins/topprocesses/javascript/topprocesses.js: 'tp-fill tp-' + level(val)

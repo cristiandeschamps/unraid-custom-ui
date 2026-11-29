@@ -1,0 +1,20 @@
+// Emits every token as a CSS custom property on :root (--fg-<group>-<name>).
+@use "index" as tokens;
+
+:root {
+  @each $group, $values in tokens.$groups {
+    @each $name, $value in $values {
+      --fg-#{$group}-#{$name}: #{$value};
+    }
+  }
+}
+
+// Rim width = one device pixel. 1px is 1.5 device pixels at 150% scaling: it was drawn as a
+// bright row + a half-intensity row (a "double line" on long straight edges).
+:root {
+  --fg-rim-width: 1px;
+
+  @media (min-resolution: 1.4dppx) and (max-resolution: 1.6dppx) {
+    --fg-rim-width: calc(2px / 3);
+  }
+}

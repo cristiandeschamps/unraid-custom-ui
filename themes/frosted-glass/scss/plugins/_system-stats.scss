@@ -1,0 +1,56 @@
+// Stats (dynamix.system.stats): its Highcharts 2.3.5 charts draw an opaque grey gradient
+// box and Unraid's old green / orange / red bars. The gradients get generated ids, but their
+// stop colours are fixed, and CSS stop-color beats SVG presentation attributes: the box goes
+// transparent (glass shows through) and the bars take the theme's meter colours (OK blue,
+// warn orange, crit red, as everywhere else). Highcharts' gradient runs right to left:
+// its first stop gets the meters' end colour, so the bars read like the meters.
+@use "../tokens/index" as t;
+
+.Theme--black [data-highcharts-chart] svg {
+  stop:is([stop-color="rgb(96,96,96)"], [stop-color="rgb(16,16,16)"]) {
+    stop-opacity: 0;
+  }
+
+  stop[stop-color="#17BF0B"] {
+    stop-color: t.v(tint, system-cyan);
+  }
+
+  stop[stop-color="#127A05"] {
+    stop-color: t.v(tint, system-blue);
+  }
+
+  stop[stop-color="#CE7C10"] {
+    stop-color: #ffb340;
+  }
+
+  stop[stop-color="#F0B400"] {
+    stop-color: t.v(tint, system-orange);
+  }
+
+  stop[stop-color="#941C00"] {
+    stop-color: #ff6961;
+  }
+
+  stop[stop-color="#DE1100"] {
+    stop-color: t.v(tint, system-red);
+  }
+}
+
+// its controls at the right of the tab bar (Real-time / Last day … · 5 minutes · Reset):
+// one line, 6px apart, instead of Reset wrapping under the period menu
+.Theme--black nav.tabs span.status {
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+
+  > :is(#selector, #monitor) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+
+    > * {
+      margin: 0;
+    }
+  }
+}

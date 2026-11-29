@@ -1,0 +1,67 @@
+// Status colours: Unraid's palette variables (default-color-palette.css) pointed at the theme's
+// system colours, so .green-text/.red-text/.orange-text and every rule using the palette
+// follow. "Started" states get a semibold weight.
+@use "../tokens/index" as t;
+
+:root.Theme--black {
+  --green-800: #{t.v(tint, system-green)};
+  --red-600: #{t.v(tint, system-red)};
+  --orange-300: #{t.v(tint, system-orange)};
+}
+
+.Theme--black {
+  .green-text,
+  .passed,
+  span.state {
+    font-weight: 600;
+  }
+
+  // Docker/VM "started" state on Dashboard and lists
+  i.fa-play,
+  span.state:not(.stopped, .paused) {
+    color: t.v(tint, system-green);
+  }
+
+  // VMs list: the state class sits on the icon before the text (<i class="fa-square
+  // stopped"> <span class="state">stopped</span>), so the text above stayed green: a
+  // stopped / paused VM's text in the secondary colour, its icon keeps red / orange
+  i:is(.stopped, .paused) + span.state {
+    color: t.v(text, secondary);
+  }
+}
+
+// Dashboard load percentages (CPU, overall load): DashStats.page fontColor() writes
+// Unraid's hex colours inline (#4f8a10 dark green, #e68a00, #f0000c), which the palette
+// variables above cannot reach and the dark green is unreadable on glass: system colours
+.Theme--black {
+  [style*="color: rgb(79, 138, 16)"] {
+    color: t.v(tint, system-green) !important;
+  }
+
+  [style*="color: rgb(230, 138, 0)"] {
+    color: t.v(tint, system-orange) !important;
+  }
+
+  [style*="color: rgb(240, 0, 12)"] {
+    color: t.v(tint, system-red) !important;
+  }
+
+  // coloured status text sits on glass over a changing wallpaper: a soft dark halo keeps
+  // it readable over bright spots
+  :is(
+      .green-text,
+      .red-text,
+      .orange-text,
+      .passed,
+      .failed,
+      .warning,
+      .green,
+      .red,
+      .orange,
+      [style*="color: rgb(79, 138, 16)"],
+      [style*="color: rgb(230, 138, 0)"],
+      [style*="color: rgb(240, 0, 12)"]
+    ) {
+    text-shadow: 0 0 6px rgb(0 0 0 / 45%);
+  }
+}

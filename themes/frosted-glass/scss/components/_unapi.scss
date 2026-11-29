@@ -1,0 +1,99 @@
+@use "../tokens/index" as t;
+
+// Unraid's newer web components (.unapi: Update OS, Downgrade OS, Registration, Log
+// Viewer ...) are Tailwind / shadcn, coloured from HSL variables (bg-background =
+// hsl(var(--background)), also inside color-mix()). In the page content they drew solid
+// #0a0a0a cards with a grey 2px border inside the glass panel: their surfaces become light
+// glass (white at low alpha, valid in hsl() and color-mix()), borders a soft white edge.
+// The header's components keep their own values.
+.Theme--black #displaybox .unapi {
+  --background: 0 0% 100% / 0.04;
+  --card: 0 0% 100% / 0.05;
+  --muted: 0 0% 100% / 0.08;
+  --border: 0 0% 100% / 0.12;
+  --input: 0 0% 100% / 0.16;
+  --ui-border-muted: rgb(255 255 255 / 12%); // card borders (border-muted)
+}
+
+// Light surfaces left in Unraid's components (Tools > Downgrade OS: the Current Version
+// pill and Check for Update in gray-200, Download Diagnostics / Open a bug report in
+// "grey" with black text): glass controls with white labels, like every button
+.Theme--black #displaybox .unapi :is(span, a, button):is(.bg-gray-200, .bg-grey) {
+  border-color: transparent;
+  background-color: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim);
+  color: t.v(text, primary);
+
+  &:hover,
+  &:focus-visible {
+    border-color: transparent;
+    background-color: t.v(glass, hover-fill);
+    color: t.v(text, primary);
+  }
+}
+
+// shadcn's hover surface (hover:bg-accent: Update OS "Cancel update" / "More options", ...)
+// was a dark #262626: the glass hover fill instead
+.Theme--black #displaybox .unapi {
+  --accent: 0 0% 100% / 0.11;
+}
+
+// Update OS card (.group/card: "Reboot required", "Check for update", ...): 6px corners, a
+// 2px border, a drop shadow and an orange glow on hover (hover:shadow-orange/50). An inset
+// box like the theme's other boxes inside a panel: the inset boxes' corner (radius medium),
+// the soft hairline edge, no shadow, no glow.
+.Theme--black #displaybox .unapi .group\/card {
+  border: 0;
+  border-radius: t.v(radius, medium);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+
+  // the version area scrolls (overflow-y: auto): the big "7.4.1" glyphs spill a few pixels
+  // past their line box, which alone made it scrollable (an empty scrollbar beside "Current
+  // version → 7.4.1"). It takes its content's height and does not scroll (the card grows).
+  .overflow-y-auto {
+    flex: none;
+    overflow: visible;
+  }
+
+  // outlined buttons (Cancel update, More options): glass controls, corner(40px) = 15px
+  .border-input.bg-background {
+    border-color: transparent;
+    border-radius: t.corner(40px);
+    background-color: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+
+    // this rule outranks Tailwind's hover:bg-accent, so the hover is set here too: the
+    // selected fill, like the dialog buttons (the hover fill is only 1% above the rest fill)
+    &:hover,
+    &:focus-visible {
+      background-color: t.v(glass, selected-fill);
+      box-shadow: t.v(edge, control-rim), t.v(edge, selected-shadow);
+    }
+  }
+}
+
+// "Reboot now" (and Unraid's other brand buttons): a red -> orange gradient layer behind the
+// label (div.from-unraid-red.to-orange). A glass button with the selected glass fill
+// (emphasis through fill, white label), 40px like the buttons beside it.
+.Theme--black #displaybox .unapi span.group:has(> .from-unraid-red.to-orange) {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 16px;
+  border-color: transparent;
+  border-radius: t.corner(40px);
+  background: t.v(glass, selected-fill);
+  box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  color: t.v(text, primary);
+
+  > .from-unraid-red.to-orange {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-hover-fill);
+    box-shadow: t.v(edge, control-rim), t.v(edge, selected-shadow);
+  }
+}

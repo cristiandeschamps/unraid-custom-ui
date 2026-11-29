@@ -1,0 +1,64 @@
+Custom UI (unraid-custom-ui) - NOTICE
+=====================================
+
+Custom UI was written from scratch. No source code was copied from other projects.
+
+Its overall structure was inspired by WuSiYu's "Simple Custom WebUI CSS" plugin
+(https://github.com/WuSiYu/unraid-custom-css): a Buttons-page loader that injects the
+stylesheet in <head>, user files kept on the flash drive under
+/boot/config/plugins/<name>/ and published to the WebGUI, an assets folder synced at
+boot, mtime-based cache busting, and a clean reinstall of the plugin's web folder.
+That project is distributed under the MIT License, reproduced below.
+
+The Buttons-page injection hook itself is a standard Unraid mechanism (used by the
+WebGUI's own top-bar buttons) and was confirmed by Squid on the Unraid forum:
+https://forums.unraid.net/topic/99402-how-to-inject-javascript-into-webgui-in-my-plugin/
+Plugin conventions follow https://github.com/mstrhakr/plugin-docs.
+
+Icons
+-----
+
+No third-party logos are bundled. The Containers page marks each stack with an icon for
+the tool that manages it: Font Awesome glyphs from the Unraid web UI, the server's own
+/favicon.svg for Unraid, and for Komodo / Pelican a logo chosen in the settings:
+
+- by default, the komodo / pelican-panel icons of Dashboard Icons by Homarr Labs
+  (https://dashboardicons.com, https://github.com/homarr-labs/dashboard-icons; icon files
+  under the Apache License 2.0), downloaded at run time through jsDelivr as that project
+  recommends and cached on the user's server. Logos and product names are trademarks of
+  their owners (https://komo.do, https://pelican.dev), shown only to identify those
+  projects; no endorsement or affiliation is implied;
+- or an image URL the user provides;
+- or no logo (a Font Awesome glyph), also used whenever the logo cannot be fetched.
+
+Default wallpaper
+-----------------
+
+src/assets/cosmic-cliffs.jpg: "Cosmic Cliffs" in the Carina Nebula (NGC 3324), James Webb
+Space Telescope. Credit: NASA, ESA, CSA, STScI. Source: https://esawebb.org/images/weic2205a
+License: Creative Commons Attribution 4.0 International (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/
+Change: resized to 3072 px wide. Not covered by this project's MIT License.
+
+--------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2025 WuSiYu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

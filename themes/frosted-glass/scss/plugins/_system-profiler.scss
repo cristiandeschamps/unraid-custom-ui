@@ -1,0 +1,52 @@
+// Tools > System Profiler (dynamix.system.info, the only user of table.share_status.small).
+// - Title / Information split the page (fixed layout, first column 33% inline), so values
+//   sat far from their labels: the labels' column fits its longest label, values 32px after.
+// - Easier to read, like the Main page tables: the header as a grey uppercase band, every
+//   other row striped, section rows ("Port eth0 Information": inline bold) on a lighter
+//   band, the row under the pointer highlighted; rounded like the table panels.
+@use "../tokens/index" as t;
+
+.Theme--black table.share_status.small {
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: t.v(radius, table);
+  overflow: hidden;
+  box-shadow: t.v(edge, hairline);
+
+  > :is(thead, tbody) > tr > td {
+    padding-block: 5px;
+  }
+
+  > :is(thead, tbody) > tr > td:first-child {
+    width: 1% !important; // beats the inline width:33%
+    padding-left: 12px;
+    padding-right: 32px;
+    white-space: nowrap;
+  }
+
+  > thead > tr > td {
+    background: rgb(120 120 120 / 30%);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  > tbody > tr:nth-child(even) {
+    background: rgb(0 0 0 / 24%);
+  }
+
+  > tbody > tr:has(> td[style*="font-weight:bold"]) {
+    background: rgb(255 255 255 / 8%);
+  }
+
+  > tbody > tr:hover {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  // the Cache rows carry an empty third cell: the table got a third column that the
+  // other (two-cell) rows left unpainted, so the header band and stripes stopped short
+  > tbody > tr > td:nth-child(3):empty {
+    display: none;
+  }
+}

@@ -1,0 +1,52 @@
+Menu="CustomUI:5"
+Title="History"
+Tag="history"
+---
+<?php
+require_once "$docroot/plugins/unraid-custom-ui/include/settings.php";
+[$cui_msg, $cui_err] = cui_settings_post();
+$cfg = cui_cfg();
+$opt = fn($key, $label) => mk_option($cfg[$key], 'yes', 'Yes') . mk_option($cfg[$key], 'no', 'No');
+$h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
+$csrf = $h($var['csrf_token'] ?? '');
+?>
+<?= cui_settings_style() ?>
+<?= cui_settings_notice($cui_msg, $cui_err) ?>
+
+<?php
+$versions = cui_history_versions();
+$kb = fn($name) => is_file(CUI_FLASH . "/history/$name") ? round(filesize(CUI_FLASH . "/history/$name") / 1024, 1) . ' KB' : '';
+?>
+<div class="cui-panel">
+<div class="cui-panel-title">History</div>
+<p class="cui-dim cui-history-note">Previous live versions, newest first. The last <?= (int)$cfg['HISTORY'] ?> are kept
+(Versions Kept, on the Theme tab). Restore To Live puts a version back for everyone; the current live version is kept here first.</p>
+<?php if (!$versions): ?>
+<p class="cui-dim">No previous live versions yet.</p>
+<?php else: ?>
+<table class="tablesorter cui-history">
+  <thead><tr><th>Live Since</th><th>Source</th><th>Files</th><th></th></tr></thead>
+  <tbody>
+<?php foreach ($versions as $v):
+    $files = [];
+    foreach (['css' => 'CSS', 'js' => 'JS'] as $kind => $label) {
+        if (isset($v['files'][$kind])) {
+            $files[] = $label . ' ' . $kb($v['files'][$kind]);
+        }
+    }
+    $hidden = '<input type="hidden" name="csrf_token" value="' . $csrf . '"><input type="hidden" name="version" value="' . $h($v['key']) . '">';
+?>
+    <tr>
+      <td title="<?= $h(implode(', ', $v['files'])) ?>"><?= $h(date('M j, H:i', $v['time'])) ?></td>
+      <td><?= $v['origin'] !== '' ? $h($v['origin']) : '<span class="cui-dim">&ndash;</span>' ?></td>
+      <td><?= $h(implode(' · ', $files)) ?></td>
+      <td class="cui-history-actions"><div class="cui-history-btns">
+        <form class="cui-inline" method="POST"><?= $hidden ?><input type="hidden" name="cui_action" value="restore"><input type="submit" value="Restore To Live" onclick="return confirm('Put this version back live for everyone?')"></form>
+        <form class="cui-inline" method="POST"><?= $hidden ?><input type="hidden" name="cui_action" value="delete"><input type="submit" value="Delete" onclick="return confirm('Delete this version from the history?')"></form>
+      </div></td>
+    </tr>
+<?php endforeach; ?>
+  </tbody>
+</table>
+<?php endif; ?>
+</div>
