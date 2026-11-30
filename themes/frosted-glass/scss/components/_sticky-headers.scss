@@ -1,5 +1,5 @@
 // Sticky table headers (js/sticky-headers.js decides which tables: little content below the
-// table on the page, it fits its width, at most two header rows). Same look as Custom UI's Containers /
+// table on the page, at most two header rows; a wider table scrolls with the page). Same look as Custom UI's Containers /
 // Networks views: the header pinned right under the nav bar, opaque (rows scroll under it),
 // square, with the header line (components/_tables) plus a soft shadow while pinned.
 .Theme--black {
@@ -11,6 +11,14 @@
 
   .fg-sticky-box {
     overflow: clip;
+  }
+
+  // a table wider than the window: its panel takes the table's width (min-width set by the
+  // script) and the page scrolls sideways (page scrollbar) instead of the table inside its
+  // box; the theme's body { overflow-x: hidden } (against stray sideways scrolling) gives way
+  // on these pages
+  &.fg-sticky-wide body {
+    overflow-x: visible;
   }
 
   table.fg-sticky > thead > tr > :is(th, td) {

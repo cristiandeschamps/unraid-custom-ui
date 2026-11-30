@@ -2027,6 +2027,9 @@ html.Theme--black {
 .Theme--black .fg-sticky-box {
   overflow: clip;
 }
+.Theme--black.fg-sticky-wide body {
+  overflow-x: visible;
+}
 .Theme--black table.fg-sticky > thead > tr > :is(th, td) {
   position: sticky;
   top: calc(var(--fg-sticky-top, 0px) + var(--fg-row-top, 0px));
