@@ -2029,11 +2029,14 @@ html.Theme--black {
 }
 .Theme--black table.fg-sticky > thead > tr > :is(th, td) {
   position: sticky;
-  top: var(--fg-sticky-top, 0px);
+  top: calc(var(--fg-sticky-top, 0px) + var(--fg-row-top, 0px));
   z-index: 5;
-  background: linear-gradient(rgba(120, 120, 120, 0.3), rgba(120, 120, 120, 0.3)), rgb(14, 16, 22);
+  background: rgb(46, 47, 51);
 }
-.Theme--black table.fg-sticky.fg-stuck > thead > tr > :is(th, td) {
+.Theme--black .fg-sticky-clone {
+  display: none !important;
+}
+.Theme--black table.fg-sticky.fg-stuck > thead > tr:last-child > :is(th, td) {
   box-shadow:
     inset 0 -1px 0 rgba(255, 255, 255, 0.18),
     0 8px 14px -8px rgba(0, 0, 0, 0.75);
@@ -3498,7 +3501,7 @@ html.Theme--black {
 }
 
 .Theme--black .cui-dk .cui-dk-table > thead > tr > th {
-  background: linear-gradient(rgba(120, 120, 120, 0.3), rgba(120, 120, 120, 0.3)), rgb(14, 16, 22);
+  background: rgb(46, 47, 51);
 }
 
 .Theme--black :is(#cui-dk, #cui-nw) .TableContainer::after {

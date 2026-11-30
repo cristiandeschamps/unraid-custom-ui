@@ -1,15 +1,18 @@
 // Sticky table headers: a table panel's header row stays right under the nav bar while the
 // page scrolls (components/_sticky-headers). Only where it cannot get in the way:
-// - nothing visible follows the table on the page (a header pinned over content that is not
-//   its table would be confusing),
+// - little follows the table on the page (related buttons, a small table: at most AFTER_MAX
+//   px; a header pinned over a long stretch of other content would make no sense),
 // - the table fits its width (a table that scrolls sideways keeps its scroll box, which would
 //   hold the header inside it) and the page wrapper has nothing wider than the window,
-// - one header row (several would pin on top of each other).
+// - at most two header rows (a filter row under the titles: each pins under the one above).
+// Tablesorter's own sticky header (a fixed clone, e.g. System Drivers) is hidden where this
+// one runs.
 // Custom UI's Containers / Networks views pin their own headers (#cui-dk, #cui-nw).
 // Classes: fg-sticky (table), fg-sticky-box (its panel: clips instead of scrolling),
 // fg-sticky-host (Unraid's .content wrapper, a scroll box otherwise), fg-stuck (pinned now).
 (() => {
   const PANELS = "div.TableContainer, div.TableContainer--no-min-width, #zfs_master_div";
+  const AFTER_MAX = 320; // px of visible content allowed after the table
   let top = 0;
 
   // under the nav bar: the bottom of #menu's content (without its bottom padding), measured
@@ -34,21 +37,25 @@
   };
 
   const visible = (el) => {
-    if (el.matches("script, style, template, link, input[type=hidden]")) return false;
+    if (
+      el.matches("script, style, template, link, input[type=hidden], .tablesorter-sticky-wrapper")
+    )
+      return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
-  // nothing visible after the panel, up to the page content (#displaybox)
-  const lastOnPage = (panel) => {
+  // height of the visible content after the panel, up to the page content (#displaybox)
+  const contentAfter = (panel) => {
+    let total = 0;
     for (
       let node = panel;
       node && node.id !== "displaybox" && node !== document.body;
       node = node.parentElement
     ) {
       for (let s = node.nextElementSibling; s; s = s.nextElementSibling)
-        if (visible(s)) return false;
+        if (visible(s)) total += s.getBoundingClientRect().height;
     }
-    return true;
+    return total;
   };
 
   // the ancestors that are scroll boxes (Unraid's .content wrappers: overflow-x auto for old wide
@@ -79,19 +86,32 @@
       el.classList.remove("fg-sticky-host");
     for (const panel of document.querySelectorAll(PANELS)) {
       if (panel.closest("#cui-dk, #cui-nw")) continue;
-      const table = panel.querySelector(":scope > table");
-      const rows = table?.tHead?.rows.length || 0;
+      const table = panel.querySelector(":scope > table:not(.tablesorter-stickyHeader)");
+      const head = table?.tHead;
+      const rows = head?.rows.length || 0;
       const fits =
         !!table &&
-        rows === 1 &&
+        rows >= 1 &&
+        rows <= 2 &&
         visible(panel) &&
-        panel.scrollWidth <= panel.clientWidth + 1 &&
-        lastOnPage(panel);
+        table.offsetWidth <= panel.clientWidth + 1 &&
+        contentAfter(panel) <= AFTER_MAX;
       const hosts = fits ? scrollers(panel) : null;
       const ok = hosts !== null;
       table?.classList.toggle("fg-sticky", ok);
       panel.classList.toggle("fg-sticky-box", ok);
       if (ok) for (const h of hosts) h.classList.add("fg-sticky-host");
+      // each header row pins under the rows above it
+      if (ok) {
+        let offset = 0;
+        for (const tr of head.rows) {
+          tr.style.setProperty("--fg-row-top", `${offset}px`);
+          offset += tr.offsetHeight;
+        }
+      }
+      // tablesorter's own sticky header (fixed clone of the header): hidden while this one runs
+      const clone = table?.id && document.getElementById(`${table.id}-sticky`);
+      clone?.closest(".tablesorter-sticky-wrapper")?.classList.toggle("fg-sticky-clone", ok);
     }
     markStuck();
   };
@@ -114,6 +134,15 @@
     });
     window.addEventListener("resize", update, { passive: true });
     window.addEventListener("load", update); // tables filled after the first paint
+    // tables built later (rows and header from a request, e.g. System Drivers): check again
+    // when tablesorter is ready (a jQuery event), and once more a little later
+    let soon = 0;
+    const later = () => {
+      clearTimeout(soon);
+      soon = setTimeout(update, 100);
+    };
+    window.jQuery?.(document).on("tablesorter-initialized", later);
+    setTimeout(update, 2000);
     // another tab shows other tables: check again once it is displayed
     document.addEventListener("click", (e) => {
       if (e.target.closest("nav.tabs, .tabs, [id^='tab']")) setTimeout(update, 50);

@@ -293,7 +293,7 @@ $tab-h: 26px;
 // solid dark base (rows scroll under it: any transparency let their text show through). No
 // backdrop-filter: blur over the scrolling table made the Docker page slow (perf lesson).
 .Theme--black .cui-dk .cui-dk-table > thead > tr > th {
-  background: linear-gradient(rgb(120 120 120 / 30%), rgb(120 120 120 / 30%)), rgb(14 16 22);
+  background: rgb(46 47 51); // the header grey mixed over a dark base, one solid colour
 }
 
 // the table panel's rim (glass-box ::after, z-index 2) above the sticky header (z-index 5,
