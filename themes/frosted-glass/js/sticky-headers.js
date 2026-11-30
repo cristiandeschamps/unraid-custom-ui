@@ -12,7 +12,7 @@
 // fg-sticky-host (Unraid's .content wrapper, a scroll box otherwise), fg-stuck (pinned now).
 (() => {
   const PANELS = "div.TableContainer, div.TableContainer--no-min-width, #zfs_master_div";
-  const AFTER_MAX = 320; // px of visible content allowed after the table
+  const AFTER_MAX = 480; // px of visible content allowed after the table (Shares: buttons + the small Disk Shares table)
   let top = 0;
 
   // under the nav bar: the bottom of #menu's content (without its bottom padding), measured
@@ -110,7 +110,7 @@
         }
       }
       // tablesorter's own sticky header (fixed clone of the header): hidden while this one runs
-      const clone = table?.id && document.getElementById(`${table.id}-sticky`);
+      const clone = table?.id ? document.getElementById(`${table.id}-sticky`) : null; // ("" would throw below)
       clone?.closest(".tablesorter-sticky-wrapper")?.classList.toggle("fg-sticky-clone", ok);
     }
     markStuck();
