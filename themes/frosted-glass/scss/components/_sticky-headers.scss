@@ -1,0 +1,52 @@
+// Sticky table headers (js/sticky-headers.js decides which tables: little content below the
+// table on the page, at most two header rows; a wider table scrolls with the page). Same look as Custom UI's Containers /
+// Networks views: the header pinned right under the nav bar, opaque (rows scroll under it),
+// square, with the header line (components/_tables) plus a soft shadow while pinned.
+.Theme--black {
+  // Unraid's .content wrapper and the table panel are scroll boxes (overflow-x: auto), which
+  // would hold the header inside them: on these pages they stop being ones
+  .fg-sticky-host {
+    overflow: visible;
+  }
+
+  .fg-sticky-box {
+    overflow: clip;
+  }
+
+  // a table wider than the window: its panel takes the table's width (min-width set by the
+  // script) and the page scrolls sideways (page scrollbar) instead of the table inside its
+  // box; the theme's body { overflow-x: hidden } (against stray sideways scrolling) gives way
+  // on these pages
+  &.fg-sticky-wide body {
+    overflow-x: visible;
+  }
+
+  table.fg-sticky > thead > tr > :is(th, td) {
+    position: sticky;
+    // under the nav bar, and under the header rows above (--fg-row-top, set by the script)
+    top: calc(var(--fg-sticky-top, 0px) + var(--fg-row-top, 0px));
+    z-index: 5;
+    // the header's grey (rgb 120 at 30%) already mixed over a dark base, as one solid colour:
+    // any transparency let the rows show through, and a gradient layer was wiped on sorted
+    // columns (the theme drops tablesorter's arrow image with background-image: none). No
+    // backdrop-filter: blur over a scrolling table is slow (perf lesson, Docker page)
+    background: rgb(46 47 51);
+  }
+
+  // tablesorter's own sticky header (a fixed clone) while this one runs
+  .fg-sticky-clone {
+    display: none !important;
+  }
+
+  table.fg-sticky.fg-stuck > thead > tr:last-child > :is(th, td) {
+    box-shadow:
+      inset 0 -1px 0 rgb(255 255 255 / 18%),
+      0 8px 14px -8px rgb(0 0 0 / 75%);
+  }
+}
+
+// the panel's rim (glass-box ::after, z-index 2) above the opaque header; the ID gives the
+// weight the glass-box rule's :is(#zfs_master_div) has
+.Theme--black #displaybox .fg-sticky-box::after {
+  z-index: 6;
+}

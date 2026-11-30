@@ -120,6 +120,31 @@
   color: var(--cui-dk-warn);
 }
 
+/* column headers stay visible under Unraid's top bar while the page scrolls
+   (--cui-dk-sticky-top: that bar's height, measured by docker.js / networks.js). The table box
+   clips instead of scrolling sideways (a scroll box would hold the header inside it), and the
+   header cells get a solid colour under Unraid's see-through grey so rows don't show through. */
+.cui-dk .TableContainer {
+  overflow: clip;
+}
+.cui-dk-sticky-host {
+  overflow: visible;
+}
+/* header: a line along its bottom, and while pinned (cui-dk-stuck, set by the scripts) a shadow
+   too, so the rows slide beneath a defined edge */
+.cui-dk-table > thead > tr > th {
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 18%);
+}
+.cui-dk-stuck > thead > tr > th {
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 18%), 0 6px 10px -6px rgb(0 0 0 / 70%);
+}
+.cui-dk-table > thead > tr > th {
+  position: sticky;
+  top: var(--cui-dk-sticky-top, 0px);
+  z-index: 5;
+  background: linear-gradient(var(--table-header-background-color, transparent), var(--table-header-background-color, transparent)), #1c1c1e;
+}
+
 /* table */
 .cui-dk-table {
   width: 100%;
@@ -1013,8 +1038,7 @@ textarea.cui-dk-editor[readonly] {
    Disk Write, Networks); left over the text columns (State, Uptime, Updates), on the edge
    where their text starts, like Container */
 #cui-dk .cui-dk-table > thead > tr > th:is(.cui-dk-c-rs, .cui-dk-c-cpu, .cui-dk-c-mem, .cui-dk-c-read, .cui-dk-c-write, .cui-dk-c-net) {
-  position: relative;
-  text-align: center;
+  text-align: center; /* (no position: relative here: sticky, set above, positions their labels too) */
 }
 .cui-dk-table thead th.cui-dk-sortable {
   cursor: pointer;

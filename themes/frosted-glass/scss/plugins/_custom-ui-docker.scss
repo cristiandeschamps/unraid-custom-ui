@@ -289,6 +289,29 @@ $tab-h: 26px;
   }
 }
 
+// sticky column headers (Custom UI pins them under the top bar): the table header's grey on a
+// solid dark base (rows scroll under it: any transparency let their text show through). No
+// backdrop-filter: blur over the scrolling table made the Docker page slow (perf lesson).
+.Theme--black .cui-dk .cui-dk-table > thead > tr > th {
+  background: rgb(46 47 51); // the header grey mixed over a dark base, one solid colour
+}
+
+// the table panel's rim (glass-box ::after, z-index 2) above the sticky header (z-index 5,
+// opaque): it hid the rim's top edge and corners; pinned, the rim's sides frame the header too.
+// IDs: the glass-box rule's :is() carries #zfs_master_div's weight
+.Theme--black :is(#cui-dk, #cui-nw) .TableContainer::after {
+  z-index: 6;
+}
+
+// header while pinned (Custom UI sets cui-dk-stuck): square, right under the nav bar; the
+// header line every table has (components/_tables) plus a soft shadow, so the rows slide
+// beneath a defined edge (rounded corners with side rims bled around the corners)
+.Theme--black .cui-dk .cui-dk-table.cui-dk-stuck > thead > tr > th {
+  box-shadow:
+    inset 0 -1px 0 rgb(255 255 255 / 18%),
+    0 8px 14px -8px rgb(0 0 0 / 75%);
+}
+
 // host summary (CPU · Memory · Docker Data · counts): its own wide glass panel, like the
 // toolbar under it. 8px / 14px padding around label + meter: 55px tall.
 .Theme--black .cui-dk .cui-dk-summary {
