@@ -5913,3 +5913,70 @@ html.Theme--black {
   padding-left: 12px;
   text-align: left;
 }
+
+.Theme--black #displaybox:has(#gpu-support-content) h1 {
+  margin: 8px 0 16px;
+}
+.Theme--black #displaybox:has(#gpu-support-content) h1 a,
+.Theme--black #displaybox:has(#gpu-support-content) h1 span[style] {
+  color: var(--fg-text-primary) !important;
+}
+.Theme--black #displaybox:has(#gpu-support-content) h1 + p:has(> br:only-child) {
+  display: none;
+}
+.Theme--black
+  #displaybox:has(#gpu-support-content)
+  div[style*="flex-wrap: wrap"][style*="justify-content: center"] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.Theme--black
+  #displaybox:has(#gpu-support-content)
+  div[style*="flex-wrap: wrap"][style*="justify-content: center"]
+  > div {
+  box-sizing: border-box;
+  padding: 16px 20px;
+  border-radius: var(--fg-radius-button);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.Theme--black
+  #displaybox:has(#gpu-support-content)
+  div[style*="flex-wrap: wrap"][style*="justify-content: center"]
+  > div
+  > p:first-child {
+  margin-top: 0;
+}
+.Theme--black #displaybox:has(#gpu-support-content) [style*="color:green" i],
+.Theme--black #displaybox:has(#gpu-support-content) [style*="color: green" i],
+.Theme--black #displaybox:has(#gpu-support-content) font[color="green" i] {
+  color: var(--fg-tint-system-green) !important;
+}
+.Theme--black #displaybox:has(#gpu-support-content) font[color="tomato" i] {
+  color: var(--fg-tint-system-orange);
+}
+.Theme--black #displaybox:has(#gpu-support-content) font[color="blue" i] {
+  color: var(--fg-tint-system-blue);
+}
+.Theme--black #displaybox:has(#gpu-support-content) table {
+  width: auto !important;
+}
+.Theme--black #displaybox:has(#gpu-support-content) table td {
+  padding: 4px 16px 4px 0;
+  vertical-align: top;
+}
+.Theme--black #displaybox:has(#gpu-support-content) table td p {
+  margin: 0 0 6px;
+}
+.Theme--black #displaybox:has(#gpu-support-content) p[style*="font-weight: bold"],
+.Theme--black #displaybox:has(#gpu-support-content) ul {
+  color: var(--fg-text-secondary);
+}

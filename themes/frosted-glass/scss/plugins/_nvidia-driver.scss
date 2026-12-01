@@ -1,0 +1,79 @@
+// Nvidia Driver (Settings > Nvidia Driver): two blocks (Nvidia Info / GPU Driver Support,
+// driver version choice) at 47% with a 700px minimum, so on most windows they wrapped into
+// one centred column; values in plain green, branch names in tomato and navy blue (dark
+// on the glass, the blue barely readable), a green h1. Two inset glass wells side by side
+// (stacked below 1100px), the title white, those colours the theme's system green / orange
+// / blue. Scoped through the page's GPU support block (#gpu-support-content).
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+.Theme--black #displaybox:has(#gpu-support-content) {
+  h1 {
+    margin: 8px 0 16px;
+
+    // span[style]: outranks the green rule below
+    a,
+    span[style] {
+      color: t.v(text, primary) !important;
+    }
+  }
+
+  h1 + p:has(> br:only-child) {
+    display: none;
+  }
+
+  // the two blocks: wells in a two-column grid
+  div[style*="flex-wrap: wrap"][style*="justify-content: center"] {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 16px;
+    align-items: start;
+
+    > div {
+      @include m.inset-box(16px 20px);
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      margin: 0 !important;
+
+      > p:first-child {
+        margin-top: 0;
+      }
+    }
+  }
+
+  [style*="color:green" i],
+  [style*="color: green" i],
+  font[color="green" i] {
+    color: t.v(tint, system-green) !important;
+  }
+
+  font[color="tomato" i] {
+    color: t.v(tint, system-orange);
+  }
+
+  font[color="blue" i] {
+    color: t.v(tint, system-blue);
+  }
+
+  // driver version table: as wide as its content (it spread over the box and put the
+  // radios in the middle), labels at the top of their options, rows spaced
+  table {
+    width: auto !important;
+  }
+
+  table td {
+    padding: 4px 16px 4px 0;
+    vertical-align: top;
+  }
+
+  table td p {
+    margin: 0 0 6px;
+  }
+
+  // the long explanations under the table: secondary text
+  p[style*="font-weight: bold"],
+  ul {
+    color: t.v(text, secondary);
+  }
+}
