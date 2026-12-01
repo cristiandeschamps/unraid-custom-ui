@@ -22,6 +22,8 @@ function cui_settings_post(): array {
             case 'options':
                 $cfg = cui_cfg();
                 foreach (['CSS', 'JS', 'LOADLAST', 'TAKEOVER'] as $key) {
+                    // TAKEOVER is only on the form while custom.css is installed: keep it otherwise
+                    if ($key === 'TAKEOVER' && !isset($_POST[$key])) continue;
                     $cfg[$key] = ($_POST[$key] ?? 'no') === 'yes' ? 'yes' : 'no';
                 }
                 $cfg['HISTORY'] = (string)max(1, min(50, (int)($_POST['HISTORY'] ?? 10)));

@@ -58,9 +58,12 @@ _(Load Theme Last)_:
 : <select name="LOADLAST"><?= $opt('LOADLAST', '') ?></select>
   <span class="cui-dim">Moves the theme after Unraid's page and plugin stylesheets so it wins ties.</span>
 
+<?php if (cui_customcss_installed()): ?>
 _(Disable custom.css Plugin)_:
 : <select name="TAKEOVER"><?= $opt('TAKEOVER', '') ?></select>
   <span class="cui-dim">Turns off the custom.css plugin's stylesheets on every page (always off while previewing).</span>
+
+<?php endif; ?>
 
 _(Versions Kept)_:
 : <input type="number" name="HISTORY" min="1" max="50" value="<?= $h($cfg['HISTORY']) ?>" style="width:6em">
