@@ -2693,8 +2693,19 @@ html.Theme--black {
   margin-top: 8px;
 }
 
-.Theme--black table.tablesorter:has(select[class*="vcpus-"]) {
+.Theme--black table.tablesorter:has(select[class*="vcpus-"], a[onclick^="thread2containers"]) {
   width: 100% !important;
+}
+
+.Theme--black thead a[onclick^="thread2containers"] {
+  color: var(--fg-text-primary);
+  text-decoration: none;
+}
+.Theme--black thead a[onclick^="thread2containers"]:hover,
+.Theme--black thead a[onclick^="thread2containers"]:focus-visible {
+  color: var(--fg-tint-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .Theme--black :is(.flex-container-layout_h, .flex-container_h) > div[style*="background-color"] {

@@ -88,6 +88,21 @@
 
 // its table: Unraid's inline width: auto left it short of the panel once the controls column
 // got narrower; the panel's full width
-.Theme--black table.tablesorter:has(select[class*="vcpus-"]) {
+.Theme--black table.tablesorter:has(select[class*="vcpus-"], a[onclick^="thread2containers"]) {
   width: 100% !important;
+}
+
+// CPU Pinning > Docker: the core numbers in the header are buttons (toggle that thread for
+// every container) in Unraid's link blue, the one blue header among white ones. White like
+// the VM tab's headers; the accent blue and an underline on hover show they are clickable.
+.Theme--black thead a[onclick^="thread2containers"] {
+  color: t.v(text, primary);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: t.v(tint, accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
