@@ -5431,8 +5431,8 @@ html.Theme--black {
   .ca_nameEdit:has(input) {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: 1.8rem !important;
+  gap: 8px;
+  font-size: 1.3rem !important;
 }
 .Theme--black
   #categories-container
@@ -5459,8 +5459,67 @@ html.Theme--black {
   > tr
   > td:nth-child(1)
   .ca_nameEdit:has(input)
-  .fa-times {
-  color: var(--fg-tint-system-red);
+  font {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0;
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit:has(input)
+  font
+  font {
+  margin-left: 8px;
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit:has(input)
+  :is(.fa-times, .fa-check) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fg-glass-control-fill);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-control-shadow);
+  color: var(--fg-text-primary);
+  font-size: 13px !important;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--fg-motion-fast),
+    box-shadow var(--fg-motion-normal);
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit:has(input)
+  :is(.fa-times, .fa-check)
+  i {
+  color: inherit;
+  font-size: inherit;
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit:has(input)
+  :is(.fa-times, .fa-check):hover {
+  background: var(--fg-glass-hover-fill);
+  backdrop-filter: var(--fg-glass-hover-filter);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-hover-shadow);
+  color: var(--fg-text-primary);
 }
 .Theme--black
   #categories-container
@@ -5469,7 +5528,7 @@ html.Theme--black {
   > td:nth-child(1)
   .ca_nameEdit:has(input)
   .fa-check {
-  color: var(--fg-tint-system-green);
+  background: var(--fg-glass-selected-fill);
 }
 .Theme--black
   #categories-container
@@ -5477,10 +5536,8 @@ html.Theme--black {
   > tr
   > td:nth-child(1)
   .ca_nameEdit:has(input)
-  font {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  .fa-check:hover {
+  background: var(--fg-glass-selected-hover-fill);
 }
 .Theme--black
   #categories-container
@@ -5507,8 +5564,67 @@ html.Theme--black {
   > tr
   > td:nth-child(1)
   > .ca_descEdit:has(textarea)
-  .fa-times {
-  color: var(--fg-tint-system-red);
+  font {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0;
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  > .ca_descEdit:has(textarea)
+  font
+  font {
+  margin-left: 8px;
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  > .ca_descEdit:has(textarea)
+  :is(.fa-times, .fa-check) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fg-glass-control-fill);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-control-shadow);
+  color: var(--fg-text-primary);
+  font-size: 13px !important;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--fg-motion-fast),
+    box-shadow var(--fg-motion-normal);
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  > .ca_descEdit:has(textarea)
+  :is(.fa-times, .fa-check)
+  i {
+  color: inherit;
+  font-size: inherit;
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  > .ca_descEdit:has(textarea)
+  :is(.fa-times, .fa-check):hover {
+  background: var(--fg-glass-hover-fill);
+  backdrop-filter: var(--fg-glass-hover-filter);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-hover-shadow);
+  color: var(--fg-text-primary);
 }
 .Theme--black
   #categories-container
@@ -5517,7 +5633,16 @@ html.Theme--black {
   > td:nth-child(1)
   > .ca_descEdit:has(textarea)
   .fa-check {
-  color: var(--fg-tint-system-green);
+  background: var(--fg-glass-selected-fill);
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  > .ca_descEdit:has(textarea)
+  .fa-check:hover {
+  background: var(--fg-glass-selected-hover-fill);
 }
 .Theme--black #categories-container .category-scripts.vm-list > tr > td:nth-child(2) {
   grid-column: 2;
