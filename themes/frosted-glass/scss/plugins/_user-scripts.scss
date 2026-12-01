@@ -199,3 +199,37 @@ $card-radius: t.corner($header-height);
     box-shadow: t.v(edge, control-rim);
   }
 }
+
+// Category Settings / Change Order dialogs (SweetAlert2, outside #categories-container):
+// the script and category rows were 2px red -> orange gradient frames (background-image
+// layers). A glass control instead, 30px high, the controls' corner.
+.Theme--black .swal2-popup {
+  :is(.category-settings-script-item, .category-order-row) {
+    align-items: center;
+    min-height: t.v(size, control);
+    box-sizing: border-box;
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
+    border-radius: t.v(radius, button);
+  }
+
+  .category-order-row {
+    border-radius: t.v(radius, button) t.v(radius, button) 0 0;
+  }
+
+  // the sub-list under each category (drop zone for nesting): a faint dashed hairline
+  // joined to its row instead of the 2px dotted brand frame
+  .category-order-sublist {
+    border: 1px dashed rgb(255 255 255 / 14%);
+    border-top: 0;
+    border-radius: 0 0 t.v(radius, button) t.v(radius, button);
+  }
+
+  :is(.category-settings-script-handle, .category-order-handle) {
+    color: t.v(text, tertiary);
+  }
+
+  .category-settings-info {
+    color: t.v(text, idle);
+  }
+}

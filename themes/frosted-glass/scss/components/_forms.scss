@@ -311,6 +311,58 @@ $buttons: (
   background-color: rgb(0 0 0 / 60%);
 }
 
+// SweetAlert2 dialogs (plugins that bring their own copy: User Scripts' Category Settings,
+// Change Order, ...): the same dark glass as .sweet-alert instead of a #19191a box in a 2px
+// red -> orange gradient frame (swal.css: padding-box / border-box backgrounds), the same
+// 60% backdrop, and the buttons like SweetAlert's: glass, the confirm one (with a Cancel
+// beside it) on the selected fill, no 3px focus ring (the fill shows focus).
+.Theme--black .swal2-container.swal2-backdrop-show {
+  background: rgb(0 0 0 / 60%);
+}
+
+.Theme--black .swal2-popup {
+  // the plugin's lists inside take their colours from these (see plugins/_user-scripts)
+  --brand-red: #{t.v(tint, accent)};
+  --brand-orange: #{t.v(tint, system-blue)};
+
+  border: 0;
+  border-radius: t.v(radius, panel);
+  background: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 20px 60px rgb(0 0 0 / 50%);
+  color: t.v(text, primary);
+}
+
+.Theme--black .swal2-popup .swal2-styled:is(.swal2-confirm, .swal2-cancel, .swal2-deny) {
+  min-height: t.v(size, control);
+  padding: 0 16px;
+  border: 0;
+  border-radius: t.v(radius, button);
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  color: t.v(text, primary);
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-fill);
+  }
+
+  &:focus {
+    box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  }
+}
+
+.Theme--black .swal2-popup .swal2-actions:has(.swal2-cancel:not([style*="none"])) .swal2-confirm {
+  background: t.v(glass, selected-fill);
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-hover-fill);
+  }
+}
+
 // Task sheets (.sweet-alert.nchan: plugin install / update, Unraid update, changelogs):
 // a 42px title band (Unraid's padding made it ~41px), the dialog's corners from it (THE
 // corner rule: corner(42) = 16px; the panel token's 34px was made for big tiles and looked
