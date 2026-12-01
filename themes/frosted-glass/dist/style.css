@@ -960,6 +960,38 @@ html.Theme--black {
   --border: 0 0% 100% / 0.12;
   --input: 0 0% 100% / 0.16;
   --ui-border-muted: rgb(255 255 255 / 12%);
+  --ui-bg-muted: rgb(255 255 255 / 5%);
+  --primary: 211 100% 52%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 211 100% 52%;
+}
+
+.Theme--black #displaybox .unapi code.bg-background.border {
+  border-color: var(--ui-border-muted);
+  border-radius: var(--fg-radius-field);
+}
+.Theme--black #displaybox .unapi pre.bg-black {
+  border-radius: var(--fg-radius-field);
+  background-color: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+}
+.Theme--black #displaybox .unapi :is(button, span):is(.bg-secondary, .bg-destructive) {
+  border-radius: var(--fg-radius-button);
+  background-color: var(--fg-glass-control-fill);
+  box-shadow: var(--fg-edge-control-rim);
+  color: var(--fg-text-primary);
+}
+.Theme--black
+  #displaybox
+  .unapi
+  :is(button, span):is(.bg-secondary, .bg-destructive):hover:not(:disabled) {
+  background-color: var(--fg-glass-hover-fill);
+}
+.Theme--black #displaybox .unapi :is(button, span).bg-destructive {
+  background-color: rgba(255, 69, 58, 0.55);
+}
+.Theme--black #displaybox .unapi :is(button, span).bg-destructive:hover:not(:disabled) {
+  background-color: rgba(255, 69, 58, 0.7);
 }
 
 .Theme--black #displaybox .unapi :is(span, a, button):is(.bg-gray-200, .bg-grey) {
@@ -1023,6 +1055,10 @@ html.Theme--black {
 .Theme--black #displaybox .unapi span.group:has(> .from-unraid-red.to-orange):focus-visible {
   background: var(--fg-glass-selected-hover-fill);
   box-shadow: var(--fg-edge-control-rim), var(--fg-edge-selected-shadow);
+}
+
+:where(.Theme--black #displaybox) .unapi * {
+  border-color: var(--ui-border-muted);
 }
 
 :root.Theme--black {
