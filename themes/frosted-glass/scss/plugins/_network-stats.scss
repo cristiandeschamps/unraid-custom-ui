@@ -58,3 +58,43 @@
     }
   }
 }
+
+// Settings > Network Stats (NetworkStatsSettings.page: bare blocks, no form layout): the
+// interfaces dropdown stretched across the page, the alias field was 40px tall beside an
+// unaligned label, the blocks without spacing. The fields at the theme's field width and
+// height, alias rows as label + field lines (a fixed label column, centred), gaps between
+// the blocks.
+.Theme--black form[name="network_stat_settings"] {
+  #ddcl-interfaces {
+    display: block !important;
+    width: 100%;
+    max-width: 400px;
+    margin-top: 6px;
+  }
+
+  h3 {
+    margin: calc(#{t.v(size, gap)} * 2) 0 t.v(size, gap);
+  }
+
+  tr.interface-alias-row > td {
+    padding: 4px 16px 4px 0;
+    vertical-align: middle;
+
+    &:first-child {
+      min-width: 140px;
+    }
+  }
+
+  input[id^="alias-"] {
+    box-sizing: border-box;
+    width: 400px;
+    max-width: 100%;
+    height: t.v(size, control);
+    min-height: t.v(size, control);
+    padding: 4px 12px;
+  }
+
+  > div:has(input[type="submit"], input[type="button"]) {
+    margin-top: t.v(size, gap);
+  }
+}

@@ -5072,6 +5072,36 @@ html.Theme--black {
   background: rgba(255, 255, 255, 0.06);
 }
 
+.Theme--black form[name="network_stat_settings"] #ddcl-interfaces {
+  display: block !important;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 6px;
+}
+.Theme--black form[name="network_stat_settings"] h3 {
+  margin: calc(var(--fg-size-gap) * 2) 0 var(--fg-size-gap);
+}
+.Theme--black form[name="network_stat_settings"] tr.interface-alias-row > td {
+  padding: 4px 16px 4px 0;
+  vertical-align: middle;
+}
+.Theme--black form[name="network_stat_settings"] tr.interface-alias-row > td:first-child {
+  min-width: 140px;
+}
+.Theme--black form[name="network_stat_settings"] input[id^="alias-"] {
+  box-sizing: border-box;
+  width: 400px;
+  max-width: 100%;
+  height: var(--fg-size-control);
+  min-height: var(--fg-size-control);
+  padding: 4px 12px;
+}
+.Theme--black
+  form[name="network_stat_settings"]
+  > div:has(input[type="submit"], input[type="button"]) {
+  margin-top: var(--fg-size-gap);
+}
+
 .Theme--black #acp-action-toolbar,
 .Theme--black .scriptlogs-script-row,
 .Theme--black #global-settings-actions.compose-global-actions {
