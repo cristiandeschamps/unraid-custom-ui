@@ -2,10 +2,19 @@
 // category bars, the 2px frames of the open categories and script rows, row separators,
 // hover tints, icons and scrollbar from --brand-red -> --brand-orange gradients (bright
 // red-orange bars on the glass page). Within its container the two brand variables become
-// two shades of the accent blue: every one of those rules follows, nothing else changes.
-// Category bars then a calm glass bar instead of a solid gradient.
+// two shades of the accent blue: every rule we do not replace follows.
+//
+// List view (.vm-list): the plugin lays each script out as a flex row of fixed-width cells
+// (name + description squeezed into 300px, an empty 170px cell for the hidden custom cron
+// field, the log icons wherever that leaves them). Here the rows share one grid (subgrid),
+// so every column lines up from row to row: name over its description on the left, then
+// Run Script, Run In Background, the schedule (custom cron field under it when shown) and
+// the log icons. An open category is one card: its bar on top, the scripts in a light well,
+// hairline separators instead of the 2px gradient frames.
 @use "../tokens/index" as t;
-@use "../lib/mixins" as m;
+
+$header-height: 38px; // 10px padding + 13px bold line, measured
+$card-radius: t.corner($header-height);
 
 .Theme--black #categories-container {
   --brand-red: #{t.v(tint, accent)};
@@ -14,16 +23,24 @@
   .category-header {
     background: t.v(glass, control-fill);
     box-shadow: t.v(edge, control-rim);
-    border-radius: t.v(radius, button);
+    border-radius: $card-radius;
     color: t.v(text, primary);
   }
 
   .category.expanded > .category-header {
     background: t.v(glass, selected-fill);
+    border-radius: $card-radius $card-radius 0 0;
   }
 
   .category-settings-cog {
     color: t.v(text, secondary);
+  }
+
+  // the open category's well: replaces the 2px gradient frame (background-image layers)
+  .category-content {
+    background: rgb(255 255 255 / 5%);
+    border-radius: 0 0 $card-radius $card-radius;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 14%);
   }
 
   // script names: an inline style="color:#ff8c2f" (white, like every title on the theme);
@@ -39,5 +56,137 @@
     &:hover {
       color: t.v(text, primary);
     }
+  }
+
+  // ---- list view ----
+  .category-scripts.vm-list {
+    display: grid;
+    // fixed schedule and log columns: every category's grid lines up with the others
+    grid-template-columns: minmax(260px, 1fr) auto auto 200px 100px;
+    padding: 4px 0;
+
+    > tr {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+      gap: 4px 12px;
+      width: auto;
+      min-width: 0;
+      padding: 10px 16px;
+
+      // hairline separators instead of the 2px gradient (border-image)
+      &:not(:last-child) {
+        border-bottom: 1px solid t.v(table, separator);
+        border-image: none;
+      }
+
+      &::after {
+        background: t.v(table, alt);
+      }
+
+      > td {
+        min-width: 0;
+        max-width: none;
+        width: auto !important;
+        padding: 0;
+      }
+
+      // name cell: its name line and its description become two grid items of column 1
+      > td:nth-child(1) {
+        display: contents;
+
+        > font {
+          grid-column: 1;
+          grid-row: 1;
+          margin: 0;
+          gap: 8px;
+        }
+
+        > br {
+          display: none;
+        }
+
+        > .ca_descEdit {
+          grid-column: 1;
+          grid-row: 2;
+          color: t.v(text, idle);
+          font-size: 1.2rem;
+          line-height: 1.4;
+        }
+
+        .ca_nameEdit {
+          font-size: 1.5rem !important;
+        }
+      }
+
+      > td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1 / 3;
+      }
+
+      > td:nth-child(3) {
+        grid-column: 3;
+        grid-row: 1 / 3;
+      }
+
+      // schedule, with the custom cron field under it when "Custom" is picked
+      > td:nth-child(4) {
+        grid-column: 4;
+        grid-row: 1 / 3;
+
+        select {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+
+      > td:nth-child(5) {
+        grid-column: 4;
+        grid-row: 2;
+
+        &:has(> input[hidden]) {
+          display: none;
+        }
+
+        input {
+          width: 100%;
+          margin: 0;
+        }
+      }
+
+      &:has(> td:nth-child(5) > input:not([hidden])) > td:nth-child(4) {
+        grid-row: 1;
+      }
+
+      // log icons (view / download / delete), a fixed slot so rows without a log keep the
+      // columns
+      > td:nth-child(6) {
+        grid-column: 5;
+        grid-row: 1 / 3;
+        gap: 14px;
+        justify-content: flex-end;
+
+        i {
+          font-size: 1.6rem !important;
+        }
+      }
+
+      // running status: its own line under the row, only while it says something
+      > td:nth-child(7) {
+        grid-column: 1 / -1;
+        grid-row: 3;
+
+        &:not(:has(span:not(:empty))) {
+          display: none;
+        }
+      }
+    }
+  }
+
+  // panel view: cards on the glass instead of the gradient frames
+  .category-scripts.vm-panel > tr {
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
   }
 }
