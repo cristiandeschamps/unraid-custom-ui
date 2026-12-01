@@ -4,6 +4,7 @@ Tag="docker"
 ---
 <?php
 require_once "$docroot/plugins/unraid-custom-ui/include/settings.php";
+require_once "$docroot/plugins/unraid-custom-ui/include/docker.php"; // icon cache (cui_dk_icon_dir)
 [$cui_msg, $cui_err] = cui_settings_post();
 $cfg = cui_cfg();
 $opt = fn($key, $label) => mk_option($cfg[$key], 'yes', 'Yes') . mk_option($cfg[$key], 'no', 'No');
@@ -40,8 +41,20 @@ _(Hide The Plugin's Networks Tab)_:
 _(Find Missing Icons)_:
 : <select name="DOCKER_AUTO_ICONS"><?= $opt('DOCKER_AUTO_ICONS', '') ?></select>
   <span class="cui-dim">Containers without an icon get one from <a href="https://github.com/homarr-labs/dashboard-icons" target="_blank" rel="noopener">Dashboard Icons</a>,
-  matched by image, service or name (its index is downloaded once a week through jsDelivr), else a fitting symbol.
-  Icons already set that come from Dashboard Icons switch to their variant made for dark backgrounds.</span>
+  matched by image, service or name, else a fitting symbol; of an icon's variants the brightest is used. Its index is
+  downloaded only when a container finds no icon (once per container, at most once a day) or by Refresh Icons below.</span>
+
+<?php
+$cui_dd_default = cui_data_default();
+$cui_dd = cui_data_setting();
+$cui_dd_ok = cui_data_dir() !== '';
+?>
+_(Data Folder)_:
+: <input type="text" id="cui-data-dir" name="DATA_DIR" autocomplete="off" spellcheck="false" value="<?= $h($cui_dd) ?>" placeholder="<?= $h($cui_dd_default ?: '/mnt/user/appdata/unraid-custom-ui') ?>" data-pickfilter="HIDE_FILES_FILTER" data-pickroot="/mnt" data-pickfolders="true" style="width:28em">
+  <?= $cui_dd_ok ? '<span class="cui-dim">Available.</span>' : '<span style="color:#ff9f0a">Not available (array or pool not started, or not a folder under /mnt): icons show as defaults, no theme history is kept.</span>' ?>
+  <span class="cui-dim">Where Custom UI keeps what it downloads and what grows: container icons, the Dashboard Icons index,
+  Komodo / Pelican logos and the theme history. On the array or a pool, never the flash drive (settings and the live theme stay
+  there). Default: Unraid's default appdata location (Settings &gt; Docker) + <code>unraid-custom-ui</code>.</span>
 
 _(Also Hide Containers With)_:
 : <textarea name="HIDE_LABELS" rows="3" spellcheck="false" autocomplete="off" placeholder="glance.hide&#10;com.portainer.hide=true"><?= $h(implode("\n", array_map(fn($r) => $r[1] === null ? $r[0] : "$r[0]=$r[1]", cui_hide_rules()))) ?></textarea>
@@ -54,6 +67,36 @@ _(Also Hide Containers With)_:
 
 </div>
 </form>
+
+<?php
+// the icon cache: where it is, and the two actions on it
+$cui_ic_dir = cui_dk_icon_dir();
+$cui_ic = $cui_ic_dir === '' ? [] : (glob("$cui_ic_dir/*.{png,gif,jpg,webp,ico,svg}", GLOB_BRACE) ?: []);
+$cui_ic_kb = round(array_sum(array_map('filesize', $cui_ic)) / 1024);
+?>
+<?php // raw HTML, not markdown: Unraid's markdown would break the two inline forms apart ?>
+<div class="cui-panel">
+<div class="cui-panel-title">Icons</div>
+<dl>
+  <dt>Icon Cache:</dt>
+  <dd>
+    <?= $cui_ic_dir === '' ? '<span class="cui-dim">The data folder is not available.</span>' : '<code>' . $h($cui_ic_dir) . '/</code> <span class="cui-dim">(' . count($cui_ic) . ' icons, ' . $cui_ic_kb . ' KB)</span>' ?>
+    <span class="cui-dim">Each container icon is downloaded once and kept as is; it never expires, so it keeps showing if its
+    source goes away. Delete a file (or use Clear Icon Cache) to get the newest version on the next visit to Containers.</span>
+  </dd>
+  <dt>Actions:</dt>
+  <dd>
+    <form class="cui-inline" method="POST"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><input type="hidden" name="cui_action" value="icons_refresh"><input type="submit" value="Refresh Icons"></form>
+    <form class="cui-inline" method="POST"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><input type="hidden" name="cui_action" value="icons_clear"><input type="submit" value="Clear Icon Cache" onclick="return confirm('Delete every cached container icon? They are downloaded again on the next visit to Containers.')"></form>
+    <span class="cui-dim">Refresh Icons: a new Dashboard Icons index (saved only when it gives a container an icon), newer
+    Komodo / Pelican logos (written only when changed), and icons that were refused or unavailable are tried again.</span>
+  </dd>
+</dl>
+</div>
+
+<link type="text/css" rel="stylesheet" href="<?autov('/webGui/styles/jquery.filetree.css')?>">
+
+<script src="<?autov('/webGui/javascript/jquery.filetree.js')?>" charset="utf-8"></script>
 
 <?php
 // logo preview: the cached copy, else the icon (this page never fetches; the Containers
@@ -106,7 +149,7 @@ _(Logo)_:
   <select name="LOGO_SRC"><?php foreach (CUI_LOGO_SOURCES as $k => $label): ?><option value="<?= $k ?>"<?= cui_logo_source('komodo') === $k ? ' selected' : '' ?>><?= $h($label) ?></option><?php endforeach; ?></select>
   <input type="text" name="LOGO_URL" class="cui-logo-url" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h(cui_logo_url_setting('komodo')) ?>" placeholder="https://…">
   <input type="submit" value="_(Save)_">
-  <span class="cui-dim">How Komodo stacks are marked on the Containers page. Dashboard Icons: the <a href="https://dashboardicons.com/icons/komodo" target="_blank" rel="noopener">komodo</a> icon from Dashboard Icons (Homarr Labs, Apache 2.0; the logo belongs to the Komodo project), fetched once through jsDelivr and cached on the flash drive, refreshed weekly. From A URL: any image URL (yours, on any web server), cached the same way. When the logo cannot be fetched, the icon is shown. Icon Only: no logo, no requests.</span>
+  <span class="cui-dim">How Komodo stacks are marked on the Containers page. Dashboard Icons: the <a href="https://dashboardicons.com/icons/komodo" target="_blank" rel="noopener">komodo</a> icon from Dashboard Icons (Homarr Labs, Apache 2.0; the logo belongs to the Komodo project), fetched once through jsDelivr and kept in the data folder (a newer one with Refresh Icons). From A URL: any image URL (yours, on any web server), kept the same way. When the logo cannot be fetched, the icon is shown. Icon Only: no logo, no requests.</span>
 </form>
 
 </div>
@@ -156,12 +199,14 @@ _(Logo)_:
   <select name="LOGO_SRC"><?php foreach (CUI_LOGO_SOURCES as $k => $label): ?><option value="<?= $k ?>"<?= cui_logo_source('pelican') === $k ? ' selected' : '' ?>><?= $h($label) ?></option><?php endforeach; ?></select>
   <input type="text" name="LOGO_URL" class="cui-logo-url" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h(cui_logo_url_setting('pelican')) ?>" placeholder="https://…">
   <input type="submit" value="_(Save)_">
-  <span class="cui-dim">How Pelican stacks are marked on the Containers page. Dashboard Icons: the <a href="https://dashboardicons.com/icons/pelican-panel" target="_blank" rel="noopener">pelican-panel</a> icon from Dashboard Icons (Homarr Labs, Apache 2.0; the logo belongs to the Pelican project), fetched once through jsDelivr and cached on the flash drive, refreshed weekly. From A URL: any image URL (yours, on any web server), cached the same way. When the logo cannot be fetched, the icon is shown. Icon Only: no logo, no requests.</span>
+  <span class="cui-dim">How Pelican stacks are marked on the Containers page. Dashboard Icons: the <a href="https://dashboardicons.com/icons/pelican-panel" target="_blank" rel="noopener">pelican-panel</a> icon from Dashboard Icons (Homarr Labs, Apache 2.0; the logo belongs to the Pelican project), fetched once through jsDelivr and kept in the data folder (a newer one with Refresh Icons). From A URL: any image URL (yours, on any web server), kept the same way. When the logo cannot be fetched, the icon is shown. Icon Only: no logo, no requests.</span>
 </form>
 
 </div>
 
 <script>
+// Data Folder: Unraid's folder picker, as on Settings > Docker
+$(function () { $('#cui-data-dir').fileTreeAttach(); });
 // Logo: the URL field only for "From A URL" (stays visible if this script does not run)
 (function () {
   document.querySelectorAll('select[name="LOGO_SRC"]').forEach(function (sel) {

@@ -41,6 +41,9 @@ const CUI_DEFAULTS = [
     'DOCKER_HIDE_COMPOSE' => 'no', // hide the Compose Manager plugin's "Compose" tab
     'DOCKER_HIDE_NETWORKS' => 'no', // hide the Docker Networks plugin's "Networks" tab
     'DOCKER_AUTO_ICONS'  => 'yes', // containers without an icon get one from Dashboard Icons
+    // Data folder (icons, logos, Dashboard Icons index, theme history) on the array / a pool,
+    // never the flash drive; empty = Unraid's default appdata location + unraid-custom-ui
+    'DATA_DIR'           => '',
     // GitHub source: theme files pulled from a repository at a ref per channel. Defaults =
     // the Frosted Glass theme in this plugin's repository (build.sh writes the repository)
     'GH_REPO'        => 'cristiandeschamps/unraid-custom-ui', // owner/repo
@@ -216,12 +219,44 @@ function cui_status_clear(string $name): void {
 // ---- files ------------------------------------------------------------------
 
 function cui_ensure_dirs(): void {
-    foreach ([CUI_FLASH, CUI_FLASH . '/live', CUI_FLASH . '/preview', CUI_FLASH . '/history',
+    foreach ([CUI_FLASH, CUI_FLASH . '/live', CUI_FLASH . '/preview',
               CUI_FLASH . '/assets', CUI_WEB, CUI_WEB . '/live', CUI_WEB . '/preview'] as $dir) {
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
     }
+}
+
+// ---- data folder (off the flash drive) -------------------------------------------
+// What the plugin writes on its own or that grows (container icons, the Dashboard Icons
+// index, Komodo / Pelican logos, theme history) lives in the data folder, on the array or a
+// pool: the flash drive is only written when the admin saves settings or syncs a theme.
+// Setting DATA_DIR; empty = Unraid's default appdata location (Settings > Docker) +
+// unraid-custom-ui. While the folder cannot be used (array stopped, pool not mounted) the
+// icons show as defaults and nothing is written anywhere else.
+function cui_data_default(): string {
+    $docker = @parse_ini_file('/boot/config/docker.cfg') ?: [];
+    $app = rtrim(trim((string)($docker['DOCKER_APP_CONFIG_PATH'] ?? '')), '/');
+    return $app !== '' ? "$app/unraid-custom-ui" : '';
+}
+function cui_data_setting(): string {
+    $d = rtrim(trim((string)(cui_cfg()['DATA_DIR'] ?? '')), '/');
+    return $d !== '' ? $d : cui_data_default();
+}
+// a usable data folder path: under /mnt/<disk or pool>/, no "..", and that disk / pool mounted
+function cui_data_valid(string $d): bool {
+    if (!preg_match('~^/mnt/([^/]+)/[^\0]+$~', $d, $m) || preg_match('~(^|/)\.\.?(/|$)~', $d)) return false;
+    static $mounts = null;
+    $mounts ??= array_map(fn($l) => explode(' ', $l)[1] ?? '', file('/proc/mounts', FILE_IGNORE_NEW_LINES) ?: []);
+    return in_array("/mnt/{$m[1]}", $mounts, true);
+}
+// the data folder, or its $sub folder (created when needed); '' while it cannot be used
+function cui_data_dir(string $sub = ''): string {
+    $d = cui_data_setting();
+    if (!cui_data_valid($d)) return '';
+    $dir = $sub === '' ? $d : "$d/$sub";
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) return '';
+    return $dir;
 }
 
 // copy one managed file flash -> web (or remove it from web when gone from flash)
@@ -252,7 +287,7 @@ function cui_sync_all(): void {
 // artwork belongs to those projects). Per integration, a source (setting LOGO_<WHICH>):
 //   dashboard  the project's icon from Dashboard Icons (homarr-labs/dashboard-icons, Apache
 //              2.0 files, through jsDelivr as the project recommends), fetched once and
-//              cached on the flash drive, refreshed weekly; the default
+//              kept in the data folder (a newer one only with Refresh Icons); the default
 //   url        an image URL the admin enters (logos/<which>.url), fetched and cached the same way
 //   icon       no logo: the Font Awesome glyph
 // When the logo cannot be had (fetch failed and nothing cached), the page shows the glyph.
@@ -264,7 +299,6 @@ const CUI_LOGO_DASHBOARD = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-ic
 const CUI_LOGO_DASHBOARD_NAMES = ['komodo' => 'komodo', 'pelican' => 'pelican-panel'];
 const CUI_LOGO_EXT = ['svg', 'png', 'webp', 'jpg'];
 const CUI_LOGO_MAX = 256 << 10;
-const CUI_LOGO_REFRESH = 7 * 86400; // re-fetch a cached logo after a week
 const CUI_LOGO_RETRY = 3600;        // after a failed fetch, wait an hour before trying again
 
 function cui_logo_source(string $which): string {
@@ -272,9 +306,10 @@ function cui_logo_source(string $which): string {
     return isset(CUI_LOGO_SOURCES[$src]) ? $src : 'dashboard';
 }
 
-// the cached (fetched) image for $which: logos/cache/<which>.*
+// the cached (fetched) image for $which: <data folder>/logos/<which>.*
 function cui_logo_file(string $which): ?string {
-    $dir = CUI_FLASH . '/logos/cache';
+    $dir = cui_data_dir('logos');
+    if ($dir === '') return null;
     foreach (glob("$dir/$which.*") ?: [] as $f) {
         if (in_array(strtolower(pathinfo($f, PATHINFO_EXTENSION)), CUI_LOGO_EXT, true)) return $f;
     }
@@ -444,8 +479,8 @@ function cui_logo_download(string $url): array {
     return [$raw, ''];
 }
 
-// fetch the remote logo for $which into logos/cache; '' or the error. Keeps the old copy
-// when the new one cannot be had.
+// fetch the remote logo for $which into <data folder>/logos; '' or the error. Keeps the old
+// copy when the new one cannot be had, and writes nothing when it did not change.
 function cui_logo_fetch(string $which): string {
     $src = cui_logo_source($which);
     $url = $src === 'dashboard' ? CUI_LOGO_DASHBOARD . CUI_LOGO_DASHBOARD_NAMES[$which] . '.svg'
@@ -457,10 +492,12 @@ function cui_logo_fetch(string $which): string {
         @touch(cui_tmp("logo-failed-$which")); // back off for CUI_LOGO_RETRY
         return $err;
     }
-    @mkdir(CUI_FLASH . '/logos/cache', 0755, true);
-    foreach (glob(CUI_FLASH . "/logos/cache/$which.*") ?: [] as $f) @unlink($f);
-    file_put_contents(CUI_FLASH . "/logos/cache/$which.$ext", $raw);
+    $dir = cui_data_dir('logos');
+    if ($dir === '') return 'The data folder is not available.';
     @unlink(cui_tmp("logo-failed-$which"));
+    if (@file_get_contents("$dir/$which.$ext") === $raw) return ''; // same logo: nothing written
+    foreach (glob("$dir/$which.*") ?: [] as $f) @unlink($f);
+    file_put_contents("$dir/$which.$ext", $raw);
     return '';
 }
 
@@ -481,8 +518,8 @@ function cui_logo_urls(): array {
     return $out;
 }
 
-// GET api.php?action=logo&which=: the cached logo, fetched first when missing or a week old
-// (not again for an hour after a failure). Served like the container icons: an SVG gets a
+// GET api.php?action=logo&which=: the cached logo, fetched first when missing (not again for
+// an hour after a failure; a newer one only through Refresh Icons). Served like the container icons: an SVG gets a
 // sandbox Content-Security-Policy, so opening it directly runs nothing (the content comes
 // from outside: Dashboard Icons or an admin URL; cui_logo_check is only a second layer).
 // 404 when there is none: the page then shows the Font Awesome glyph.
@@ -492,7 +529,7 @@ function cui_logo_serve(string $which): void {
     if (in_array($which, CUI_LOGOS, true) && cui_logo_source($which) !== 'icon') {
         $f = cui_logo_file($which);
         $failed = cui_tmp("logo-failed-$which");
-        $stale = !$f || time() - filemtime($f) > CUI_LOGO_REFRESH;
+        $stale = !$f; // fetched when missing; afterwards only by Refresh Icons (Settings > Docker)
         if ($stale && !(is_file($failed) && time() - filemtime($failed) < CUI_LOGO_RETRY)) {
             cui_logo_fetch($which);
             $f = cui_logo_file($which);
@@ -527,7 +564,7 @@ function cui_logo_save(string $which, string $src, string $url): array {
     cui_save_cfg($cfg);
     // a new remote source: drop the old copy and the back-off, fetch now
     if ($src === 'dashboard' || $src === 'url') {
-        foreach (glob(CUI_FLASH . "/logos/cache/$which.*") ?: [] as $f) @unlink($f);
+        if (($dir = cui_data_dir('logos')) !== '') foreach (glob("$dir/$which.*") ?: [] as $f) @unlink($f);
         @unlink(cui_tmp("logo-failed-$which"));
         $err = cui_logo_fetch($which);
         if ($err !== '') return ['', "Saved, but the logo could not be fetched ($err): the icon is shown until it can be."];
@@ -655,16 +692,23 @@ function cui_save_user(string $kind, string $content): void {
 
 // ---- history (live versions) --------------------------------------------------
 
+// in <data folder>/history; while the data folder is not available, no version is kept
+function cui_history_dir(): string {
+    return cui_data_dir('history');
+}
+
 function cui_history_add(string $file, string $kind): void {
+    if (($dir = cui_history_dir()) === '') return;
     $name = 'theme-' . date('Ymd-His', filemtime($file)) . ".$kind";
-    copy($file, CUI_FLASH . '/history/' . $name);
-    file_put_contents(CUI_FLASH . "/history/$name.origin", (string)@file_get_contents("$file.origin"));
+    copy($file, "$dir/$name");
+    file_put_contents("$dir/$name.origin", (string)@file_get_contents("$file.origin"));
     cui_history_prune();
 }
 
 // history files, newest first (timestamped names)
 function cui_history(): array {
-    $items = glob(CUI_FLASH . '/history/theme-*.{css,js}', GLOB_BRACE) ?: [];
+    $dir = cui_history_dir();
+    $items = $dir === '' ? [] : (glob("$dir/theme-*.{css,js}", GLOB_BRACE) ?: []);
     rsort($items);
     return array_map('basename', $items);
 }
@@ -694,7 +738,7 @@ function cui_history_versions(): array {
         $v['origin'] = '';
         foreach (['css', 'js'] as $kind) {
             if ($v['origin'] === '' && isset($v['files'][$kind])) {
-                $v['origin'] = trim((string)@file_get_contents(CUI_FLASH . '/history/' . $v['files'][$kind] . '.origin'));
+                $v['origin'] = trim((string)@file_get_contents(cui_history_dir() . '/' . $v['files'][$kind] . '.origin'));
             }
         }
     }
@@ -720,8 +764,10 @@ function cui_history_prune(): void {
 
 function cui_history_remove_version(array $v): void {
     foreach ($v['files'] as $name) {
-        @unlink(CUI_FLASH . "/history/$name");
-        @unlink(CUI_FLASH . "/history/$name.origin");
+        $dir = cui_history_dir();
+        if ($dir === '') return;
+        @unlink("$dir/$name");
+        @unlink("$dir/$name.origin");
     }
 }
 
@@ -733,7 +779,7 @@ function cui_history_restore(string $key): string {
     }
     $contents = []; // read first: deploying moves the current live into the history (and prunes)
     foreach ($v['files'] as $kind => $name) {
-        $contents[$kind] = file_get_contents(CUI_FLASH . "/history/$name");
+        $contents[$kind] = file_get_contents(cui_history_dir() . "/$name");
     }
     cui_origin('Restore Of ' . date('M j, H:i', $v['time']));
     foreach ($contents as $kind => $content) {

@@ -447,7 +447,7 @@
     const fa = /^fa:([a-z0-9-]+)$/.exec(c.icon || "");
     return fa
       ? `<i class="fa fa-${fa[1]} cui-dk-icon cui-dk-icon-fa" aria-hidden="true"></i>`
-      : `<img class="cui-dk-icon" src="${esc(c.icon)}" alt="" loading="lazy">`;
+      : `<img class="cui-dk-icon${c.iconDark ? " cui-dk-icon-dark" : ""}" src="${esc(c.icon)}" alt="" loading="lazy">`;
   };
 
   // ---- render -----------------------------------------------------------------------------

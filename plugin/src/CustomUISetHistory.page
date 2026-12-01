@@ -15,12 +15,13 @@ $csrf = $h($var['csrf_token'] ?? '');
 
 <?php
 $versions = cui_history_versions();
-$kb = fn($name) => is_file(CUI_FLASH . "/history/$name") ? round(filesize(CUI_FLASH . "/history/$name") / 1024, 1) . ' KB' : '';
+$kb = fn($name) => is_file(cui_history_dir() . "/$name") ? round(filesize(cui_history_dir() . "/$name") / 1024, 1) . ' KB' : '';
 ?>
 <div class="cui-panel">
 <div class="cui-panel-title">History</div>
 <p class="cui-dim cui-history-note">Previous live versions, newest first. The last <?= (int)$cfg['HISTORY'] ?> are kept
-(Versions Kept, on the Theme tab). Restore To Live puts a version back for everyone; the current live version is kept here first.</p>
+(Versions Kept, on the Theme tab). Restore To Live puts a version back for everyone; the current live version is kept here first.
+<?= cui_history_dir() === '' ? '<br><strong>The data folder is not available</strong> (Settings &gt; Custom UI &gt; Docker): no version is kept until it is.' : 'Stored in <code>' . htmlspecialchars(cui_history_dir()) . '</code>.' ?></p>
 <?php if (!$versions): ?>
 <p class="cui-dim">No previous live versions yet.</p>
 <?php else: ?>

@@ -192,6 +192,7 @@ function cui_dk_list(): array {
             'health'   => cui_dk_health($status),
             'icon'     => cui_dk_icon_for((string)($c['Icon'] ?? ''), $c['Name'], $repo, $l, $icons),
             'iconNote' => cui_dk_icon_note($c['Name']),
+            'iconDark' => cui_dk_icon_dark($c['Name']),
             'url'      => preg_match('~^https?://~i', (string)($c['Url'] ?? '')) ? $c['Url'] : null, // no javascript: or other schemes
             'manager'  => $c['Manager'] ?? null,
             'project'  => $l['com.docker.compose.project'] ?? null,
@@ -965,23 +966,33 @@ function cui_dk_pelican_power(string $uuid, string $signal): array {
     return $st >= 200 && $st < 300 ? ['ok' => true] : ['error' => $b['error'] ?? "HTTP $st"];
 }
 
-// ---- container icons: small local copies ------------------------------------------------
+// ---- container icons: local copies --------------------------------------------------------
 // Templates and labels point at remote images. Each distinct source is fetched once and kept
-// on the flash drive as it is (at most 256 KB, never decoded here; written only when a source
-// changes); the page loads
-// /plugins/unraid-custom-ui/docker/api.php?action=icon&k=<key> with a long browser cache.
-const CUI_DK_ICON_DIR = '/boot/config/plugins/unraid-custom-ui/icons';
+// as it is in <data folder>/icons (at most 256 KB, never decoded here, never expires: deleting
+// a file, or Clear Icon Cache, gets the newest); the page loads
+// /plugins/unraid-custom-ui/docker/api.php?action=icon&k=<key>&v=<file date>, cached by the
+// browser until the file changes. '' while the data folder is not available.
+function cui_dk_icon_dir(): string {
+    return cui_data_dir('icons');
+}
 const CUI_DK_ICON_DEFAULT = '/plugins/dynamix.docker.manager/images/question.png';
 
 // ---- icons from Dashboard Icons (homarr-labs/dashboard-icons, Apache 2.0) ---------------
 // A container without an icon gets the Dashboard Icons icon matching its image, compose
 // service, name or project (exact name or alias, then with trailing "-part"s dropped), else a
-// Font Awesome symbol that fits ("fa:<glyph>"). Icons already pointing at Dashboard Icons use
-// the variant made for dark backgrounds when there is one (lldap: dark text -> light text).
-// The index (metadata.json, ~1.3 MB) is fetched through jsDelivr once a week, kept compact in
-// the private RAM folder; a failed fetch is retried after an hour, the old index used meanwhile.
+// Font Awesome symbol that fits ("fa:<glyph>"). Of an icon's variants (base, -light, -dark:
+// their naming is not consistent upstream) the brightest is kept, for the dark background.
+//
+// The index (metadata.json, ~1.3 MB, through jsDelivr) is never fetched on a timer: only when
+// there is none, when a container finds no match (once per container since boot, at most once
+// a day), or by Refresh Icons. A fetched index stays in RAM; it is saved to the data folder
+// only when it gives a container an icon, so a changed index nobody needs writes nothing.
 const CUI_DI_CDN = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/';
-const CUI_DI_MAX_AGE = 7 * 86400;
+const CUI_DI_RAM_AGE = 86400; // a fetched index is reused this long before fetching again
+function cui_di_saved_file(): string {
+    $dir = cui_data_dir('cache');
+    return $dir === '' ? '' : "$dir/dashboard-icons-2.json"; // "-2": variants per icon
+}
 // images Dashboard Icons has no entry for, or matches badly: the icon (or symbol) that fits
 const CUI_DK_ICON_FITS = [
     'litellm' => 'litlellm', 'mc-router' => 'minecraft', 'alpine-chrome' => 'chrome', 'yolks' => 'pelican-panel',
@@ -1000,46 +1011,88 @@ function cui_di_norm(string $s): string {
     return trim(preg_replace('~[^a-z0-9]+~', '-', strtolower($s)), '-');
 }
 
-// ['n' => [name => file], 'a' => [alias => name]] or null when there is no index yet
-function cui_di_index(): ?array {
-    static $idx = false;
-    if ($idx !== false) return $idx;
-    $cache = cui_tmp('dashboard-icons.json');
+// fetch the index into RAM; true when there is a new one. A failure backs off an hour.
+function cui_di_fetch(): bool {
     $fail = cui_tmp('dashboard-icons.fail');
-    $fresh = is_file($cache) && time() - filemtime($cache) < CUI_DI_MAX_AGE;
-    if (!$fresh && !(is_file($fail) && time() - filemtime($fail) < 3600)) {
-        $ch = curl_init(CUI_DI_CDN . 'metadata.json');
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
-            CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 10, CURLOPT_USERAGENT => 'Unraid Custom UI',
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_NOPROGRESS => false,
-            CURLOPT_PROGRESSFUNCTION => fn($c, $dl, $got) => $got > 16 << 20 ? 1 : 0]);
-        $raw = curl_exec($ch);
-        $ok = curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200;
-        curl_close($ch);
-        $meta = $ok && is_string($raw) ? json_decode($raw, true) : null;
-        if (is_array($meta) && count($meta) > 100) {
-            $out = ['n' => [], 'a' => []];
-            foreach ($meta as $name => $m) {
-                $name = (string)$name;
-                if (!preg_match('~^[a-z0-9][a-z0-9-]*$~', $name) || !is_array($m)) continue;
-                $base = in_array($m['base'] ?? 'svg', ['svg', 'png', 'webp'], true) ? $m['base'] : 'svg';
-                $dark = (string)($m['colors']['dark'] ?? '');
-                $file = (preg_match('~^[a-z0-9][a-z0-9-]*$~', $dark) ? $dark : $name) . ".$base";
-                $out['n'][$name] = "$base/$file";
-                foreach ((array)($m['aliases'] ?? []) as $a) {
-                    $a = cui_di_norm((string)$a);
-                    if ($a !== '' && !isset($out['a'][$a])) $out['a'][$a] = $name;
-                }
-            }
-            file_put_contents($cache, json_encode($out));
-            @unlink($fail);
-        } else {
-            touch($fail);
+    if (is_file($fail) && time() - filemtime($fail) < 3600) return false;
+    $ch = curl_init(CUI_DI_CDN . 'metadata.json');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+        CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 10, CURLOPT_USERAGENT => 'Unraid Custom UI',
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_NOPROGRESS => false,
+        CURLOPT_PROGRESSFUNCTION => fn($c, $dl, $got) => $got > 16 << 20 ? 1 : 0]);
+    $raw = curl_exec($ch);
+    $ok = curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200;
+    curl_close($ch);
+    $meta = $ok && is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($meta) || count($meta) < 100) {
+        touch($fail);
+        return false;
+    }
+    $out = ['n' => [], 'a' => []];
+    $ok = fn($n) => preg_match('~^[a-z0-9][a-z0-9-]*$~', (string)$n);
+    foreach ($meta as $name => $m) {
+        $name = (string)$name;
+        if (!$ok($name) || !is_array($m)) continue;
+        $base = in_array($m['base'] ?? 'svg', ['svg', 'png', 'webp'], true) ? $m['base'] : 'svg';
+        $files = ["$base/$name.$base"]; // base first: kept when the variants are as bright
+        foreach ((array)($m['colors'] ?? []) as $v) if ($ok($v) && $v !== $name) $files[] = "$base/$v.$base";
+        $out['n'][$name] = array_values(array_unique($files));
+        foreach ((array)($m['aliases'] ?? []) as $a) {
+            $a = cui_di_norm((string)$a);
+            if ($a !== '' && !isset($out['a'][$a])) $out['a'][$a] = $name;
         }
     }
-    $idx = is_file($cache) ? json_decode((string)file_get_contents($cache), true) : null;
+    file_put_contents(cui_tmp('dashboard-icons-2.json'), json_encode($out));
+    @unlink($fail);
+    return true;
+}
+
+// ['n' => [name => [variant files]], 'a' => [alias => name]], or null when there is none:
+// the one in RAM (newest), else the saved one, else fetched now (first use)
+function cui_di_index(bool $reload = false): ?array {
+    static $idx = false;
+    if ($idx !== false && !$reload) return $idx;
+    $ram = cui_tmp('dashboard-icons-2.json');
+    $saved = cui_di_saved_file();
+    if (!is_file($ram) && ($saved === '' || !is_file($saved))) cui_di_fetch();
+    $file = is_file($ram) ? $ram : $saved;
+    $idx = $file !== '' && is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
     if (!is_array($idx) || !isset($idx['n'])) $idx = null;
     return $idx;
+}
+
+// a container found no icon: fetch a newer index, once per container since boot and at most
+// once a day; true when there is a newer one to match against
+function cui_di_ask(string $name): bool {
+    $asked = cui_tmp('dashboard-icons.asked.json');
+    $list = json_decode((string)@file_get_contents($asked), true) ?: [];
+    if (in_array($name, $list, true)) return false;
+    $list[] = $name;
+    file_put_contents($asked, json_encode($list));
+    $ram = cui_tmp('dashboard-icons-2.json');
+    if (is_file($ram) && time() - filemtime($ram) < CUI_DI_RAM_AGE) return false;
+    return cui_di_fetch() && cui_di_index(true) !== null;
+}
+
+// an icon from the index in RAM was kept: that index is now worth saving (only when it changed)
+function cui_di_persist(): void {
+    $ram = cui_tmp('dashboard-icons-2.json');
+    $saved = cui_di_saved_file();
+    if ($saved === '' || !is_file($ram)) return;
+    $json = (string)file_get_contents($ram);
+    if (@file_get_contents($saved) !== $json) file_put_contents($saved, $json);
+}
+
+// Refresh Icons (Settings > Docker): a new index now (in RAM, saved when it gives an icon),
+// every container may ask again, refused / unavailable icons are retried
+function cui_di_refresh(): string {
+    @unlink(cui_tmp('dashboard-icons.fail'));
+    @unlink(cui_tmp('dashboard-icons.asked.json'));
+    $ok = cui_di_fetch();
+    if (($dir = cui_dk_icon_dir()) !== '') {
+        foreach (glob("$dir/*.{fail,blocked}", GLOB_BRACE) ?: [] as $f) @unlink($f);
+    }
+    return $ok ? '' : 'Dashboard Icons could not be reached; the saved index is still used.';
 }
 
 function cui_di_lookup(array $idx, string $q): ?string {
@@ -1047,16 +1100,18 @@ function cui_di_lookup(array $idx, string $q): ?string {
     return $idx['a'][$q] ?? null;
 }
 
-// the icon a container shows: its own (Dashboard Icons ones switched to the dark-background
-// variant), else a match from Dashboard Icons, else a fitting symbol ("fa:<glyph>")
+// the icon a container shows: its own (Dashboard Icons ones: the brightest variant), else a
+// match from Dashboard Icons, else a fitting symbol ("fa:<glyph>")
 function cui_dk_icon_for(string $src, string $name, string $repo, array $labels, array &$map): string {
     static $auto = null;
     $auto ??= cui_on(cui_cfg(), 'DOCKER_AUTO_ICONS');
     $own = $src !== '' && $src !== CUI_DK_ICON_DEFAULT;
     if ($own) {
         if ($auto && preg_match('~^https://cdn\.jsdelivr\.net/gh/(?:homarr-labs|walkxcode)/dashboard-icons(?:@[\w.-]+)?/(?:svg|png|webp)/([a-z0-9-]+)\.(?:svg|png|webp)$~', $src, $m)
-            && ($idx = cui_di_index()) && isset($idx['n'][$m[1]])) {
-            $src = CUI_DI_CDN . $idx['n'][$m[1]];
+            && ($idx = cui_di_index())) {
+            // the label names one variant: its family (base name) gives the others
+            $fam = preg_replace('~-(light|dark)$~', '', $m[1]);
+            if (isset($idx['n'][$fam])) return cui_dk_icon_url($src, $name, $map, cui_di_variants($idx['n'][$fam]));
         }
         return cui_dk_icon_url($src, $name, $map);
     }
@@ -1070,7 +1125,20 @@ function cui_dk_icon_for(string $src, string $name, string $repo, array $labels,
         $c = cui_di_norm((string)$c);
         if ($c !== '' && !preg_match('~^[0-9a-f]{12,}$~', $c) && !in_array($c, $cands, true)) $cands[] = $c;
     }
-    $idx = cui_di_index();
+    $hit = cui_dk_icon_match($cands, cui_di_index(), $map, $name);
+    // no match: perhaps the index has it since it was fetched (once per container since boot)
+    if ($hit === null && cui_di_ask($name)) $hit = cui_dk_icon_match($cands, cui_di_index(), $map, $name);
+    if ($hit !== null) return $hit;
+    foreach (CUI_DK_ICON_WORDS as $re => $glyph) {
+        foreach ($cands as $c) if (preg_match($re, $c)) return $glyph;
+    }
+    return 'fa:cube';
+}
+
+// first candidate the index (or CUI_DK_ICON_FITS) knows: its icon URL or symbol, else null.
+// A match whose file is gone upstream (404 last time) is skipped for the next candidate; it
+// stays in the map, so its marker stays and it is tried again later.
+function cui_dk_icon_match(array $cands, ?array $idx, array &$map, string $name): ?string {
     foreach ($cands as $c) {
         $segs = explode('-', $c);
         for ($k = count($segs); $k >= 1; $k--) {
@@ -1079,28 +1147,38 @@ function cui_dk_icon_for(string $src, string $name, string $repo, array $labels,
             $hit = CUI_DK_ICON_FITS[$q] ?? ($idx ? cui_di_lookup($idx, $q) : null);
             if ($hit === null) continue;
             if (str_starts_with($hit, 'fa:')) return $hit;
-            if ($idx && isset($idx['n'][$hit])) return cui_dk_icon_url(CUI_DI_CDN . $idx['n'][$hit], $name, $map);
+            if (!$idx || !isset($idx['n'][$hit])) continue;
+            $vars = cui_di_variants($idx['n'][$hit]);
+            $dir = cui_dk_icon_dir();
+            $fail = $dir === '' ? '' : "$dir/" . cui_dk_icon_key($vars[0]) . '.fail';
+            if ($fail !== '' && is_file($fail) && time() - filemtime($fail) < CUI_DK_ICON_RETRY) {
+                $map[cui_dk_icon_key($vars[0])] = ['src' => $vars[0], 'alt' => null];
+                continue;
+            }
+            return cui_dk_icon_url($vars[0], $name, $map, $vars);
         }
     }
-    foreach (CUI_DK_ICON_WORDS as $re => $glyph) {
-        foreach ($cands as $c) if (preg_match($re, $c)) return $glyph;
-    }
-    return 'fa:cube';
+    return null;
+}
+// an index entry (variant files, or one file in an index saved by an older version) as URLs
+function cui_di_variants($files): array {
+    return array_map(fn($f) => CUI_DI_CDN . $f, array_values((array)$files));
 }
 
 // key of one source (also its file name) and the map key -> source the icon action reads
 function cui_dk_icon_key(string $src): string {
-    return substr(md5("3|$src"), 0, 12); // "3|": icons kept as is (never decoded) since 2026.11.30
+    return substr(md5("4|$src"), 0, 12); // "4|": data folder, brightest variant (2026.11.30)
 }
 function cui_dk_icon_map(?array $set = null): array {
-    $file = CUI_DK_ICON_DIR . '/map.json';
+    $dir = cui_dk_icon_dir();
+    if ($dir === '') return [];
+    $file = "$dir/map.json";
     if ($set === null) return json_decode((string)@file_get_contents($file), true) ?: [];
-    if (!is_dir(CUI_DK_ICON_DIR)) @mkdir(CUI_DK_ICON_DIR, 0755, true);
     ksort($set);
     if (json_encode($set) !== json_encode(cui_dk_icon_map())) {
         @file_put_contents($file, json_encode($set, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
         // drop copies no container uses any more (a recreated container just fetches again)
-        foreach (glob(CUI_DK_ICON_DIR . '/*.{' . implode(',', CUI_DK_ICON_EXTS) . '}', GLOB_BRACE) ?: [] as $f) {
+        foreach (glob("$dir/*.{" . implode(',', CUI_DK_ICON_EXTS) . '}', GLOB_BRACE) ?: [] as $f) {
             if (!isset($set[pathinfo($f, PATHINFO_FILENAME)])) @unlink($f);
         }
     }
@@ -1113,17 +1191,30 @@ function cui_dk_icon_map(?array $set = null): array {
 // (cui_dk_icon_note); it is tried again after CUI_DK_ICON_RETRY, the source may have changed.
 const CUI_DK_UNRAID_ICONS = '/var/lib/docker/unraid/images';
 const CUI_DK_ICON_RETRY = 6 * 3600;
-function cui_dk_icon_url(string $src, string $name, array &$map): string {
+function cui_dk_icon_url(string $src, string $name, array &$map, array $variants = []): string {
     if ($src === '' || $src === CUI_DK_ICON_DEFAULT) return CUI_DK_ICON_DEFAULT;
+    $dir = cui_dk_icon_dir();
+    if ($dir === '') return CUI_DK_ICON_DEFAULT; // no data folder: no icons
     $k = cui_dk_icon_key($src);
     $alt = CUI_DK_UNRAID_ICONS . "/$name-icon.png";
     $map[$k] = ['src' => $src, 'alt' => $map[$k]['alt'] ?? (is_file($alt) ? $alt : null)];
-    $blocked = CUI_DK_ICON_DIR . "/$k.blocked";
+    if (count($variants) > 1) $map[$k]['variants'] = $variants;
+    $blocked = "$dir/$k.blocked";
     if (is_file($blocked) && time() - filemtime($blocked) < CUI_DK_ICON_RETRY) {
         cui_dk_icon_note($name, trim((string)@file_get_contents($blocked)));
         return 'blocked';
     }
-    return "/plugins/unraid-custom-ui/docker/api.php?action=icon&k=$k";
+    if (is_file("$dir/$k.dark")) cui_dk_icon_dark($name, true);
+    // the copy's date in the URL: a new copy (deleted, refreshed) is not taken from the browser cache
+    $v = 0;
+    foreach (array_keys(CUI_IMG_TYPES) as $ext) if (is_file($f = "$dir/$k.$ext")) $v = filemtime($f);
+    return "/plugins/unraid-custom-ui/docker/api.php?action=icon&k=$k&v=$v";
+}
+// a container whose icon is mostly dark (an SVG): shown on a light tile
+function cui_dk_icon_dark(string $name, ?bool $set = null): bool {
+    static $dark = [];
+    if ($set !== null) $dark[$name] = $set;
+    return $dark[$name] ?? false;
 }
 // why a container's icon was refused (set while the list is built, read for its row)
 function cui_dk_icon_note(string $name, ?string $note = null): ?string {
@@ -1181,9 +1272,18 @@ function cui_dk_icon_refuse(?array $head): ?string {
 }
 
 // make the local copy of key $k: the file as is (<key>.<type>), its header checked. Sources
-// tried in order: the template / label URL, then Unraid's cached copy. Returns the file, or
-// null (with <key>.blocked or <key>.fail written).
+// tried in order: the template / label URL, then Unraid's cached copy. A Dashboard Icons icon
+// with variants: the brightest SVG of them (<key>.dark marks one still mostly dark). Returns
+// the file, or null (with <key>.blocked or <key>.fail written).
 function cui_dk_icon_build(string $k, $entry): ?string {
+    $dir = cui_dk_icon_dir();
+    if ($dir === '') return null;
+    if (is_array($entry) && count($entry['variants'] ?? []) > 1 && ($best = cui_dk_icon_brightest($entry['variants']))) {
+        cui_dk_icon_clear($k);
+        if ($best['max'] < CUI_DK_ICON_DARK) @touch("$dir/$k.dark");
+        if (str_starts_with($entry['src'], CUI_DI_CDN)) cui_di_persist();
+        return @file_put_contents("$dir/$k.svg", $best['raw']) ? "$dir/$k.svg" : null;
+    }
     $blocked = null;
     foreach (array_filter(is_array($entry) ? [$entry['src'] ?? null, $entry['alt'] ?? null] : [$entry]) as $src) {
         $got = cui_dk_icon_fetch($src);
@@ -1197,18 +1297,72 @@ function cui_dk_icon_build(string $k, $entry): ?string {
             $blocked ??= $why;
             continue;
         }
-        $out = CUI_DK_ICON_DIR . "/$k.{$head['type']}";
+        $out = "$dir/$k.{$head['type']}";
         cui_dk_icon_clear($k);
+        if ($head['type'] === 'svg' && cui_svg_luma($got['raw'], 'max') < CUI_DK_ICON_DARK) @touch("$dir/$k.dark");
+        if (str_starts_with($src, CUI_DI_CDN)) cui_di_persist(); // the index that found it is worth keeping
         return @file_put_contents($out, $got['raw']) ? $out : null;
     }
     cui_dk_icon_clear($k);
-    if ($blocked !== null) @file_put_contents(CUI_DK_ICON_DIR . "/$k.blocked", $blocked);
-    else @touch(CUI_DK_ICON_DIR . "/$k.fail");
+    if ($blocked !== null) @file_put_contents(cui_dk_icon_dir() . "/$k.blocked", $blocked);
+    else @touch(cui_dk_icon_dir() . "/$k.fail");
     return null;
 }
-const CUI_DK_ICON_EXTS = ['png', 'gif', 'jpg', 'webp', 'ico', 'svg', 'fail', 'blocked'];
+const CUI_DK_ICON_EXTS = ['png', 'gif', 'jpg', 'webp', 'ico', 'svg', 'fail', 'blocked', 'dark'];
+const CUI_DK_ICON_DARK = 0.2; // an SVG whose lightest colour is darker than this (near black) gets a light tile
+
+// of a Dashboard Icons icon's SVG variants, the brightest: ['raw', 'luma'] (null: none usable).
+// Ties keep the first (the base icon).
+function cui_dk_icon_brightest(array $urls): ?array {
+    $best = null;
+    foreach ($urls as $u) {
+        if (!str_ends_with($u, '.svg')) return null; // PNG / WebP variants: colours unknown (never decoded)
+        $got = cui_dk_icon_fetch($u);
+        if (!$got || isset($got['blocked']) || (cui_img_head($got['raw'])['type'] ?? '') !== 'svg') continue;
+        $l = cui_svg_luma($got['raw']);
+        if (!$best || $l > $best['luma'] + 0.05) $best = ['raw' => $got['raw'], 'luma' => $l, 'max' => cui_svg_luma($got['raw'], 'max')];
+    }
+    return $best;
+}
+
+// lightness (0 black .. 1 white) of an SVG's colours, read from its text (fill, stroke,
+// stop-color; shapes without a fill count as black, the default). Nothing is rendered.
+// 'avg' picks the brightest variant; 'max' < CUI_DK_ICON_DARK = even its lightest colour is
+// dark (a black logo): shown on a light tile.
+function cui_svg_luma(string $svg, string $mode = 'avg'): float {
+    $rgb = function (string $c): ?array {
+        $c = strtolower(trim($c));
+        if ($c === 'white') return [1, 1, 1];
+        if ($c === 'black' || $c === 'currentcolor') return [0, 0, 0];
+        if (preg_match('~^#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])~', $c, $m)) { // 6 digits first
+            $h = strlen($m[1]) === 3 ? preg_replace('~(.)~', '$1$1', $m[1]) : $m[1];
+            return [hexdec(substr($h, 0, 2)) / 255, hexdec(substr($h, 2, 2)) / 255, hexdec(substr($h, 4, 2)) / 255];
+        }
+        if (preg_match('~^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)~', $c, $m)) return [$m[1] / 255, $m[2] / 255, $m[3] / 255];
+        return null; // none, url(#gradient) ...: no colour of its own
+    };
+    preg_match_all('~(?:fill|stroke|stop-color)\s*[=:]\s*["\']?([^"\';>]+)~i', $svg, $m);
+    $ls = [];
+    foreach ($m[1] as $c) if ($c = $rgb($c)) $ls[] = 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    // shapes that set no fill of their own inherit the root's, else black
+    $shapes = preg_match_all('~<(path|circle|rect|polygon|ellipse|polyline)\b(?![^>]*\bfill\s*=)(?![^>]*fill\s*:)~i', $svg);
+    $root = preg_match('~<svg\b[^>]*\bfill\s*=\s*["\']([^"\']+)~i', $svg, $r) ? $rgb($r[1]) : null;
+    if (!$root) for ($i = 0; $i < $shapes; $i++) $ls[] = 0.0;
+    if (!$ls) return 0.0;
+    return $mode === 'max' ? max($ls) : array_sum($ls) / count($ls);
+}
 function cui_dk_icon_clear(string $k): void {
-    foreach (CUI_DK_ICON_EXTS as $ext) @unlink(CUI_DK_ICON_DIR . "/$k.$ext");
+    $dir = cui_dk_icon_dir();
+    if ($dir !== '') foreach (CUI_DK_ICON_EXTS as $ext) @unlink("$dir/$k.$ext");
+}
+// Clear Icon Cache (Settings > Docker): every copy, marker and the map; downloaded again on the
+// next visit to Containers. Returns how many files were removed.
+function cui_dk_icon_clear_all(): int {
+    $dir = cui_dk_icon_dir();
+    if ($dir === '') return 0;
+    $n = 0;
+    foreach (glob("$dir/*.{" . implode(',', CUI_DK_ICON_EXTS) . ',json}', GLOB_BRACE) ?: [] as $f) $n += (int)@unlink($f);
+    return $n;
 }
 // GET ?action=icon&k= : serve the local copy (built on first request), typed from its
 // header, never sniffed; an SVG (or anything) opened directly runs nothing (sandbox)
@@ -1218,14 +1372,14 @@ function cui_dk_icon_serve(string $k): void {
     $src = preg_match('/^[0-9a-f]{12}$/', $k) ? (cui_dk_icon_map()[$k] ?? null) : null;
     $file = null;
     if ($src !== null) {
-        foreach (array_keys(CUI_IMG_TYPES) as $ext) if (is_file($f = CUI_DK_ICON_DIR . "/$k.$ext")) $file = $f;
+        foreach (array_keys(CUI_IMG_TYPES) as $ext) if (is_file($f = cui_dk_icon_dir() . "/$k.$ext")) $file = $f;
         $wait = false;
         foreach (['fail', 'blocked'] as $ext) {
-            $f = CUI_DK_ICON_DIR . "/$k.$ext";
+            $f = cui_dk_icon_dir() . "/$k.$ext";
             if (is_file($f) && time() - filemtime($f) < CUI_DK_ICON_RETRY) $wait = true;
         }
         if (!$file && !$wait) {
-            if (!is_dir(CUI_DK_ICON_DIR)) @mkdir(CUI_DK_ICON_DIR, 0755, true);
+            if (!is_dir(cui_dk_icon_dir())) @mkdir(cui_dk_icon_dir(), 0755, true);
             $file = cui_dk_icon_build($k, $src);
         }
     }

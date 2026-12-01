@@ -37,10 +37,35 @@ function cui_settings_post(): array {
                 foreach (['DOCKER_VIEW', 'DOCKER_HIDE_UNRAID', 'DOCKER_HIDE_COMPOSE', 'DOCKER_HIDE_NETWORKS', 'DOCKER_AUTO_ICONS'] as $key) {
                     $cfg[$key] = ($_POST[$key] ?? 'no') === 'yes' ? 'yes' : 'no';
                 }
+                // data folder: empty or Unraid's default = follow the default; else a folder under /mnt
+                $dd = rtrim(trim((string)($_POST['DATA_DIR'] ?? '')), '/');
+                if ($dd === cui_data_default()) $dd = '';
+                if ($dd !== '' && (!preg_match('~^/mnt/[^/]+/.+~', $dd) || preg_match('~(^|/)\.\.?(/|$)~', $dd))) {
+                    $cui_err = 'Data Folder: choose a folder under /mnt (the array or a pool), not the flash drive.';
+                    break;
+                }
+                $cfg['DATA_DIR'] = $dd;
                 $cui_err = cui_hide_rules_save((string)($_POST['HIDE_LABELS'] ?? ''));
                 if ($cui_err !== '') break; // nothing saved: the form shows what was wrong
                 cui_save_cfg($cfg);
                 $cui_msg = 'Docker options saved.';
+                break;
+
+            case 'icons_refresh':
+                require_once __DIR__ . '/docker.php';
+                $cui_err = cui_di_refresh();
+                foreach (CUI_LOGOS as $which) {
+                    if (in_array(cui_logo_source($which), ['dashboard', 'url'], true)) {
+                        @unlink(cui_tmp("logo-failed-$which"));
+                        cui_logo_fetch($which); // written only when it changed
+                    }
+                }
+                $cui_msg = $cui_err === '' ? 'Icons refreshed: new index loaded, logos checked, refused icons will be tried again.' : '';
+                break;
+
+            case 'icons_clear':
+                require_once __DIR__ . '/docker.php';
+                $cui_msg = 'Icon cache cleared (' . cui_dk_icon_clear_all() . ' files): icons are downloaded again on the next visit to Containers.';
                 break;
 
             case 'promote': // preview -> live
@@ -189,6 +214,12 @@ function cui_settings_style(): string {
     $done = true;
     return <<<'CSS'
 <style>
+  /* Data Folder: Unraid's folder picker list opens at the field's top edge in this layout;
+     below the field instead (field height + a small gap) */
+  #cui-data-dir + .fileTree { margin-top: calc(var(--fg-size-control, 30px) + 6px); }
+  /* a glass panel is its own layer (backdrop filter): the next panel would cover the open
+     list, so the panel holding an open picker goes above its neighbours */
+  .cui-panel:has(.fileTree[style*="display: block"]) { position: relative; z-index: 5; }
   .cui-dim { opacity: .6; }
   /* settings grouped by topic: one panel each (the theme makes them glass) */
   .cui-panel { margin: 0 0 16px; padding: 10px 16px 6px; border: 1px solid rgba(128,128,128,.25); border-radius: 12px; }

@@ -240,6 +240,24 @@ $buttons: (
   box-shadow: t.v(edge, control-rim);
 }
 
+// ...except Unraid's folder / file picker list (jquery.filetree: div.textarea.fileTree, shown
+// over the page below its field): it floats, so a near-opaque dark fill (not the translucent
+// field glass, which let the form show through) with the floating shadow. No backdrop blur:
+// it sits inside a glass panel, and nested backdrop filters are slow.
+.Theme--black div.textarea.fileTree {
+  padding: 6px 8px;
+  background: rgb(30 31 35 / 96%);
+  box-shadow: t.v(edge, control-rim), t.v(edge, float-small-shadow);
+
+  ul.jqueryFileTree a {
+    border-radius: 4px;
+  }
+
+  ul.jqueryFileTree a:hover {
+    background: rgb(255 255 255 / 14%);
+  }
+}
+
 // SweetAlert dialogs (confirmations, alerts): the box was a solid #1d1b1b. The context
 // menus' dark glass instead, the theme's dialog corner (radius panel), a soft rim and
 // shadow. Set here, not through --dynamix-sweet-alert-icon-bg-color: that variable also

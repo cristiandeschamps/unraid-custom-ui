@@ -1285,6 +1285,18 @@ html.Theme--black {
   box-shadow: var(--fg-edge-control-rim);
 }
 
+.Theme--black div.textarea.fileTree {
+  padding: 6px 8px;
+  background: rgba(30, 31, 35, 0.96);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-float-small-shadow);
+}
+.Theme--black div.textarea.fileTree ul.jqueryFileTree a {
+  border-radius: 4px;
+}
+.Theme--black div.textarea.fileTree ul.jqueryFileTree a:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
 .Theme--black .sweet-alert {
   border: 0;
   border-radius: var(--fg-radius-panel);
