@@ -435,29 +435,12 @@
     return `<span class="cui-dk-src cui-dk-src-${origin}" title="${s.title}">${inner}</span>`;
   };
 
-  // the old-school broken image, our own pixel drawing (16 x 16 cells): a page with a folded
-  // corner and a torn-off corner, a green and a blue square, a pink triangle
-  const BROKEN_IMAGE =
-    '<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true">' +
-    '<path fill="#c9c9d2" d="M2 2h8v12h-8zM10 5h4v5h-4zM10 10h3v1h-3zM10 11h2v1h-2zM10 12h1v1h-1z"/>' +
-    '<path fill="#9b9b9b" d="M10 2h1v3h-1zM11 3h1v2h-1zM12 4h1v1h-1z"/>' +
-    '<path fill="#ffffff" d="M11 2h1v1h-1zM12 3h1v1h-1zM13 4h1v1h-1z"/>' +
-    '<path fill="#000000" d="M1 1h1v14h-1zM2 1h9v1h-9zM11 1h1v1h-1zM12 2h1v1h-1zM13 3h1v1h-1zM14 4h1v7h-1zM13 10h1v1h-1zM12 11h1v1h-1zM11 12h1v1h-1zM10 13h1v1h-1zM2 14h8v1h-8zM12 13h3v1h-3zM14 12h1v1h-1zM11 15h4v1h-4z"/>' +
-    '<path fill="#c9c9d2" d="M11 14h3v1h-3zM13 12h1v1h-1z"/>' +
-    '<path fill="#1f9a2e" d="M4 3h3v3h-3z"/>' +
-    '<path fill="#7be37b" d="M5 4h1v1h-1z"/>' +
-    '<path fill="#000000" d="M7 4h1v3h-1zM5 6h2v1h-2z"/>' +
-    '<path fill="#1f5fe0" d="M9 6h3v3h-3z"/>' +
-    '<path fill="#62e3ff" d="M10 7h1v1h-1z"/>' +
-    '<path fill="#0b2f8a" d="M12 7h1v2h-1zM10 9h3v1h-3z"/>' +
-    '<path fill="#ff4fd8" d="M3 9h1v4h-1zM4 11h1v2h-1zM5 12h1v1h-1z"/>' +
-    '<path fill="#ff6a00" d="M3 8h1v1h-1zM4 9h1v2h-1zM5 11h1v1h-1zM6 12h1v1h-1z"/>' +
-    '<path fill="#000000" d="M3 13h4v1h-4z"/>' +
-    "</svg>";
+  // icon refused: Font Awesome's window-close-o (Unraid ships FA 4.7), red on a white box
+  const BROKEN_IMAGE = '<i class="fa fa-window-close-o" aria-hidden="true"></i>';
 
   // container icon: an image, or a Font Awesome symbol when none was found ("fa:<glyph>")
   const iconHtml = (c) => {
-    // refused (too big, not an image ...): the classic broken image, the reason on hover
+    // refused (too big, not an image ...): a red cross on a white box, the reason on hover
     if (c.icon === "blocked") {
       return `<span class="cui-dk-icon cui-dk-icon-broken" title="${esc(c.iconNote || "Icon blocked.")}" role="img" aria-label="${esc(c.iconNote || "Icon blocked.")}">${BROKEN_IMAGE}</span>`;
     }

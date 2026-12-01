@@ -259,11 +259,21 @@ table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td).cui-dk-c-u
   border-radius: 5px;
   object-fit: contain;
 }
-/* icon refused (too big, not an image ...): the old-school broken image, reason on hover */
+/* icon refused (too big, not an image ...): red window-close-o on a white box with a grey
+   border, like an old browser's broken image; the reason on hover */
 .cui-dk-icon-broken {
   display: inline-flex;
-  border-radius: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid #9a9a9a;
+  border-radius: 2px;
+  background: #fff;
   cursor: help;
+}
+.cui-dk-icon-broken > i {
+  color: #e0242b;
+  font-size: 14px;
 }
 .cui-dk-name a {
   color: inherit;
