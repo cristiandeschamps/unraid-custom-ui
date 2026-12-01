@@ -869,3 +869,68 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+
+
+/* ---- user-scripts-editor.js ---- */
+// User Scripts > Edit Script: the theme shows the plugin's editor block (.editing) as a
+// dialog over a backdrop (scss/plugins/_user-scripts.scss). Inside the page's glass panel
+// its z-index only counts within the panel, so the header, nav and footer stayed above
+// the backdrop. Moved to the end of <body> the first time it is shown: the plugin finds it
+// by class / id (jQuery ".editing", ace.edit("itemEditor")), so nothing else changes.
+// Escape outside the editor's text closes it like Cancel.
+(() => {
+  const start = () => {
+    const block = document.querySelector(".content > .editing");
+    if (!block || !document.querySelector("#itemEditor")) return;
+    const lift = () => {
+      if (block.style.display === "block" && block.parentElement !== document.body) {
+        document.body.append(block);
+        window.ace?.edit("itemEditor")?.resize();
+      }
+    };
+    new MutationObserver(lift).observe(block, { attributes: true, attributeFilter: ["style"] });
+    lift();
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || block.style.display !== "block") return;
+      if (e.target.closest?.(".ace_editor")) return; // Ace uses Escape itself
+      window.cancelEdit?.();
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
+
+/* ---- user-scripts-menu.js ---- */
+// User Scripts: the script cog's menu (Edit Name / Description / Script, Delete) is a
+// Tooltipster tip on .ca_nameEdit. The plugin opens it on the top side, on hover after 1s
+// (and closes it on mouse leave): centred on a cog at the panel's left edge, the ~580px tip
+// got pushed against the window edge and covered the row above, and it popped up whenever
+// the pointer crossed a cog. Changed on the existing instance, the first time the pointer
+// reaches a cog (before any click): opens on the right of the cog (bottom / top when there
+// is no room), on a click / tap only, at once; closes on a click / tap (on the cog or
+// outside), not when the pointer leaves. The plugin's other options stay as they are.
+(() => {
+  const options = {
+    side: ["right", "bottom", "top"],
+    distance: 8,
+    delay: 0,
+    triggerOpen: { click: true, tap: true },
+    triggerClose: { click: true, tap: true, scroll: false, mouseleave: false },
+  };
+  const setUp = (e) => {
+    const cog = e.target.closest?.(".ca_nameEdit.tooltipstered");
+    const $ = window.jQuery;
+    if (!cog || cog.dataset.fgMenu || !$?.fn?.tooltipster) return;
+    try {
+      const tip = $(cog).tooltipster("instance");
+      if (!tip) return;
+      for (const [name, value] of Object.entries(options)) tip.option(name, value);
+      cog.dataset.fgMenu = "1";
+    } catch {
+      // not a Tooltipster origin (yet): the plugin's default behaviour
+    }
+  };
+  for (const type of ["pointerover", "mouseover", "touchstart", "focusin"])
+    document.addEventListener(type, setUp, { capture: true, passive: true });
+})();

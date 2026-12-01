@@ -24,6 +24,7 @@
 @use "pages/docker";
 @use "pages/vms";
 @use "pages/tools";
+@use "pages/settings";
 @use "plugins/disk-location";
 @use "plugins/compose-manager";
 @use "plugins/custom-ui-docker";
@@ -38,3 +39,6 @@
 @use "plugins/network-stats";
 @use "plugins/plugin-surfaces";
 @use "plugins/ca-auto-update";
+@use "plugins/user-scripts";
+@use "plugins/fix-common-problems";
+@use "plugins/nvidia-driver";

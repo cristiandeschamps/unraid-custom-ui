@@ -1,0 +1,469 @@
+// User Scripts / User Scripts Enhanced (Settings > User Scripts): the plugin paints its
+// category bars, the 2px frames of the open categories and script rows, row separators,
+// hover tints, icons and scrollbar from --brand-red -> --brand-orange gradients (bright
+// red-orange bars on the glass page). Within its container the two brand variables become
+// two shades of the accent blue: every rule we do not replace follows.
+//
+// List view (.vm-list): the plugin lays each script out as a flex row of fixed-width cells
+// (name + description squeezed into 300px, an empty 170px cell for the hidden custom cron
+// field, the log icons wherever that leaves them). Here the rows share one grid (subgrid),
+// so every column lines up from row to row: name over its description on the left, then
+// Run Script, Run In Background, the schedule (custom cron field under it when shown) and
+// the log icons. An open category is one card: its bar on top, the scripts in a light well,
+// hairline separators instead of the 2px gradient frames.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$header-height: 38px; // 10px padding + 13px bold line, measured
+$card-radius: t.corner($header-height);
+
+// a round glass icon button around a Font Awesome glyph (white icon, glass hover)
+@mixin icon-button($size, $icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  color: t.v(text, primary);
+  font-size: $icon !important;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+
+  i {
+    color: inherit;
+    font-size: inherit;
+  }
+
+  &:hover {
+    @include m.glass-hover;
+    color: t.v(text, primary);
+  }
+}
+
+// Edit Name / Edit Description: the cancel (fa-times) and apply (fa-check) icons, red and
+// green glyphs in <font color> wrappers, become 30px glass buttons (the field's height),
+// the glyphs still red / green
+@mixin edit-actions {
+  // the "&nbsp;&nbsp;" between the two: font-size 0 collapses it, the nested <font>'s
+  // margin is the 8px (no flex gap: the collapsed text is still an item)
+  font {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0;
+  }
+
+  font font {
+    margin-left: 8px;
+  }
+
+  :is(.fa-times, .fa-check) {
+    @include icon-button(30px, 13px);
+  }
+
+  // the owner's call: the cancel / apply glyphs keep red / green (theme's system colours)
+  .fa-times,
+  .fa-times:hover {
+    color: t.v(tint, system-red);
+  }
+
+  .fa-check,
+  .fa-check:hover {
+    color: t.v(tint, system-green);
+  }
+}
+
+.Theme--black #categories-container {
+  --brand-red: #{t.v(tint, accent)};
+  --brand-orange: #{t.v(tint, system-blue)};
+
+  .category-header {
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
+    border-radius: $card-radius;
+    color: t.v(text, primary);
+  }
+
+  .category.expanded > .category-header {
+    background: t.v(glass, selected-fill);
+    border-radius: $card-radius $card-radius 0 0;
+  }
+
+  // the category bar's settings cog: a 28px glass circle centred in the 38px bar (5px
+  // from its top, bottom and right edge), like the theme's other icon buttons
+  .category-settings-cog {
+    @include icon-button(28px, 14px);
+    top: ($header-height - 28px) * 0.5;
+    right: ($header-height - 28px) * 0.5;
+  }
+
+  // the open category's well: replaces the 2px gradient frame (background-image layers)
+  .category-content {
+    background: rgb(255 255 255 / 5%);
+    border-radius: 0 0 $card-radius $card-radius;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 14%);
+  }
+
+  // script names: an inline style="color:#ff8c2f" (white, like every title on the theme);
+  // the edit cog and the file / download / delete icons: Unraid's .warning orange (secondary
+  // white, the action icons' look elsewhere)
+  span[style*="ff8c2f" i] {
+    color: t.v(text, primary) !important;
+  }
+
+  .warning {
+    color: t.v(text, secondary);
+
+    &:hover {
+      color: t.v(text, primary);
+    }
+  }
+
+  // ---- list view ----
+  .category-scripts.vm-list {
+    display: grid;
+    // fixed schedule and log columns: every category's grid lines up with the others
+    grid-template-columns: minmax(260px, 1fr) auto auto 200px 100px;
+    padding: 4px 0;
+
+    > tr {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+      gap: 4px 12px;
+      width: auto;
+      min-width: 0;
+      padding: 10px 16px;
+
+      // hairline separators instead of the 2px gradient (border-image)
+      &:not(:last-child) {
+        border-bottom: 1px solid t.v(table, separator);
+        border-image: none;
+      }
+
+      &::after {
+        background: t.v(table, alt);
+      }
+
+      > td {
+        min-width: 0;
+        max-width: none;
+        width: auto !important;
+        padding: 0;
+      }
+
+      // name cell: its name line and its description become two grid items of column 1
+      > td:nth-child(1) {
+        display: contents;
+
+        // the name line is a flex row whose "&nbsp;&nbsp;" between the cog and the name
+        // becomes a flex item of its own (+7px and a second gap): font-size 0 collapses
+        // it (still an item, so no flex gap: the name's margin is the 8px), the name gets
+        // its size back
+        > font {
+          grid-column: 1;
+          grid-row: 1;
+          margin: 0;
+          font-size: 0;
+
+          > b {
+            margin-left: 8px;
+            font-size: 1.3rem;
+          }
+        }
+
+        > br {
+          display: none;
+        }
+
+        > .ca_descEdit {
+          grid-column: 1;
+          grid-row: 2;
+          color: t.v(text, idle);
+          font-size: 1.2rem;
+          line-height: 1.4;
+        }
+
+        // the script's edit cog: a 24px glass circle (inline font-size 1.9rem on the span)
+        .ca_nameEdit:not(:has(input)) {
+          @include icon-button(24px, 12px);
+        }
+
+        // Edit Name (editName() puts a text field, a <br> and the cancel / apply icons in
+        // the cog's span): field and buttons on one line in place of the name
+        .ca_nameEdit:has(input) {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 1.3rem !important;
+
+          > br {
+            display: none;
+          }
+
+          input {
+            width: 260px;
+            margin: 0;
+          }
+
+          @include edit-actions;
+        }
+
+        > font:has(.ca_nameEdit input) > b {
+          display: none;
+        }
+
+        // Edit Description (a 40 x 5 textarea, <br>, the same icons): the textarea the
+        // column's width, the buttons under it
+        > .ca_descEdit:has(textarea) {
+          textarea {
+            width: 100%;
+            box-sizing: border-box;
+          }
+
+          @include edit-actions;
+        }
+      }
+
+      > td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1 / 3;
+      }
+
+      > td:nth-child(3) {
+        grid-column: 3;
+        grid-row: 1 / 3;
+      }
+
+      // schedule, with the custom cron field under it when "Custom" is picked
+      > td:nth-child(4) {
+        grid-column: 4;
+        grid-row: 1 / 3;
+
+        select {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+
+      > td:nth-child(5) {
+        grid-column: 4;
+        grid-row: 2;
+
+        &:has(> input[hidden]) {
+          display: none;
+        }
+
+        input {
+          width: 100%;
+          margin: 0;
+        }
+      }
+
+      &:has(> td:nth-child(5) > input:not([hidden])) > td:nth-child(4) {
+        grid-row: 1;
+      }
+
+      // log icons (view / download / delete), a fixed slot so rows without a log keep the
+      // columns
+      > td:nth-child(6) {
+        grid-column: 5;
+        grid-row: 1 / 3;
+        gap: 14px;
+        justify-content: flex-end;
+
+        i {
+          font-size: 1.6rem !important;
+        }
+      }
+
+      // running status: its own line under the row, only while it says something
+      > td:nth-child(7) {
+        grid-column: 1 / -1;
+        grid-row: 3;
+
+        &:not(:has(span:not(:empty))) {
+          display: none;
+        }
+      }
+    }
+  }
+
+  // panel view: cards on the glass instead of the gradient frames
+  .category-scripts.vm-panel > tr {
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
+  }
+}
+
+// Category Settings / Change Order dialogs (SweetAlert2, outside #categories-container):
+// the script and category rows were 2px red -> orange gradient frames (background-image
+// layers). A glass control instead, 30px high, the controls' corner.
+.Theme--black .swal2-popup {
+  :is(.category-settings-script-item, .category-order-row) {
+    align-items: center;
+    min-height: t.v(size, control);
+    box-sizing: border-box;
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
+    border-radius: t.v(radius, button);
+  }
+
+  .category-order-row {
+    border-radius: t.v(radius, button) t.v(radius, button) 0 0;
+  }
+
+  // the sub-list under each category (drop zone for nesting): a faint dashed hairline
+  // joined to its row instead of the 2px dotted brand frame
+  .category-order-sublist {
+    border: 1px dashed rgb(255 255 255 / 14%);
+    border-top: 0;
+    border-radius: 0 0 t.v(radius, button) t.v(radius, button);
+  }
+
+  :is(.category-settings-script-handle, .category-order-handle) {
+    color: t.v(text, tertiary);
+  }
+
+  .category-settings-info {
+    color: t.v(text, idle);
+  }
+}
+
+// Edit Script: the plugin shows a block (.editing: title, Cancel / Save Changes, a 500px
+// Ace editor at 90% of the page width) at the top of the page above the script list, and
+// hides it again (jQuery show / hide: an inline display). While shown it becomes a dialog:
+// fixed in the middle of the window over a 60% backdrop (a spread shadow), the dark glass
+// of the other dialogs (_forms: .swal2-popup), title on top, the editor the dialog's
+// width, Cancel / Save Changes under it on the right (Save on the selected fill).
+.Theme--black .editing[style*="block"] {
+  position: fixed;
+  z-index: 10000;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  width: min(1200px, calc(100vw - 48px));
+  padding: 20px;
+  border-radius: t.v(radius, panel);
+  background: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 20px 60px rgb(0 0 0 / 50%),
+    0 0 0 100vmax rgb(0 0 0 / 60%);
+
+  > center {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      "title title title"
+      "editor editor editor"
+      ". cancel save";
+    gap: 16px 12px;
+    align-items: center;
+
+    > br {
+      display: none;
+    }
+
+    > b {
+      grid-area: title;
+      overflow: hidden;
+      font-size: 1.5rem;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > input[onclick^="cancelEdit"] {
+      grid-area: cancel;
+      margin: 0;
+    }
+
+    > input[onclick^="saveEdit"] {
+      grid-area: save;
+      margin: 0;
+      background: t.v(glass, selected-fill);
+
+      &:hover {
+        background: t.v(glass, selected-hover-fill);
+      }
+    }
+  }
+
+  #itemEditor {
+    grid-area: editor;
+    width: 100% !important;
+    height: min(640px, calc(100vh - 200px)) !important;
+    border-radius: t.v(radius, table);
+    overflow: hidden;
+  }
+}
+
+// User Scripts Enhanced settings > Custom CSS: a CodeMirror editor (Dracula theme, auto
+// height) next to the glass fields: a solid #282a36 strip one line high with a hard
+// border. A field like the others (glass fill, rim, the textareas' corner), at least
+// eight lines high, the gutter on the glass with a hairline, the cursor white.
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror {
+  box-sizing: border-box;
+  width: min(100%, 92ch);
+  padding: 4px 0;
+  border: 0;
+  border-radius: t.v(radius, field);
+  background: t.v(glass, control-fill) !important; // Dracula: #282a36 !important
+  box-shadow: t.v(edge, control-rim);
+  overflow: hidden;
+  font-size: 1.3rem;
+  transition:
+    background-color t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+
+  &:hover {
+    background: rgb(255 255 255 / 12%) !important;
+  }
+
+  &.CodeMirror-focused {
+    background: rgb(255 255 255 / 14%) !important;
+  }
+
+  .CodeMirror-scroll {
+    min-height: 160px;
+  }
+
+  .CodeMirror-gutters {
+    border-right: 1px solid t.v(table, separator);
+    background: transparent !important;
+  }
+
+  .CodeMirror-linenumber {
+    color: t.v(text, tertiary);
+  }
+
+  .CodeMirror-cursor {
+    border-left-color: t.v(text, primary);
+  }
+}
+
+// ...and View Mode Highlighting (a jQuery dropdownchecklist: List / Panel) was ~80px wide,
+// cut to "List, Pa": as wide as the selects above it
+.Theme--black #ddcl-view_mode_highlighting {
+  width: 400px;
+  max-width: 100%;
+
+  > .ui-dropdownchecklist-selector {
+    box-sizing: border-box;
+    width: 100% !important;
+  }
+
+  .ui-dropdownchecklist-text {
+    width: auto !important;
+  }
+}

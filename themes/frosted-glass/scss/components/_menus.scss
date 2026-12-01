@@ -105,8 +105,16 @@ $menu-padding: 6px;
 // field's corner. The open list: the dropdown checklists' dark glass, rounded items, the
 // accent highlight like the context menus.
 .Theme--black .searchable-select {
+  // Unraid's own sheet sets min-height: 0 on this input, which beat the fields' 30px: it
+  // stood 25px tall among 30px selects
   input.searchable-select-input {
+    min-height: t.v(size, control);
     padding-right: 30px;
+    // it shares the selects' chevron (two background gradients): inside the rounded box
+    // like theirs (components/_forms.scss), not on the right edge
+    background-position:
+      calc(100% - 16px) center,
+      calc(100% - 12px) center;
   }
 
   button[type="button"] {
@@ -120,6 +128,7 @@ $menu-padding: 6px;
     box-shadow: none;
     color: t.v(text, secondary);
     font-size: 10px;
+    letter-spacing: 0; // the buttons' 1.8px pushed the arrow off centre
 
     &:hover,
     &:active {

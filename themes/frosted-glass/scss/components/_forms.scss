@@ -38,6 +38,8 @@ $fields: (
   'input[type="time"]',
   'input[type="datetime-local"]',
   'input[type="file"]',
+  // a text field too (Network Stats aliases, ...): it was left flat grey
+  "input:not([type])",
   "textarea",
   "select"
 );
@@ -93,8 +95,27 @@ $fields: (
       calc(100% - 12px) center;
   }
 
+  // Unraid's narrow selects (select.narrow: Custom Tab's URL / Built-In Page, ...) are a fixed
+  // 76px: with the theme's padding and chevron only ~30px of text was left ("URL (" for "URL
+  // (Open Same Tab)"). As wide as their longest option, at least 76px, at most a field.
+  select.narrow#{$not-unapi} {
+    width: auto;
+    min-width: 76px;
+    max-width: 400px !important; // Unraid: .narrow { max-width: 150px !important }
+  }
+
   textarea#{$not-unapi} {
     line-height: 1.5;
+  }
+
+  // config editors (textarea with cols and no spell check: SMB Extras, ...): Unraid's 400px
+  // field cap wrapped every long line (paths, user lists); wide enough for their columns, no
+  // wrapping (a long line scrolls sideways), still within the page
+  textarea[cols][spellcheck="false"]#{$not-unapi} {
+    width: min(100%, 92ch);
+    max-width: none;
+    white-space: pre;
+    overflow-x: auto;
   }
 
   // file input: the native "Choose File" button as a glass button
@@ -228,6 +249,18 @@ $buttons: (
   }
 }
 
+// the confirm button of a question (Cancel beside it): the main action, so the selected
+// glass fill at rest (emphasis through fill, white label); lone buttons (OK, Dismiss) stay
+// plain glass
+.Theme--black .sweet-alert[data-has-cancel-button="true"] button.confirm {
+  background: t.v(glass, selected-fill) !important;
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-hover-fill) !important;
+  }
+}
+
 // div.textarea: Unraid's scrolling box for file trees (Install Plugin "Select local plugin
 // file", ...): only a bottom border (a stray line in a panel). An inset field box instead,
 // the field look at the field radius.
@@ -278,6 +311,58 @@ $buttons: (
   background-color: rgb(0 0 0 / 60%);
 }
 
+// SweetAlert2 dialogs (plugins that bring their own copy: User Scripts' Category Settings,
+// Change Order, ...): the same dark glass as .sweet-alert instead of a #19191a box in a 2px
+// red -> orange gradient frame (swal.css: padding-box / border-box backgrounds), the same
+// 60% backdrop, and the buttons like SweetAlert's: glass, the confirm one (with a Cancel
+// beside it) on the selected fill, no 3px focus ring (the fill shows focus).
+.Theme--black .swal2-container.swal2-backdrop-show {
+  background: rgb(0 0 0 / 60%);
+}
+
+.Theme--black .swal2-popup {
+  // the plugin's lists inside take their colours from these (see plugins/_user-scripts)
+  --brand-red: #{t.v(tint, accent)};
+  --brand-orange: #{t.v(tint, system-blue)};
+
+  border: 0;
+  border-radius: t.v(radius, panel);
+  background: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 20px 60px rgb(0 0 0 / 50%);
+  color: t.v(text, primary);
+}
+
+.Theme--black .swal2-popup .swal2-styled:is(.swal2-confirm, .swal2-cancel, .swal2-deny) {
+  min-height: t.v(size, control);
+  padding: 0 16px;
+  border: 0;
+  border-radius: t.v(radius, button);
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  color: t.v(text, primary);
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-fill);
+  }
+
+  &:focus {
+    box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  }
+}
+
+.Theme--black .swal2-popup .swal2-actions:has(.swal2-cancel:not([style*="none"])) .swal2-confirm {
+  background: t.v(glass, selected-fill);
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-hover-fill);
+  }
+}
+
 // Task sheets (.sweet-alert.nchan: plugin install / update, Unraid update, changelogs):
 // a 42px title band (Unraid's padding made it ~41px), the dialog's corners from it (THE
 // corner rule: corner(42) = 16px; the panel token's 34px was made for big tiles and looked
@@ -295,6 +380,11 @@ $sheet-title: 42px;
     height: $sheet-title;
     padding: 0 calc(#{t.v(size, control)} + 12px) 0 16px; // clear of the control
     line-height: 1.2;
+    // SweetAlert paints every title on a rgba(192 192 192 / 30%) grey band: above the
+    // status band's tint it read as two unrelated bars. The title is part of the glass
+    // instead, a hairline under it; only the status band is coloured.
+    background: transparent;
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 8%);
   }
 
   // status band: the theme's system tints (Unraid: its own #3b82c4 / #3a9c47 / #e24b4a)
@@ -429,4 +519,10 @@ $sheet-title: 42px;
   &:has(.ui-state-disabled) {
     opacity: 0.45;
   }
+}
+
+// Unraid's round checkmarks (label.checkbox > input + span.checkmark: CPU Pinning cores, ...):
+// checked = --brand-orange, the one orange "on" state left. The accent blue, like switches.
+.Theme--black label.checkbox input:checked ~ .checkmark {
+  background-color: t.v(tint, accent);
 }

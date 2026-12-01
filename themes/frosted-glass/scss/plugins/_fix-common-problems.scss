@@ -1,0 +1,82 @@
+// Fix Common Problems (Settings > Fix Common Problems): the plugin places its blocks with
+// fixed pixels: the settings table in a 600px float, "Permission Fix Excluded On" pushed
+// right with margin-left: 540px (it overlapped the float's edge, its field then ran across
+// the page), the folder picker another 240px in with a 305px scroll box, and a centred
+// "Exclude Selected" between them. A second column beside the settings instead: label,
+// field, button and folder list stacked and left-aligned at the field width, the folder list
+// an inset well. Scoped to the page through its folder list (#excludedFoldersList).
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$fcp-col: 420px;
+
+.Theme--black #displaybox:has(#excludedFoldersList) {
+  // the settings column: as wide as its table
+  div[style*="width:600px"]:has(#frequency) {
+    width: auto !important;
+    margin-right: 32px;
+
+    // its rows: the 30px fields touched each other; the settings pages' row gap (8px)
+    td {
+      padding: 4px 12px 4px 0;
+    }
+  }
+
+  // the exclusions column: beside the float (its own block formatting context), not at a
+  // fixed 540px
+  div:has(> #excludedFoldersList) {
+    overflow: hidden;
+    max-width: $fcp-col;
+    margin-left: 0 !important;
+
+    > b {
+      display: block;
+    }
+
+    #excludedPerms {
+      display: block;
+      width: 100%;
+      max-width: none;
+      margin: 6px 0;
+    }
+
+    > center {
+      text-align: left;
+    }
+
+    #excludedFoldersList {
+      @include m.inset-box(8px 10px);
+      width: 100% !important;
+      max-height: 200px !important;
+      margin: 0 !important;
+      overflow: auto !important;
+    }
+  }
+
+  // the results tables: the Fix button in the text and Ignore Warning in the next cell sat
+  // at different heights; every cell centred vertically
+  table td {
+    vertical-align: middle;
+  }
+
+  // the results tables (Errors / Warnings / Ignored): the text ran to each row's top and
+  // bottom edge; room above and below every entry
+  table:not(:has(#frequency)) td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  // Unraid's table.tablesorter cells: justified text (wide gaps between words in narrow
+  // cells) 6px from the edge. Left-aligned, 12px in, headers too; and the four tables
+  // (Errors / Warnings / Ignored / All Ignored) were stacked edge to edge: the panel gap
+  table.tablesorter {
+    // !important: the theme's nested-table rule (components/_tabs.scss) sets margin: 0
+    // through a selector with more weight
+    margin-bottom: t.v(size, gap) !important;
+
+    :is(td, th) {
+      padding-left: 12px;
+      text-align: left;
+    }
+  }
+}

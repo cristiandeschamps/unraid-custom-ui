@@ -49,3 +49,10 @@ html.Theme--black {
   scrollbar-width: auto;
   scrollbar-color: #686868 #1f1f1f;
 }
+
+// Text selection: Unraid's orange (--orange-800) was the one orange left in a blue-accent
+// theme (selected field text, page text). The accent blue, translucent, white text.
+.Theme--black ::selection {
+  color: #fff;
+  background-color: rgb(10 132 255 / 55%);
+}

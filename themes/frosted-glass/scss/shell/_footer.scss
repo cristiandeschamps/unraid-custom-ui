@@ -62,38 +62,11 @@ $room: calc(#{$outer-y + $height} + 2 * #{t.v(size, gap)}); // space kept under 
   }
 }
 
-// Custom UI preview badge: a glass button like the theme's buttons (30px control, its
-// radius), white label like every button (coloured text on glass is hard to read).
-// Its inline style needs !important.
+// Custom UI preview switch (the plugin's own yellow look, the same with or without the
+// theme): only placed on the theme's grid, its gap above the footer
 .Theme--black #customui-preview-badge {
   left: $outer-x !important;
   bottom: calc(#{$outer-y + $height} + #{t.v(size, gap)}) !important;
-  display: inline-flex;
-  align-items: center;
-  height: $badge-height;
-  padding: 0 14px !important;
-  border-radius: t.v(radius, button) !important;
-  background: t.v(glass, control-fill) !important;
-  backdrop-filter: t.v(glass, panel-filter);
-  box-shadow: t.v(edge, control-rim), t.v(edge, float-small-shadow) !important;
-  color: t.v(text, primary) !important;
-  // longhands: `inherit` is not allowed inside the font shorthand (the whole line was
-  // dropped, leaving the badge's inline 12px/1.6 sans-serif)
-  font-family: inherit !important;
-  font-size: 1.2rem !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  transition:
-    background t.v(motion, fast),
-    box-shadow t.v(motion, normal);
-
-  &:hover {
-    background: t.v(glass, selected-fill) !important;
-    backdrop-filter: t.v(glass, selected-filter);
-    box-shadow: t.v(edge, control-rim), t.v(edge, float-small-shadow) !important;
-  }
 }
 
 // task tray (#opTray, bottom right): minimised plugin install / update dialogs as cards.
