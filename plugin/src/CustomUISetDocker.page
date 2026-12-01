@@ -33,10 +33,12 @@ _(Hide The Compose Tab)_:
   <span class="cui-dim">Hides the Compose Manager plugin's "Compose" tab: its stacks are managed from Containers
   (Compose Up / Down / Update in the stack menu, files in the Compose tab of a container). It still loads in the background.</span>
 
+<?php if (is_file('/var/log/plugins/docker.networks.plg')): // only with the Docker Networks plugin ?>
 _(Hide The Plugin's Networks Tab)_:
 : <select name="DOCKER_HIDE_NETWORKS"><?= $opt('DOCKER_HIDE_NETWORKS', '') ?></select>
   <span class="cui-dim">Hides the Docker Networks plugin's "Networks" tab: our Networks tab lists, creates and deletes
   networks. "Attach Containers" in a network's menu still opens the plugin's tab when needed.</span>
+<?php endif; ?>
 
 _(Find Missing Icons)_:
 : <select name="DOCKER_AUTO_ICONS"><?= $opt('DOCKER_AUTO_ICONS', '') ?></select>

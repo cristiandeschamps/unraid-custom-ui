@@ -35,6 +35,8 @@ function cui_settings_post(): array {
             case 'docker':
                 $cfg = cui_cfg();
                 foreach (['DOCKER_VIEW', 'DOCKER_HIDE_UNRAID', 'DOCKER_HIDE_COMPOSE', 'DOCKER_HIDE_NETWORKS', 'DOCKER_AUTO_ICONS'] as $key) {
+                    // shown only while its plugin is installed: keep the stored value otherwise
+                    if ($key === 'DOCKER_HIDE_NETWORKS' && !isset($_POST[$key])) continue;
                     $cfg[$key] = ($_POST[$key] ?? 'no') === 'yes' ? 'yes' : 'no';
                 }
                 // data folder: empty or Unraid's default = follow the default; else a folder under /mnt
