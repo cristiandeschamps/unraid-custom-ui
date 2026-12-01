@@ -165,6 +165,11 @@ function cui_on(array $cfg, string $key): bool {
     return ($cfg[$key] ?? 'no') === 'yes';
 }
 
+// WuSiYu's custom.css plugin installed? (Unraid's installed-plugin marker, or its web folder)
+function cui_customcss_installed(): bool {
+    return is_file('/var/log/plugins/custom.css.plg') || is_dir('/usr/local/emhttp/plugins/custom.css');
+}
+
 // ---- scratch / cache files ----------------------------------------------------
 
 // Private folder in RAM for caches and scratch files, root-only. Some caches hold Docker
