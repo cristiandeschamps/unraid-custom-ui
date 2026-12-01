@@ -56,3 +56,38 @@
   display: inline-block;
   margin-top: 6px;
 }
+
+// CPU Pinning (Settings > CPU Pinning, VM and Docker tabs): the vCPU count and Deselect All
+// shared one cell and wrapped as they could (the dropdown shorter and off to the side, rows
+// touching), while the core checkmarks sat at the top of the row. The two controls stacked
+// in a fixed column, same width, left-aligned, a gap between them; every cell of the row
+// centred vertically, so the two checkmark rows face the two controls.
+.Theme--black tr:has(> td > select[class*="vcpus-"]) > td {
+  vertical-align: middle;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.Theme--black td:has(> select[class*="vcpus-"]) {
+  width: 140px;
+
+  > select,
+  > input[type="button"] {
+    display: block;
+    box-sizing: border-box;
+    width: 140px;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  > input[type="button"] {
+    margin-top: 8px;
+  }
+}
+
+// its table: Unraid's inline width: auto left it short of the panel once the controls column
+// got narrower; the panel's full width
+.Theme--black table.tablesorter:has(select[class*="vcpus-"]) {
+  width: 100% !important;
+}

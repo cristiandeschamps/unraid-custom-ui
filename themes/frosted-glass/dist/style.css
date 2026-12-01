@@ -2671,6 +2671,32 @@ html.Theme--black {
   margin-top: 6px;
 }
 
+.Theme--black tr:has(> td > select[class*="vcpus-"]) > td {
+  vertical-align: middle;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.Theme--black td:has(> select[class*="vcpus-"]) {
+  width: 140px;
+}
+.Theme--black td:has(> select[class*="vcpus-"]) > select,
+.Theme--black td:has(> select[class*="vcpus-"]) > input[type="button"] {
+  display: block;
+  box-sizing: border-box;
+  width: 140px;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+.Theme--black td:has(> select[class*="vcpus-"]) > input[type="button"] {
+  margin-top: 8px;
+}
+
+.Theme--black table.tablesorter:has(select[class*="vcpus-"]) {
+  width: 100% !important;
+}
+
 .Theme--black :is(.flex-container-layout_h, .flex-container_h) > div[style*="background-color"] {
   background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45));
   border: 0;
