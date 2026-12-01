@@ -1079,7 +1079,16 @@ function cui_dk_icon_for(string $src, string $name, string $repo, array $labels,
             $hit = CUI_DK_ICON_FITS[$q] ?? ($idx ? cui_di_lookup($idx, $q) : null);
             if ($hit === null) continue;
             if (str_starts_with($hit, 'fa:')) return $hit;
-            if ($idx && isset($idx['n'][$hit])) return cui_dk_icon_url(CUI_DI_CDN . $idx['n'][$hit], $name, $map);
+            if (!$idx || !isset($idx['n'][$hit])) continue;
+            $di = CUI_DI_CDN . $idx['n'][$hit];
+            // listed in the index but its file is gone upstream (404 last time): keep it in the
+            // map (so its marker stays and it is tried again later) and try the next candidate
+            $fail = CUI_DK_ICON_DIR . '/' . cui_dk_icon_key($di) . '.fail';
+            if (is_file($fail) && time() - filemtime($fail) < CUI_DK_ICON_RETRY) {
+                $map[cui_dk_icon_key($di)] = ['src' => $di, 'alt' => null];
+                continue;
+            }
+            return cui_dk_icon_url($di, $name, $map);
         }
     }
     foreach (CUI_DK_ICON_WORDS as $re => $glyph) {
