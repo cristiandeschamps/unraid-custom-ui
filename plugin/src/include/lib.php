@@ -285,6 +285,131 @@ function cui_logo_url_setting(string $which): string {
     return trim((string)@file_get_contents(CUI_FLASH . "/logos/$which.url"));
 }
 
+// ---- images from the internet: header only, public addresses only ---------------------
+
+// Format and size of an image from its header, read in plain PHP: nothing is decoded, so a
+// crafted file can at worst be misread, never exploit a decoder. ['type', 'w', 'h'] for
+// png / gif / jpg / webp / ico, ['type' => 'svg'] for an SVG (text, no size), else null.
+function cui_img_head(string $raw): ?array {
+    $n = strlen($raw);
+    $u16 = fn(int $o, bool $be = true) => $o + 2 <= $n ? unpack($be ? 'n' : 'v', $raw, $o)[1] : 0;
+    $u32 = fn(int $o) => $o + 4 <= $n ? unpack('N', $raw, $o)[1] : 0;
+    if (str_starts_with($raw, "\x89PNG\r\n\x1a\n") && substr($raw, 12, 4) === 'IHDR') {
+        return ['type' => 'png', 'w' => $u32(16), 'h' => $u32(20)];
+    }
+    if (str_starts_with($raw, 'GIF87a') || str_starts_with($raw, 'GIF89a')) {
+        return ['type' => 'gif', 'w' => $u16(6, false), 'h' => $u16(8, false)];
+    }
+    if (str_starts_with($raw, "\xFF\xD8")) { // JPEG: walk the segments up to a frame header (SOFn)
+        for ($i = 2, $steps = 0; $i + 9 < $n && $steps < 512; $steps++) {
+            if ($raw[$i] !== "\xFF") return null;
+            $m = ord($raw[$i + 1]);
+            if ($m === 0xFF) { $i++; continue; } // fill byte
+            if ($m >= 0xC0 && $m <= 0xCF && !in_array($m, [0xC4, 0xC8, 0xCC], true)) {
+                return ['type' => 'jpg', 'w' => $u16($i + 7), 'h' => $u16($i + 5)];
+            }
+            if ($m === 0x01 || ($m >= 0xD0 && $m <= 0xD8)) { $i += 2; continue; } // no length
+            $len = $u16($i + 2);
+            if ($len < 2) return null;
+            $i += 2 + $len;
+        }
+        return null;
+    }
+    if (str_starts_with($raw, 'RIFF') && substr($raw, 8, 4) === 'WEBP' && $n >= 30) {
+        $b = fn(int $o) => ord($raw[$o]);
+        switch (substr($raw, 12, 4)) {
+            case 'VP8 ':
+                return ['type' => 'webp', 'w' => $u16(26, false) & 0x3FFF, 'h' => $u16(28, false) & 0x3FFF];
+            case 'VP8L':
+                if ($b(20) !== 0x2F) return null;
+                return ['type' => 'webp', 'w' => 1 + ($b(21) | (($b(22) & 0x3F) << 8)),
+                        'h' => 1 + (($b(22) >> 6) | ($b(23) << 2) | (($b(24) & 0x0F) << 10))];
+            case 'VP8X':
+                return ['type' => 'webp', 'w' => 1 + ($b(24) | $b(25) << 8 | $b(26) << 16),
+                        'h' => 1 + ($b(27) | $b(28) << 8 | $b(29) << 16)];
+        }
+        return null;
+    }
+    if (str_starts_with($raw, "\0\0\1\0") && $n >= 22 && $u16(4, false) >= 1) { // ICO: first entry
+        return ['type' => 'ico', 'w' => ord($raw[6]) ?: 256, 'h' => ord($raw[7]) ?: 256];
+    }
+    if (preg_match('~^\s*(<\?xml[^>]*>\s*)?(<!--.*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?<svg[\s>]~is', substr($raw, 0, 4096))) {
+        return ['type' => 'svg'];
+    }
+    return null;
+}
+const CUI_IMG_TYPES = ['png' => 'image/png', 'gif' => 'image/gif', 'jpg' => 'image/jpeg', 'webp' => 'image/webp',
+                       'ico' => 'image/x-icon', 'svg' => 'image/svg+xml'];
+
+// true when every address of $host is a public one (not the LAN, loopback, link-local,
+// CGNAT / Tailscale, ...); $ip gets the one to connect to
+function cui_host_public(string $host, ?string &$ip): bool {
+    $flags = defined('FILTER_FLAG_GLOBAL_RANGE') ? FILTER_FLAG_GLOBAL_RANGE : FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
+    $host = trim($host, '[]');
+    if (filter_var($host, FILTER_VALIDATE_IP)) {
+        $ips = [$host];
+    } else {
+        $ips = @gethostbynamel($host) ?: [];
+        foreach (@dns_get_record($host, DNS_AAAA) ?: [] as $r) if (!empty($r['ipv6'])) $ips[] = $r['ipv6'];
+    }
+    if (!$ips) return false;
+    foreach ($ips as $a) if (!filter_var($a, FILTER_VALIDATE_IP, $flags)) return false;
+    $ip = $ips[0];
+    return true;
+}
+
+// GET $url for a file from the internet: public addresses only (each redirect checked again,
+// the checked address pinned so DNS cannot change it in between), at most $max bytes.
+// [bytes, error, size]: bytes null with error 'too-big' (size = Content-Length when sent, else
+// null), 'private' (error text names the host) or another reason.
+function cui_public_get(string $url, int $max, int $timeout = 10): array {
+    for ($hop = 0; $hop <= 4; $hop++) {
+        $p = parse_url($url);
+        $scheme = strtolower($p['scheme'] ?? '');
+        $host = $p['host'] ?? '';
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '') return [null, 'bad-url', null];
+        if (!cui_host_public($host, $ip)) return [null, "private:$host", null];
+        $port = $p['port'] ?? ($scheme === 'https' ? 443 : 80);
+        $len = null;
+        $loc = null;
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_RESOLVE => [trim($host, '[]') . ":$port:" . (str_contains($ip, ':') ? "[$ip]" : $ip)],
+            CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => $timeout, CURLOPT_USERAGENT => 'Mozilla/5.0 (Unraid Custom UI)',
+            CURLOPT_HEADERFUNCTION => function ($c, $h) use (&$len, &$loc) {
+                if (preg_match('~^content-length:\s*(\d+)~i', $h, $m)) $len = (int)$m[1];
+                if (preg_match('~^location:\s*(\S+)~i', $h, $m)) $loc = $m[1];
+                return strlen($h);
+            },
+            CURLOPT_NOPROGRESS => false,
+            CURLOPT_PROGRESSFUNCTION => fn($c, $dl, $got) => $got > $max ? 1 : 0]);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $aborted = curl_errno($ch) === CURLE_ABORTED_BY_CALLBACK;
+        curl_close($ch);
+        if ($aborted || ($len !== null && $len > $max) || (is_string($raw) && strlen($raw) > $max)) {
+            return [null, 'too-big', $len];
+        }
+        if (in_array($code, [301, 302, 303, 307, 308], true) && $loc) { // follow, checked again
+            $url = cui_url_join($url, $loc);
+            continue;
+        }
+        return $code === 200 && is_string($raw) && $raw !== '' ? [$raw, '', strlen($raw)] : [null, "http-$code", null];
+    }
+    return [null, 'redirects', null];
+}
+
+// a Location header against the URL it came from (absolute, //host, /path or relative)
+function cui_url_join(string $base, string $rel): string {
+    if (preg_match('~^https?://~i', $rel)) return $rel;
+    $b = parse_url($base);
+    $origin = $b['scheme'] . '://' . (str_contains($b['host'], ':') ? "[{$b['host']}]" : $b['host']) . (isset($b['port']) ? ":{$b['port']}" : '');
+    if (str_starts_with($rel, '//')) return $b['scheme'] . ':' . $rel;
+    if (str_starts_with($rel, '/')) return $origin . $rel;
+    return $origin . preg_replace('~/[^/]*$~', '/', $b['path'] ?? '/') . $rel;
+}
+
 // '' when $raw is an acceptable logo, else why not; $ext gets svg / png / webp / jpg.
 // SVGs with scripts, event handlers or embedded HTML are refused (served from the web UI's
 // own origin); raster images up to 1024 px a side.
@@ -297,9 +422,9 @@ function cui_logo_check(string $raw, ?string &$ext): string {
         $ext = 'svg';
         return '';
     }
-    $sz = @getimagesizefromstring($raw);
-    $ext = ['image/png' => 'png', 'image/webp' => 'webp', 'image/jpeg' => 'jpg'][$sz['mime'] ?? ''] ?? null;
-    if (!$sz || !$ext || $sz[0] > 1024 || $sz[1] > 1024) return 'Not an .svg, .png, .webp or .jpg image of at most 1024 x 1024 px.';
+    $sz = cui_img_head($raw); // header only: the logo is never decoded here
+    $ext = in_array($sz['type'] ?? '', ['png', 'webp', 'jpg'], true) ? $sz['type'] : null;
+    if (!$ext || $sz['w'] < 1 || $sz['h'] < 1 || $sz['w'] > 1024 || $sz['h'] > 1024) return 'Not an .svg, .png, .webp or .jpg image of at most 1024 x 1024 px.';
     return '';
 }
 

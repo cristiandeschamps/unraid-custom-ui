@@ -435,8 +435,15 @@
     return `<span class="cui-dk-src cui-dk-src-${origin}" title="${s.title}">${inner}</span>`;
   };
 
+  // icon refused: Font Awesome's window-close-o (Unraid ships FA 4.7), red on a white box
+  const BROKEN_IMAGE = '<i class="fa fa-window-close-o" aria-hidden="true"></i>';
+
   // container icon: an image, or a Font Awesome symbol when none was found ("fa:<glyph>")
   const iconHtml = (c) => {
+    // refused (too big, not an image ...): a red cross on a white box, the reason on hover
+    if (c.icon === "blocked") {
+      return `<span class="cui-dk-icon cui-dk-icon-broken" title="${esc(c.iconNote || "Icon blocked.")}" role="img" aria-label="${esc(c.iconNote || "Icon blocked.")}">${BROKEN_IMAGE}</span>`;
+    }
     const fa = /^fa:([a-z0-9-]+)$/.exec(c.icon || "");
     return fa
       ? `<i class="fa fa-${fa[1]} cui-dk-icon cui-dk-icon-fa" aria-hidden="true"></i>`
