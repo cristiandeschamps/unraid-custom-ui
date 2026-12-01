@@ -2714,6 +2714,35 @@ html.Theme--black {
   text-underline-offset: 3px;
 }
 
+.Theme--black dd:has(> span.time + span.time) {
+  display: grid;
+  grid-template-columns: 76px 76px 150px minmax(0, 1fr);
+  gap: 0 var(--fg-size-gap);
+  align-items: center;
+}
+.Theme--black dd:has(> span.time + span.time) > span {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+.Theme--black dd:has(> span.time + span.time) > span :is(input, select) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.Theme--black dd:has(> span.time + span.time) > span.auto {
+  color: var(--fg-text-secondary);
+}
+
+.Theme--black dd:has(> input[name="#apply"]) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--fg-size-gap);
+}
+.Theme--black dd:has(> input[name="#apply"]) > input {
+  margin: 0;
+}
+
 .Theme--black :is(.flex-container-layout_h, .flex-container_h) > div[style*="background-color"] {
   background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45));
   border: 0;
