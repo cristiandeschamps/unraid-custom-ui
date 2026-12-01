@@ -76,6 +76,20 @@ them; delete that folder to remove everything. Updates keep the keys.
 - Tested on Unraid 7.4.1 only (the plugin requires 7.4.1 or later). The glass theme applies
   to Unraid's **black** display theme only.
 
+## Maintenance And Support
+
+Custom UI is built for the author's own server and shared as is, in case it is useful to
+someone else. It is maintained on a best-effort basis:
+
+- It follows the Unraid release the author runs, and the author usually updates soon after
+  a new Unraid release comes out, so fixes for it tend to follow quickly. There is no
+  promised schedule, though.
+- It is not listed in Community Apps, and there is no support thread. Issues and pull requests
+  are welcome, but may get a late answer or none.
+- Forks are welcome (MIT): take it, change it, publish your own.
+
+Security reports are the exception: see [SECURITY.md](SECURITY.md).
+
 ## Keeping up with Unraid
 
 The theme targets the markup and CSS of a specific Unraid release. After an Unraid or
