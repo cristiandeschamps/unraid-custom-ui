@@ -259,6 +259,12 @@ table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td).cui-dk-c-u
   border-radius: 5px;
   object-fit: contain;
 }
+/* a mostly dark icon (black logo): on a light rounded tile, readable on the dark page */
+.cui-dk-icon-dark {
+  box-sizing: border-box;
+  padding: 2px;
+  background: #f2f2f5;
+}
 /* icon refused (too big, not an image ...): red window-close-o on a white box with a grey
    border, like an old browser's broken image; the reason on hover */
 .cui-dk-icon-broken {
