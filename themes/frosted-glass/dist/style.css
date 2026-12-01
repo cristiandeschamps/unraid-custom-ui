@@ -1160,6 +1160,11 @@ html.Theme--black {
     calc(100% - 16px) center,
     calc(100% - 12px) center;
 }
+.Theme--black select.narrow:where(:not(.unapi *)) {
+  width: auto;
+  min-width: 76px;
+  max-width: 400px !important;
+}
 .Theme--black textarea:where(:not(.unapi *)) {
   line-height: 1.5;
 }
@@ -2742,6 +2747,11 @@ html.Theme--black {
 }
 .Theme--black dd:has(> input[name="#apply"]) > input {
   margin: 0;
+}
+
+.Theme--black select[id^="selectPage"] {
+  width: 400px;
+  max-width: 100% !important;
 }
 
 .Theme--black :is(.flex-container-layout_h, .flex-container_h) > div[style*="background-color"] {

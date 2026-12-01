@@ -145,3 +145,10 @@
     margin: 0;
   }
 }
+
+// Custom Tab: "Custom URL or Built-In Page" (select#selectPageN, narrow) still cut "URL (Open
+// New Tab)": the width of the URL and page fields under it, which also lines them up
+.Theme--black select[id^="selectPage"] {
+  width: 400px;
+  max-width: 100% !important; // Unraid: .narrow { max-width: 150px !important }
+}
