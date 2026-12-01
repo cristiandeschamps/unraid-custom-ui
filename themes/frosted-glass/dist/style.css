@@ -5527,8 +5527,15 @@ html.Theme--black {
   > tr
   > td:nth-child(1)
   .ca_nameEdit:has(input)
-  .fa-check {
-  background: var(--fg-glass-selected-fill);
+  .fa-times,
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit:has(input)
+  .fa-times:hover {
+  color: var(--fg-tint-system-red);
 }
 .Theme--black
   #categories-container
@@ -5536,8 +5543,15 @@ html.Theme--black {
   > tr
   > td:nth-child(1)
   .ca_nameEdit:has(input)
+  .fa-check,
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit:has(input)
   .fa-check:hover {
-  background: var(--fg-glass-selected-hover-fill);
+  color: var(--fg-tint-system-green);
 }
 .Theme--black
   #categories-container
@@ -5632,8 +5646,15 @@ html.Theme--black {
   > tr
   > td:nth-child(1)
   > .ca_descEdit:has(textarea)
-  .fa-check {
-  background: var(--fg-glass-selected-fill);
+  .fa-times,
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  > .ca_descEdit:has(textarea)
+  .fa-times:hover {
+  color: var(--fg-tint-system-red);
 }
 .Theme--black
   #categories-container
@@ -5641,8 +5662,15 @@ html.Theme--black {
   > tr
   > td:nth-child(1)
   > .ca_descEdit:has(textarea)
+  .fa-check,
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  > .ca_descEdit:has(textarea)
   .fa-check:hover {
-  background: var(--fg-glass-selected-hover-fill);
+  color: var(--fg-tint-system-green);
 }
 .Theme--black #categories-container .category-scripts.vm-list > tr > td:nth-child(2) {
   grid-column: 2;

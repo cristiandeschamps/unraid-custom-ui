@@ -48,8 +48,8 @@ $card-radius: t.corner($header-height);
 }
 
 // Edit Name / Edit Description: the cancel (fa-times) and apply (fa-check) icons, red and
-// green glyphs in <font color> wrappers, become 30px glass buttons (the field's height):
-// white icons, apply on the selected fill (the main action: emphasis through fill)
+// green glyphs in <font color> wrappers, become 30px glass buttons (the field's height),
+// the glyphs still red / green
 @mixin edit-actions {
   // the "&nbsp;&nbsp;" between the two: font-size 0 collapses it, the nested <font>'s
   // margin is the 8px (no flex gap: the collapsed text is still an item)
@@ -67,12 +67,15 @@ $card-radius: t.corner($header-height);
     @include icon-button(30px, 13px);
   }
 
-  .fa-check {
-    background: t.v(glass, selected-fill);
+  // the owner's call: the cancel / apply glyphs keep red / green (theme's system colours)
+  .fa-times,
+  .fa-times:hover {
+    color: t.v(tint, system-red);
+  }
 
-    &:hover {
-      background: t.v(glass, selected-hover-fill);
-    }
+  .fa-check,
+  .fa-check:hover {
+    color: t.v(tint, system-green);
   }
 }
 
