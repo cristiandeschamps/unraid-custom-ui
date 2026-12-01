@@ -32,7 +32,7 @@ _(Preview Ref)_:
 : <input type="text" name="GH_PREVIEW_REF" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_PREVIEW_REF']) ?>" placeholder="branch, e.g. main">
 
 _(Live Ref)_:
-: <input type="text" name="GH_LIVE_REF" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_LIVE_REF']) ?>" placeholder="tag or commit, e.g. v2026.11.29">
+: <input type="text" name="GH_LIVE_REF" autocomplete="off" data-1p-ignore data-lpignore="true" value="<?= $h($cfg['GH_LIVE_REF']) ?>" placeholder="latest, a tag or a commit">
 
 _(GitHub Access Token)_:
 : <input type="password" name="GH_TOKEN" value="" autocomplete="new-password" placeholder="<?= cui_token_set() ? 'token set (leave empty to keep it)' : 'fine-grained token, Contents: read-only' ?>">
