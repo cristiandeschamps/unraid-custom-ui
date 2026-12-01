@@ -825,6 +825,9 @@ function cui_render_head(): void {
     // Safe mode: add ?customui=off to any WebGUI URL to load the page without it
     if (($_GET['customui'] ?? '') === 'off') {
         echo "\n<!-- Custom UI: disabled for this page (?customui=off) -->\n";
+        // previewing: the Unraid | Preview switch stays, to come back (no theme here: its
+        // inline look alone)
+        if (cui_preview_active()) echo cui_preview_switch(true);
         return;
     }
     $cfg = cui_cfg();
@@ -872,20 +875,37 @@ function cui_render_head(): void {
     }
 
     if ($preview) {
-        // small badge so a preview is never mistaken for live; click = back to live
-        // html.customui-preview: lets themes keep room for the badge without html:has(),
+        // html.customui-preview: lets themes keep room for the switch without html:has(),
         // which made every DOM change re-check the whole page (Docker: seconds per update)
-        echo "<script>document.documentElement.classList.add('customui-preview');"
-           . "document.addEventListener('DOMContentLoaded',function(){"
-           . "var b=document.createElement('a');b.id='customui-preview-badge';b.textContent='Preview';"
-           . "b.title='Custom UI preview channel (click to go back to live)';b.href='#';"
-           . "b.style.cssText='position:fixed;left:12px;bottom:44px;z-index:99999;padding:4px 12px;"
-           . "border-radius:10px;background:#0a84ff;color:#fff;font:600 12px/1.6 sans-serif;"
-           . "text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3)';"
-           . "b.onclick=function(e){e.preventDefault();document.cookie='" . CUI_PREVIEW_COOKIE
-           . "=0;path=/;max-age=0;samesite=lax'+(location.protocol==='https:'?';secure':'');"
-           . "location.reload();};document.body.appendChild(b);});</script>\n";
+        echo "<script>document.documentElement.classList.add('customui-preview');</script>\n";
+        echo cui_preview_switch(false);
     }
+}
+
+// The preview switch, bottom left while this browser previews: "Unraid | Preview" (the page
+// without Custom UI, ?customui=off, or with the preview theme) and x (leave preview: back to
+// live). Shown on both, so a preview is never mistaken for live and stock Unraid is one click
+// away. Inline look (the ?customui=off page has no theme); the theme restyles it.
+function cui_preview_switch(bool $off): string {
+    $cookie = CUI_PREVIEW_COOKIE;
+    $js = <<<JS
+document.addEventListener('DOMContentLoaded',function(){
+var w=document.createElement('div');w.id='customui-preview-badge';w.setAttribute('role','group');
+w.style.cssText='position:fixed;left:12px;bottom:44px;z-index:99999;display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(30,31,35,.92);box-shadow:0 4px 12px rgba(0,0,0,.4);font:600 12px/1.6 sans-serif';
+function url(off){var u=new URL(location.href);if(off)u.searchParams.set('customui','off');else u.searchParams.delete('customui');return u.pathname+u.search+u.hash;}
+function seg(label,on,href,title){var a=document.createElement('a');a.textContent=label;a.title=title;a.href=href;
+if(on){a.className='customui-on';a.setAttribute('aria-current','true');}
+a.onclick=function(e){e.preventDefault();e.stopPropagation();if(!on)location.href=href;};
+a.style.cssText='padding:3px 12px;border-radius:9px;color:#fff;text-decoration:none;'+(on?'background:#0a84ff':'opacity:.75');w.appendChild(a);}
+var off=OFF;
+seg('Unraid',off,url(true),'This page without Custom UI (stock Unraid)');
+seg('Preview',!off,url(false),'This page with the preview theme');
+var x=document.createElement('a');x.className='customui-x';x.textContent='\u00d7';x.href='#';x.title='Leave preview (back to live)';
+x.style.cssText='padding:3px 8px;color:#fff;text-decoration:none;opacity:.6';
+x.onclick=function(e){e.preventDefault();e.stopPropagation();document.cookie='COOKIE=0;path=/;max-age=0;samesite=lax'+(location.protocol==='https:'?';secure':'');location.href=url(false);};
+w.appendChild(x);document.body.appendChild(w);});
+JS;
+    return '<script>' . str_replace(['OFF', 'COOKIE'], [$off ? 'true' : 'false', $cookie], $js) . "</script>\n";
 }
 
 // ---- GitHub source ------------------------------------------------------------------

@@ -62,37 +62,55 @@ $room: calc(#{$outer-y + $height} + 2 * #{t.v(size, gap)}); // space kept under 
   }
 }
 
-// Custom UI preview badge: a glass button like the theme's buttons (30px control, its
-// radius), white label like every button (coloured text on glass is hard to read).
-// Its inline style needs !important.
+// Custom UI preview switch (Unraid | Preview, x = leave preview): a glass segmented control,
+// the theme's 30px control height and button radius, the active segment in the selected
+// fill, white labels. Its inline look (for the ?customui=off page) needs !important.
 .Theme--black #customui-preview-badge {
   left: $outer-x !important;
   bottom: calc(#{$outer-y + $height} + #{t.v(size, gap)}) !important;
-  display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   height: $badge-height;
-  padding: 0 14px !important;
+  padding: 3px !important;
   border-radius: t.v(radius, button) !important;
   background: t.v(glass, control-fill) !important;
   backdrop-filter: t.v(glass, panel-filter);
   box-shadow: t.v(edge, control-rim), t.v(edge, float-small-shadow) !important;
-  color: t.v(text, primary) !important;
-  // longhands: `inherit` is not allowed inside the font shorthand (the whole line was
-  // dropped, leaving the badge's inline 12px/1.6 sans-serif)
-  font-family: inherit !important;
-  font-size: 1.2rem !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  transition:
-    background t.v(motion, fast),
-    box-shadow t.v(motion, normal);
 
-  &:hover {
+  > a {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 12px !important;
+    border-radius: calc(#{t.v(radius, button)} - 3px) !important;
+    background: none !important;
+    color: t.v(text, primary) !important;
+    font-family: inherit !important;
+    font-size: 1.1rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    opacity: 0.7 !important;
+    transition:
+      background t.v(motion, fast),
+      opacity t.v(motion, fast);
+
+    &:hover {
+      background: t.v(glass, hover-fill) !important;
+      opacity: 1 !important;
+    }
+  }
+
+  > a.customui-on {
     background: t.v(glass, selected-fill) !important;
-    backdrop-filter: t.v(glass, selected-filter);
-    box-shadow: t.v(edge, control-rim), t.v(edge, float-small-shadow) !important;
+    opacity: 1 !important;
+  }
+
+  > a.customui-x {
+    padding: 0 9px !important;
+    font-size: 1.4rem !important;
+    letter-spacing: 0;
   }
 }
 
