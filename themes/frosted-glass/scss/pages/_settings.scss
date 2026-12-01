@@ -49,3 +49,10 @@
   @include m.inset-box(12px);
   border: 0;
 }
+
+// the parameter under each field (span.parameter-code "pcie_acs_override=...", click = help)
+// sat right against the 30px field above it: the field gap below the field
+.Theme--black dd > .parameter-code {
+  display: inline-block;
+  margin-top: 6px;
+}

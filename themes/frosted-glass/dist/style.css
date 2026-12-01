@@ -2666,6 +2666,11 @@ html.Theme--black {
   border: 0;
 }
 
+.Theme--black dd > .parameter-code {
+  display: inline-block;
+  margin-top: 6px;
+}
+
 .Theme--black :is(.flex-container-layout_h, .flex-container_h) > div[style*="background-color"] {
   background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45));
   border: 0;
