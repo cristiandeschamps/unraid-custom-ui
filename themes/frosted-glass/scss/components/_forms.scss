@@ -229,6 +229,18 @@ $buttons: (
   }
 }
 
+// the confirm button of a question (Cancel beside it): the main action, so the selected
+// glass fill at rest (emphasis through fill, white label); lone buttons (OK, Dismiss) stay
+// plain glass
+.Theme--black .sweet-alert[data-has-cancel-button="true"] button.confirm {
+  background: t.v(glass, selected-fill) !important;
+
+  &:hover,
+  &:focus-visible {
+    background: t.v(glass, selected-hover-fill) !important;
+  }
+}
+
 // div.textarea: Unraid's scrolling box for file trees (Install Plugin "Select local plugin
 // file", ...): only a bottom border (a stray line in a panel). An inset field box instead,
 // the field look at the field radius.

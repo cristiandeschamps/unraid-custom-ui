@@ -1328,6 +1328,14 @@ html.Theme--black {
   background: var(--fg-glass-selected-hover-fill) !important;
 }
 
+.Theme--black .sweet-alert[data-has-cancel-button="true"] button.confirm {
+  background: var(--fg-glass-selected-fill) !important;
+}
+.Theme--black .sweet-alert[data-has-cancel-button="true"] button.confirm:hover,
+.Theme--black .sweet-alert[data-has-cancel-button="true"] button.confirm:focus-visible {
+  background: var(--fg-glass-selected-hover-fill) !important;
+}
+
 .Theme--black div.textarea {
   box-sizing: border-box;
   padding: 8px 12px;
