@@ -12,9 +12,40 @@
 // the log icons. An open category is one card: its bar on top, the scripts in a light well,
 // hairline separators instead of the 2px gradient frames.
 @use "../tokens/index" as t;
+@use "../lib/mixins" as m;
 
 $header-height: 38px; // 10px padding + 13px bold line, measured
 $card-radius: t.corner($header-height);
+
+// a round glass icon button around a Font Awesome glyph (white icon, glass hover)
+@mixin icon-button($size, $icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim), t.v(edge, control-shadow);
+  color: t.v(text, primary);
+  font-size: $icon !important;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+
+  i {
+    color: inherit;
+    font-size: inherit;
+  }
+
+  &:hover {
+    @include m.glass-hover;
+    color: t.v(text, primary);
+  }
+}
 
 .Theme--black #categories-container {
   --brand-red: #{t.v(tint, accent)};
@@ -32,8 +63,12 @@ $card-radius: t.corner($header-height);
     border-radius: $card-radius $card-radius 0 0;
   }
 
+  // the category bar's settings cog: a 28px glass circle centred in the 38px bar (5px
+  // from its top, bottom and right edge), like the theme's other icon buttons
   .category-settings-cog {
-    color: t.v(text, secondary);
+    @include icon-button(28px, 14px);
+    top: ($header-height - 28px) * 0.5;
+    right: ($header-height - 28px) * 0.5;
   }
 
   // the open category's well: replaces the 2px gradient frame (background-image layers)
@@ -124,8 +159,9 @@ $card-radius: t.corner($header-height);
           line-height: 1.4;
         }
 
+        // the script's edit cog: a 24px glass circle (inline font-size 1.9rem on the span)
         .ca_nameEdit {
-          font-size: 1.5rem !important;
+          @include icon-button(24px, 12px);
         }
       }
 

@@ -5278,7 +5278,36 @@ html.Theme--black {
   border-radius: 14px 14px 0 0;
 }
 .Theme--black #categories-container .category-settings-cog {
-  color: var(--fg-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fg-glass-control-fill);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-control-shadow);
+  color: var(--fg-text-primary);
+  font-size: 14px !important;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--fg-motion-fast),
+    box-shadow var(--fg-motion-normal);
+}
+.Theme--black #categories-container .category-settings-cog i {
+  color: inherit;
+  font-size: inherit;
+}
+.Theme--black #categories-container .category-settings-cog:hover {
+  background: var(--fg-glass-hover-fill);
+  backdrop-filter: var(--fg-glass-hover-filter);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-hover-shadow);
+  color: var(--fg-text-primary);
+}
+.Theme--black #categories-container .category-settings-cog {
+  top: 5px;
+  right: 5px;
 }
 .Theme--black #categories-container .category-content {
   background: rgba(255, 255, 255, 0.05);
@@ -5351,7 +5380,43 @@ html.Theme--black {
   line-height: 1.4;
 }
 .Theme--black #categories-container .category-scripts.vm-list > tr > td:nth-child(1) .ca_nameEdit {
-  font-size: 1.5rem !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fg-glass-control-fill);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-control-shadow);
+  color: var(--fg-text-primary);
+  font-size: 12px !important;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--fg-motion-fast),
+    box-shadow var(--fg-motion-normal);
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit
+  i {
+  color: inherit;
+  font-size: inherit;
+}
+.Theme--black
+  #categories-container
+  .category-scripts.vm-list
+  > tr
+  > td:nth-child(1)
+  .ca_nameEdit:hover {
+  background: var(--fg-glass-hover-fill);
+  backdrop-filter: var(--fg-glass-hover-filter);
+  box-shadow: var(--fg-edge-control-rim), var(--fg-edge-hover-shadow);
+  color: var(--fg-text-primary);
 }
 .Theme--black #categories-container .category-scripts.vm-list > tr > td:nth-child(2) {
   grid-column: 2;
