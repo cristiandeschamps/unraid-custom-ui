@@ -1,0 +1,43 @@
+// User Scripts / User Scripts Enhanced (Settings > User Scripts): the plugin paints its
+// category bars, the 2px frames of the open categories and script rows, row separators,
+// hover tints, icons and scrollbar from --brand-red -> --brand-orange gradients (bright
+// red-orange bars on the glass page). Within its container the two brand variables become
+// two shades of the accent blue: every one of those rules follows, nothing else changes.
+// Category bars then a calm glass bar instead of a solid gradient.
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+.Theme--black #categories-container {
+  --brand-red: #{t.v(tint, accent)};
+  --brand-orange: #{t.v(tint, system-blue)};
+
+  .category-header {
+    background: t.v(glass, control-fill);
+    box-shadow: t.v(edge, control-rim);
+    border-radius: t.v(radius, button);
+    color: t.v(text, primary);
+  }
+
+  .category.expanded > .category-header {
+    background: t.v(glass, selected-fill);
+  }
+
+  .category-settings-cog {
+    color: t.v(text, secondary);
+  }
+
+  // script names: an inline style="color:#ff8c2f" (white, like every title on the theme);
+  // the edit cog and the file / download / delete icons: Unraid's .warning orange (secondary
+  // white, the action icons' look elsewhere)
+  span[style*="ff8c2f" i] {
+    color: t.v(text, primary) !important;
+  }
+
+  .warning {
+    color: t.v(text, secondary);
+
+    &:hover {
+      color: t.v(text, primary);
+    }
+  }
+}

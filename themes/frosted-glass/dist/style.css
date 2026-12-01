@@ -5099,3 +5099,29 @@ html.Theme--black {
     margin-right: 0;
   }
 }
+
+.Theme--black #categories-container {
+  --brand-red: var(--fg-tint-accent);
+  --brand-orange: var(--fg-tint-system-blue);
+}
+.Theme--black #categories-container .category-header {
+  background: var(--fg-glass-control-fill);
+  box-shadow: var(--fg-edge-control-rim);
+  border-radius: var(--fg-radius-button);
+  color: var(--fg-text-primary);
+}
+.Theme--black #categories-container .category.expanded > .category-header {
+  background: var(--fg-glass-selected-fill);
+}
+.Theme--black #categories-container .category-settings-cog {
+  color: var(--fg-text-secondary);
+}
+.Theme--black #categories-container span[style*="ff8c2f" i] {
+  color: var(--fg-text-primary) !important;
+}
+.Theme--black #categories-container .warning {
+  color: var(--fg-text-secondary);
+}
+.Theme--black #categories-container .warning:hover {
+  color: var(--fg-text-primary);
+}
