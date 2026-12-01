@@ -2754,6 +2754,16 @@ html.Theme--black {
   max-width: 100% !important;
 }
 
+.Theme--black div[style*="float:left"]:has(> li) {
+  width: 100% !important;
+  float: none !important;
+}
+.Theme--black div[style*="float:left"]:has(> li) > li {
+  margin-left: 22px;
+  padding-left: 4px;
+  line-height: 1.6;
+}
+
 .Theme--black :is(.flex-container-layout_h, .flex-container_h) > div[style*="background-color"] {
   background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45));
   border: 0;

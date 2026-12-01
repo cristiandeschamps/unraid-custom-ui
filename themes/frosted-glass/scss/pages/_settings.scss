@@ -152,3 +152,16 @@
   width: 400px;
   max-width: 100% !important; // Unraid: .narrow { max-width: 150px !important }
 }
+
+// Tips And Tweaks > Tips: list items without a <ul> in a 90% float, so the bullets hung at
+// the panel's edge and the text stopped short. Full width, the bullets indented like a list.
+.Theme--black div[style*="float:left"]:has(> li) {
+  width: 100% !important;
+  float: none !important;
+
+  > li {
+    margin-left: 22px;
+    padding-left: 4px;
+    line-height: 1.6;
+  }
+}
