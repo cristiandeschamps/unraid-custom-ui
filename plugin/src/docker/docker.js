@@ -1238,6 +1238,8 @@
     for (const tr of body.querySelectorAll("tr.cui-dk-active")) tr.classList.remove("cui-dk-active");
     if (!activeKey) return;
     const tr = [...body.querySelectorAll("tr")].find((r) => (r.dataset.id || r.dataset.group) === activeKey);
+    // its row / stack just got busy (an action started): no menu until the action ends
+    if (menuEl && tr?.querySelector(".cui-dk-more-busy")) return closeMenu();
     tr?.classList.add("cui-dk-active");
   };
   const closeMenu = () => {
@@ -1302,7 +1304,7 @@
       e.stopPropagation();
       return toggleNet(netBtn.closest("tr").dataset.id);
     }
-    const more = e.target.closest(".cui-dk-more");
+    const more = e.target.closest(".cui-dk-more:not(:disabled)");
     const act = !more && e.target.closest("[data-act]");
     if (!more && !act) return;
     e.stopPropagation();
@@ -1350,7 +1352,7 @@
     }, 300);
   }
   body.addEventListener("mouseover", (e) => {
-    const more = e.target.closest(".cui-dk-more");
+    const more = e.target.closest(".cui-dk-more:not(:disabled)");
     if (!more) return;
     stayOpen();
     const tr = more.closest("tr");
@@ -1361,7 +1363,7 @@
   // closing is checked against where the pointer is now (not mouseout: the list refresh
   // can replace the button under the pointer, and a removed node never reports leaving)
   document.addEventListener("mousemove", (e) => {
-    const more = e.target.closest?.(".cui-dk-more");
+    const more = e.target.closest?.(".cui-dk-more:not(:disabled)");
     if (!menuEl && !more) clearTimeout(hoverTimer); // left before the pause ended: don't open
     if (menuEl?.dataset.how !== "hover") return;
     const tr = more?.closest("tr");
