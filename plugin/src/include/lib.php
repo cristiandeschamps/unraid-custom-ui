@@ -24,11 +24,6 @@ const CUI_FILES = [
     'user.css', 'user.js',
 ];
 
-// The release this package is, YYYY.MM.DD (build.sh writes it into release builds; '' in a
-// dev build). A fresh install's live ref is that release's tag, so Sync Live gets the theme
-// that was released with this plugin version.
-const CUI_RELEASE = '';
-
 const CUI_DEFAULTS = [
     'CSS'      => 'yes', // inject CSS
     'JS'       => 'yes', // inject JS
@@ -50,7 +45,7 @@ const CUI_DEFAULTS = [
     'GH_CSS'         => 'themes/frosted-glass/dist/style.css', // path of the CSS file in the repo
     'GH_JS'          => 'themes/frosted-glass/dist/theme.js', // path of the JS file (optional)
     'GH_PREVIEW_REF' => 'main', // branch / tag / commit for the preview channel
-    'GH_LIVE_REF'    => CUI_RELEASE === '' ? '' : 'v' . CUI_RELEASE, // live channel
+    'GH_LIVE_REF'    => 'latest', // live channel: "latest" = the newest published release
     // Komodo (optional): Core API URL; empty = found from the komodo-core container
     'KOMODO_URL'     => '',
     // Pelican (optional): panel URL; empty = found from the pelican panel container
@@ -1176,9 +1171,23 @@ function cui_github_sync(string $channel): string {
     if (!preg_match('#^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$#', $repo) || $ref === '' || $cfg['GH_CSS'] === '') {
         return 'GitHub source not configured (repository, CSS path and ref)';
     }
+    // "latest": the newest published release (drafts and pre-releases are not "latest"),
+    // resolved to its tag here, so the ref never has to change after a release. Recorded as
+    // "latest (vYYYY.MM.DD)".
+    if (strcasecmp($ref, 'latest') === 0) {
+        [$st, $body] = cui_github_get("/repos/$repo/releases/latest");
+        $tag = $st === 200 ? (string)(json_decode($body, true)['tag_name'] ?? '') : '';
+        if ($tag === '') {
+            return "GitHub: no published release to use as 'latest' (HTTP $st)";
+        }
+        $ref = "latest ($tag)";
+        $resolve = $tag;
+    } else {
+        $resolve = $ref;
+    }
     // resolve the ref to a commit first, so both files come from the same commit
     // (rawurlencode turns feature/x into feature%2Fx: GitHub accepts it, checked 2026-11-27)
-    [$st, $body] = cui_github_get("/repos/$repo/commits/" . rawurlencode($ref));
+    [$st, $body] = cui_github_get("/repos/$repo/commits/" . rawurlencode($resolve));
     if ($st !== 200) {
         return "GitHub: cannot resolve '$ref' (HTTP $st" . ($st === 404 ? ', check repository, ref and token' : '') . ')';
     }
