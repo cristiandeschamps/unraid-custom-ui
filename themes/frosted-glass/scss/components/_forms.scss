@@ -38,6 +38,7 @@ $fields: (
   'input[type="time"]',
   'input[type="datetime-local"]',
   'input[type="file"]',
+  "input:not([type])", // a text field too (Network Stats aliases, ...): it was left flat grey
   "textarea",
   "select"
 );

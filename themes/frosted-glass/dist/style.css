@@ -1084,6 +1084,7 @@ html.Theme--black {
 .Theme--black input[type="time"]:where(:not(.unapi *)),
 .Theme--black input[type="datetime-local"]:where(:not(.unapi *)),
 .Theme--black input[type="file"]:where(:not(.unapi *)),
+.Theme--black input:not([type]):where(:not(.unapi *)),
 .Theme--black textarea:where(:not(.unapi *)),
 .Theme--black select:where(:not(.unapi *)) {
   min-height: var(--fg-size-control);
@@ -1107,6 +1108,7 @@ html.Theme--black {
 .Theme--black input[type="time"]:where(:not(.unapi *))::placeholder,
 .Theme--black input[type="datetime-local"]:where(:not(.unapi *))::placeholder,
 .Theme--black input[type="file"]:where(:not(.unapi *))::placeholder,
+.Theme--black input:not([type]):where(:not(.unapi *))::placeholder,
 .Theme--black textarea:where(:not(.unapi *))::placeholder,
 .Theme--black select:where(:not(.unapi *))::placeholder {
   color: var(--fg-text-placeholder);
@@ -1121,6 +1123,7 @@ html.Theme--black {
 .Theme--black input[type="time"]:hover:where(:not(.unapi *)),
 .Theme--black input[type="datetime-local"]:hover:where(:not(.unapi *)),
 .Theme--black input[type="file"]:hover:where(:not(.unapi *)),
+.Theme--black input:not([type]):hover:where(:not(.unapi *)),
 .Theme--black textarea:hover:where(:not(.unapi *)),
 .Theme--black select:hover:where(:not(.unapi *)) {
   background-color: rgba(255, 255, 255, 0.12);
@@ -1135,6 +1138,7 @@ html.Theme--black {
 .Theme--black input[type="time"]:focus:where(:not(.unapi *)),
 .Theme--black input[type="datetime-local"]:focus:where(:not(.unapi *)),
 .Theme--black input[type="file"]:focus:where(:not(.unapi *)),
+.Theme--black input:not([type]):focus:where(:not(.unapi *)),
 .Theme--black textarea:focus:where(:not(.unapi *)),
 .Theme--black select:focus:where(:not(.unapi *)),
 .Theme--black input[type="text"]:focus-visible:where(:not(.unapi *)),
@@ -1147,6 +1151,7 @@ html.Theme--black {
 .Theme--black input[type="time"]:focus-visible:where(:not(.unapi *)),
 .Theme--black input[type="datetime-local"]:focus-visible:where(:not(.unapi *)),
 .Theme--black input[type="file"]:focus-visible:where(:not(.unapi *)),
+.Theme--black input:not([type]):focus-visible:where(:not(.unapi *)),
 .Theme--black textarea:focus-visible:where(:not(.unapi *)),
 .Theme--black select:focus-visible:where(:not(.unapi *)) {
   outline: none;
@@ -1165,6 +1170,7 @@ html.Theme--black {
 .Theme--black input[type="time"][disabled]:where(:not(.unapi *)),
 .Theme--black input[type="datetime-local"][disabled]:where(:not(.unapi *)),
 .Theme--black input[type="file"][disabled]:where(:not(.unapi *)),
+.Theme--black input:not([type])[disabled]:where(:not(.unapi *)),
 .Theme--black textarea[disabled]:where(:not(.unapi *)),
 .Theme--black select[disabled]:where(:not(.unapi *)) {
   opacity: 0.45;
