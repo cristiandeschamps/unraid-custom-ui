@@ -65,4 +65,18 @@ $fcp-col: 420px;
     padding-top: 10px;
     padding-bottom: 10px;
   }
+
+  // Unraid's table.tablesorter cells: justified text (wide gaps between words in narrow
+  // cells) 6px from the edge. Left-aligned, 12px in, headers too; and the four tables
+  // (Errors / Warnings / Ignored / All Ignored) were stacked edge to edge: the panel gap
+  table.tablesorter {
+    // !important: the theme's nested-table rule (components/_tabs.scss) sets margin: 0
+    // through a selector with more weight
+    margin-bottom: t.v(size, gap) !important;
+
+    :is(td, th) {
+      padding-left: 12px;
+      text-align: left;
+    }
+  }
 }

@@ -5181,3 +5181,10 @@ html.Theme--black {
   padding-top: 10px;
   padding-bottom: 10px;
 }
+.Theme--black #displaybox:has(#excludedFoldersList) table.tablesorter {
+  margin-bottom: var(--fg-size-gap) !important;
+}
+.Theme--black #displaybox:has(#excludedFoldersList) table.tablesorter :is(td, th) {
+  padding-left: 12px;
+  text-align: left;
+}
