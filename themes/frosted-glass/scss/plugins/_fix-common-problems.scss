@@ -15,6 +15,11 @@ $fcp-col: 420px;
   div[style*="width:600px"]:has(#frequency) {
     width: auto !important;
     margin-right: 32px;
+
+    // its rows: the 30px fields touched each other; the settings pages' row gap (8px)
+    td {
+      padding: 4px 12px 4px 0;
+    }
   }
 
   // the exclusions column: beside the float (its own block formatting context), not at a
@@ -52,5 +57,12 @@ $fcp-col: 420px;
   // at different heights; every cell centred vertically
   table td {
     vertical-align: middle;
+  }
+
+  // the results tables (Errors / Warnings / Ignored): the text ran to each row's top and
+  // bottom edge; room above and below every entry
+  table:not(:has(#frequency)) td {
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
 }

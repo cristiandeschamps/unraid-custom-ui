@@ -5138,6 +5138,9 @@ html.Theme--black {
   width: auto !important;
   margin-right: 32px;
 }
+.Theme--black #displaybox:has(#excludedFoldersList) div[style*="width:600px"]:has(#frequency) td {
+  padding: 4px 12px 4px 0;
+}
 .Theme--black #displaybox:has(#excludedFoldersList) div:has(> #excludedFoldersList) {
   overflow: hidden;
   max-width: 420px;
@@ -5173,4 +5176,8 @@ html.Theme--black {
 }
 .Theme--black #displaybox:has(#excludedFoldersList) table td {
   vertical-align: middle;
+}
+.Theme--black #displaybox:has(#excludedFoldersList) table:not(:has(#frequency)) td {
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
