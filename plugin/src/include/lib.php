@@ -882,30 +882,39 @@ function cui_render_head(): void {
     }
 }
 
-// The preview switch, bottom left while this browser previews: "Unraid | Preview" (the page
-// without Custom UI, ?customui=off, or with the preview theme) and x (leave preview: back to
-// live). Shown on both, so a preview is never mistaken for live and stock Unraid is one click
-// away. Inline look (the ?customui=off page has no theme); the theme restyles it.
+// The preview switch, bottom left while this browser previews. Collapsed: a round yellow
+// button, an eye (Preview) or a crossed eye (Unraid: the page without Custom UI). Hover or
+// keyboard focus opens it into "Unraid | Preview | x": the same page with ?customui=off, with
+// the preview theme, or leave preview (back to live). Shown on both pages, with its own
+// look (the ?customui=off page has no theme); yellow, so a preview is never mistaken for
+// live. Relative URLs and script navigation: Unraid's External Link guard stops absolute links.
 function cui_preview_switch(bool $off): string {
-    $cookie = CUI_PREVIEW_COOKIE;
-    $js = <<<JS
+    $css = <<<'CSS'
+#customui-preview-badge{position:fixed;left:12px;bottom:44px;z-index:99999;display:flex;align-items:center;box-sizing:border-box;height:30px;min-width:30px;padding:0;border-radius:15px;background:#ffd60a;color:#1d1b1b;box-shadow:0 4px 14px rgba(0,0,0,.45);font:700 11px/1 clear-sans,sans-serif;letter-spacing:1px;text-transform:uppercase;outline:none}
+#customui-preview-badge .customui-sw-icon{display:flex;align-items:center;justify-content:center;width:30px;height:30px;font-size:14px;cursor:default}
+#customui-preview-badge .customui-sw-menu{display:none;align-items:center;gap:2px;height:100%;box-sizing:border-box;padding:3px 3px 3px 0}
+#customui-preview-badge:is(:hover,:focus-within) .customui-sw-menu{display:flex}
+#customui-preview-badge .customui-sw-menu a{display:flex;align-items:center;height:100%;padding:0 10px;border-radius:12px;color:#1d1b1b;text-decoration:none}
+#customui-preview-badge .customui-sw-menu a:hover,#customui-preview-badge .customui-sw-menu a:focus-visible{background:rgba(0,0,0,.12);outline:none}
+#customui-preview-badge .customui-sw-menu a.customui-on{background:#1d1b1b;color:#ffd60a;cursor:default}
+#customui-preview-badge .customui-sw-menu a.customui-x{padding:0 9px;font-size:15px;letter-spacing:0}
+CSS;
+    $js = <<<'JS'
 document.addEventListener('DOMContentLoaded',function(){
-var w=document.createElement('div');w.id='customui-preview-badge';w.setAttribute('role','group');
-w.style.cssText='position:fixed;left:12px;bottom:44px;z-index:99999;display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(30,31,35,.92);box-shadow:0 4px 12px rgba(0,0,0,.4);font:600 12px/1.6 sans-serif';
-function url(off){var u=new URL(location.href);if(off)u.searchParams.set('customui','off');else u.searchParams.delete('customui');return u.pathname+u.search+u.hash;}
-function seg(label,on,href,title){var a=document.createElement('a');a.textContent=label;a.title=title;a.href=href;
-if(on){a.className='customui-on';a.setAttribute('aria-current','true');}
-a.onclick=function(e){e.preventDefault();e.stopPropagation();if(!on)location.href=href;};
-a.style.cssText='padding:3px 12px;border-radius:9px;color:#fff;text-decoration:none;'+(on?'background:#0a84ff':'opacity:.75');w.appendChild(a);}
-var off=OFF;
-seg('Unraid',off,url(true),'This page without Custom UI (stock Unraid)');
-seg('Preview',!off,url(false),'This page with the preview theme');
-var x=document.createElement('a');x.className='customui-x';x.textContent='\u00d7';x.href='#';x.title='Leave preview (back to live)';
-x.style.cssText='padding:3px 8px;color:#fff;text-decoration:none;opacity:.6';
-x.onclick=function(e){e.preventDefault();e.stopPropagation();document.cookie='COOKIE=0;path=/;max-age=0;samesite=lax'+(location.protocol==='https:'?';secure':'');location.href=url(false);};
-w.appendChild(x);document.body.appendChild(w);});
+var off=OFF,w=document.createElement('div');w.id='customui-preview-badge';w.tabIndex=0;
+w.title=off?'Stock Unraid (Custom UI off for this page): hover to switch':'Custom UI preview: hover to switch';
+w.innerHTML='<span class="customui-sw-icon"><i class="fa '+(off?'fa-eye-slash':'fa-eye')+'" aria-hidden="true"></i></span><span class="customui-sw-menu" role="group" aria-label="Custom UI preview"></span>';
+var m=w.lastChild;
+function url(o){var u=new URL(location.href);if(o)u.searchParams.set('customui','off');else u.searchParams.delete('customui');return u.pathname+u.search+u.hash;}
+function item(label,cls,title,go){var a=document.createElement('a');a.href=go||'#';a.textContent=label;a.title=title;if(cls)a.className=cls;
+a.onclick=function(e){e.preventDefault();e.stopPropagation();if(cls==='customui-on')return;if(cls==='customui-x'){document.cookie='COOKIE=0;path=/;max-age=0;samesite=lax'+(location.protocol==='https:'?';secure':'');location.href=url(false);}else location.href=go;};m.appendChild(a);}
+item('Unraid',off?'customui-on':'','This page without Custom UI (stock Unraid)',url(true));
+item('Preview',off?'':'customui-on','This page with the preview theme',url(false));
+item('×','customui-x','Leave preview (back to live)');
+document.body.appendChild(w);});
 JS;
-    return '<script>' . str_replace(['OFF', 'COOKIE'], [$off ? 'true' : 'false', $cookie], $js) . "</script>\n";
+    return '<style id="customui-preview-switch">' . $css . "</style>\n<script>"
+        . str_replace(['OFF', 'COOKIE'], [$off ? 'true' : 'false', CUI_PREVIEW_COOKIE], $js) . "</script>\n";
 }
 
 // ---- GitHub source ------------------------------------------------------------------
