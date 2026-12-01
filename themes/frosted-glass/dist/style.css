@@ -3269,31 +3269,50 @@ html.Theme--black {
 .Theme--black .cui-dk button.cui-dk-ico.cui-dk-more > img {
   filter: none;
 }
-.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more:hover,
-.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more:focus-visible,
-.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more:is(tr.cui-dk-active *) {
+.Theme--black
+  .cui-dk
+  button.cui-dk-ico.cui-dk-more:not(:disabled):is(:hover, :focus-visible, tr.cui-dk-active *) {
   background: rgba(29, 99, 237, 0.55);
   box-shadow: var(--fg-edge-control-rim), var(--fg-edge-hover-shadow);
 }
-.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more:hover > i.fa-docker,
-.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more:focus-visible > i.fa-docker,
-.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more:is(tr.cui-dk-active *) > i.fa-docker {
+.Theme--black
+  .cui-dk
+  button.cui-dk-ico.cui-dk-more:not(:disabled):is(:hover, :focus-visible, tr.cui-dk-active *)
+  > i.fa-docker {
   color: #fff;
 }
 .Theme--black
   .cui-dk
-  button.cui-dk-ico.cui-dk-more.cui-dk-more-komodo:is(:hover, :focus-visible, tr.cui-dk-active *) {
+  button.cui-dk-ico.cui-dk-more.cui-dk-more-komodo:not(:disabled):is(
+    :hover,
+    :focus-visible,
+    tr.cui-dk-active *
+  ) {
   background: rgba(44, 163, 101, 0.45);
 }
 .Theme--black
   .cui-dk
-  button.cui-dk-ico.cui-dk-more.cui-dk-more-unraid:is(:hover, :focus-visible, tr.cui-dk-active *) {
+  button.cui-dk-ico.cui-dk-more.cui-dk-more-unraid:not(:disabled):is(
+    :hover,
+    :focus-visible,
+    tr.cui-dk-active *
+  ) {
   background: rgba(241, 90, 44, 0.4);
 }
 .Theme--black
   .cui-dk
-  button.cui-dk-ico.cui-dk-more.cui-dk-more-pelican:is(:hover, :focus-visible, tr.cui-dk-active *) {
+  button.cui-dk-ico.cui-dk-more.cui-dk-more-pelican:not(:disabled):is(
+    :hover,
+    :focus-visible,
+    tr.cui-dk-active *
+  ) {
   background: rgba(42, 164, 221, 0.4);
+}
+.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more.cui-dk-more-busy {
+  cursor: progress;
+}
+.Theme--black .cui-dk button.cui-dk-ico.cui-dk-more.cui-dk-more-busy > i {
+  color: #fff;
 }
 .Theme--black
   .cui-dk

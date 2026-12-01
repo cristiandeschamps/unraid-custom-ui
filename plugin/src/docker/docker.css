@@ -349,6 +349,8 @@ table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td).cui-dk-c-u
   color: #fff;
   font-size: 18px;
 }
+.cui-dk-more.cui-dk-more-busy { cursor: progress; }
+.cui-dk-more-busy > i { color: #fff; }
 .cui-dk-ico-slot {
   display: inline-block;
   width: 24px;

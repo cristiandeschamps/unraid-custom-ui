@@ -63,9 +63,7 @@ $menu-tints: (
     filter: none;
   }
 
-  &:hover,
-  &:focus-visible,
-  &:is(tr.cui-dk-active *) {
+  &:not(:disabled):is(:hover, :focus-visible, tr.cui-dk-active *) {
     background: map.get($menu-tints, docker);
     box-shadow: t.v(edge, control-rim), t.v(edge, hover-shadow);
 
@@ -76,9 +74,18 @@ $menu-tints: (
 
   @each $src, $tint in $menu-tints {
     @if $src != docker {
-      &.cui-dk-more-#{$src}:is(:hover, :focus-visible, tr.cui-dk-active *) {
+      &.cui-dk-more-#{$src}:not(:disabled):is(:hover, :focus-visible, tr.cui-dk-active *) {
         background: $tint;
       }
+    }
+  }
+
+  // an action running: spinner in white on the plain glass, no tint, no hover
+  &.cui-dk-more-busy {
+    cursor: progress;
+
+    > i {
+      color: #fff;
     }
   }
 
