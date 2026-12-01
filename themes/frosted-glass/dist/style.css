@@ -69,7 +69,8 @@
   --fg-table-header: rgba(120, 120, 120, 0.3);
   --fg-table-stripe: rgba(0, 0, 0, 0.24);
   --fg-table-cell: rgba(0, 0, 0, 0.06);
-  --fg-table-hover: rgba(255, 255, 255, 0.08);
+  --fg-table-alt: rgba(255, 255, 255, 0.04);
+  --fg-table-hover: rgba(255, 255, 255, 0.12);
   --fg-table-separator: rgba(255, 255, 255, 0.08);
   --fg-page-wallpaper: var(
     --cui-wallpaper,
@@ -108,7 +109,7 @@
   --usage-disk-background-color: rgb(0 0 0 / 35%);
   --usage-bar-background-color: rgb(0 0 0 / 35%);
   --dynamix-tablesorter-tbody-row-bg-color: transparent;
-  --dynamix-tablesorter-tbody-row-alt-bg-color: var(--fg-table-hover);
+  --dynamix-tablesorter-tbody-row-alt-bg-color: var(--fg-table-alt);
   --dynamix-tablesorter-tbody-row-border-color: var(--fg-table-separator);
   --dynamix-tablesorter-thead-th-bg-color: var(--fg-table-header);
   --color-header-text-primary: var(--fg-text-primary);

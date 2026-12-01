@@ -137,7 +137,10 @@ $table: (
   header: rgb(120 120 120 / 30%),
   stripe: rgb(0 0 0 / 24%),
   cell: rgb(0 0 0 / 6%),
-  hover: rgb(255 255 255 / 8%),
+  // alternate rows (tablesorter) and the row under the pointer: distinct steps, so a hovered
+  // row never looks like a striped one (both were 8%)
+  alt: rgb(255 255 255 / 4%),
+  hover: rgb(255 255 255 / 12%),
   separator: rgb(255 255 255 / 8%),
 );
 
