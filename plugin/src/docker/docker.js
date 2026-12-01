@@ -435,8 +435,25 @@
     return `<span class="cui-dk-src cui-dk-src-${origin}" title="${s.title}">${inner}</span>`;
   };
 
+  // the old-school broken image (our own drawing): a page with a folded corner, torn across,
+  // with a green circle, a blue square and a pink triangle
+  const BROKEN_IMAGE =
+    '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">' +
+    '<path d="M4 1.5H14L18 5.5V9L14.5 10.8L11 9.2L7.5 11.8L4 10.2Z" fill="#fff" stroke="#7a7a7a" stroke-width=".8" stroke-linejoin="round"/>' +
+    '<path d="M14 1.5V5.5H18Z" fill="#cfcfcf" stroke="#7a7a7a" stroke-width=".8" stroke-linejoin="round"/>' +
+    '<circle cx="8" cy="5.6" r="1.9" fill="#1d9a3c"/>' +
+    '<rect x="11.2" y="4.6" width="3.4" height="3.4" fill="#1f5fe0"/>' +
+    '<path d="M3.2 12.4L6.7 14L10.2 11.4L13.7 13L17.2 11.2V20.5H3.2Z" fill="#fff" stroke="#7a7a7a" stroke-width=".8" stroke-linejoin="round"/>' +
+    '<path d="M4.8 14.6V19.2H9.4Z" fill="#e8358f"/>' +
+    '<rect x="12.4" y="14.4" width="3.2" height="2.8" fill="#1f5fe0"/>' +
+    "</svg>";
+
   // container icon: an image, or a Font Awesome symbol when none was found ("fa:<glyph>")
   const iconHtml = (c) => {
+    // refused (too big, not an image ...): the classic broken image, the reason on hover
+    if (c.icon === "blocked") {
+      return `<span class="cui-dk-icon cui-dk-icon-broken" title="${esc(c.iconNote || "Icon blocked.")}" role="img" aria-label="${esc(c.iconNote || "Icon blocked.")}">${BROKEN_IMAGE}</span>`;
+    }
     const fa = /^fa:([a-z0-9-]+)$/.exec(c.icon || "");
     return fa
       ? `<i class="fa fa-${fa[1]} cui-dk-icon cui-dk-icon-fa" aria-hidden="true"></i>`

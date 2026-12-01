@@ -259,6 +259,12 @@ table.tablesorter.cui-dk-table > :is(thead, tbody) > tr > :is(th, td).cui-dk-c-u
   border-radius: 5px;
   object-fit: contain;
 }
+/* icon refused (too big, not an image ...): the old-school broken image, reason on hover */
+.cui-dk-icon-broken {
+  display: inline-flex;
+  border-radius: 0;
+  cursor: help;
+}
 .cui-dk-name a {
   color: inherit;
 }
