@@ -56,7 +56,7 @@ generated="$(gh api -X POST "repos/$repo/releases/generate-notes" "${args[@]}" -
 body="$(cat <<EOF
 **Update:** from **Plugins** in Unraid. New install: **Plugins > Install Plugin** with
 \`https://github.com/$repo/releases/latest/download/$name.plg\`.
-Theme: **Settings > Custom UI > Sources**, Live Ref \`$tag\`, then **Sync Live**.
+Theme: **Settings > Custom UI > Sources**, **Sync Live** (Live Ref \`latest\` follows every release; or \`$tag\` to pin this one).
 
 $generated
 EOF
