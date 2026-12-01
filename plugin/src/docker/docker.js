@@ -435,17 +435,24 @@
     return `<span class="cui-dk-src cui-dk-src-${origin}" title="${s.title}">${inner}</span>`;
   };
 
-  // the old-school broken image (our own drawing): a page with a folded corner, torn across,
-  // with a green circle, a blue square and a pink triangle
+  // the old-school broken image, our own pixel drawing (16 x 16 cells): a page with a folded
+  // corner and a torn-off corner, a green and a blue square, a pink triangle
   const BROKEN_IMAGE =
-    '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">' +
-    '<path d="M4 1.5H14L18 5.5V9L14.5 10.8L11 9.2L7.5 11.8L4 10.2Z" fill="#fff" stroke="#7a7a7a" stroke-width=".8" stroke-linejoin="round"/>' +
-    '<path d="M14 1.5V5.5H18Z" fill="#cfcfcf" stroke="#7a7a7a" stroke-width=".8" stroke-linejoin="round"/>' +
-    '<circle cx="8" cy="5.6" r="1.9" fill="#1d9a3c"/>' +
-    '<rect x="11.2" y="4.6" width="3.4" height="3.4" fill="#1f5fe0"/>' +
-    '<path d="M3.2 12.4L6.7 14L10.2 11.4L13.7 13L17.2 11.2V20.5H3.2Z" fill="#fff" stroke="#7a7a7a" stroke-width=".8" stroke-linejoin="round"/>' +
-    '<path d="M4.8 14.6V19.2H9.4Z" fill="#e8358f"/>' +
-    '<rect x="12.4" y="14.4" width="3.2" height="2.8" fill="#1f5fe0"/>' +
+    '<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<path fill="#c9c9d2" d="M2 2h8v12h-8zM10 5h4v5h-4zM10 10h3v1h-3zM10 11h2v1h-2zM10 12h1v1h-1z"/>' +
+    '<path fill="#9b9b9b" d="M10 2h1v3h-1zM11 3h1v2h-1zM12 4h1v1h-1z"/>' +
+    '<path fill="#ffffff" d="M11 2h1v1h-1zM12 3h1v1h-1zM13 4h1v1h-1z"/>' +
+    '<path fill="#000000" d="M1 1h1v14h-1zM2 1h9v1h-9zM11 1h1v1h-1zM12 2h1v1h-1zM13 3h1v1h-1zM14 4h1v7h-1zM13 10h1v1h-1zM12 11h1v1h-1zM11 12h1v1h-1zM10 13h1v1h-1zM2 14h8v1h-8zM12 13h3v1h-3zM14 12h1v1h-1zM11 15h4v1h-4z"/>' +
+    '<path fill="#c9c9d2" d="M11 14h3v1h-3zM13 12h1v1h-1z"/>' +
+    '<path fill="#1f9a2e" d="M4 3h3v3h-3z"/>' +
+    '<path fill="#7be37b" d="M5 4h1v1h-1z"/>' +
+    '<path fill="#000000" d="M7 4h1v3h-1zM5 6h2v1h-2z"/>' +
+    '<path fill="#1f5fe0" d="M9 6h3v3h-3z"/>' +
+    '<path fill="#62e3ff" d="M10 7h1v1h-1z"/>' +
+    '<path fill="#0b2f8a" d="M12 7h1v2h-1zM10 9h3v1h-3z"/>' +
+    '<path fill="#ff4fd8" d="M3 9h1v4h-1zM4 11h1v2h-1zM5 12h1v1h-1z"/>' +
+    '<path fill="#ff6a00" d="M3 8h1v1h-1zM4 9h1v2h-1zM5 11h1v1h-1zM6 12h1v1h-1z"/>' +
+    '<path fill="#000000" d="M3 13h4v1h-4z"/>' +
     "</svg>";
 
   // container icon: an image, or a Font Awesome symbol when none was found ("fa:<glyph>")
