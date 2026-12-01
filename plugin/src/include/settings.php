@@ -214,6 +214,9 @@ function cui_settings_style(): string {
     $done = true;
     return <<<'CSS'
 <style>
+  /* Data Folder: Unraid's folder picker list opens at the field's top edge in this layout;
+     below the field instead (field height + a small gap) */
+  #cui-data-dir + .fileTree { margin-top: calc(var(--fg-size-control, 30px) + 6px); }
   .cui-dim { opacity: .6; }
   /* settings grouped by topic: one panel each (the theme makes them glass) */
   .cui-panel { margin: 0 0 16px; padding: 10px 16px 6px; border: 1px solid rgba(128,128,128,.25); border-radius: 12px; }
