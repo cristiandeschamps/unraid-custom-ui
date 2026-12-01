@@ -217,6 +217,9 @@ function cui_settings_style(): string {
   /* Data Folder: Unraid's folder picker list opens at the field's top edge in this layout;
      below the field instead (field height + a small gap) */
   #cui-data-dir + .fileTree { margin-top: calc(var(--fg-size-control, 30px) + 6px); }
+  /* a glass panel is its own layer (backdrop filter): the next panel would cover the open
+     list, so the panel holding an open picker goes above its neighbours */
+  .cui-panel:has(.fileTree[style*="display: block"]) { position: relative; z-index: 5; }
   .cui-dim { opacity: .6; }
   /* settings grouped by topic: one panel each (the theme makes them glass) */
   .cui-panel { margin: 0 0 16px; padding: 10px 16px 6px; border: 1px solid rgba(128,128,128,.25); border-radius: 12px; }
