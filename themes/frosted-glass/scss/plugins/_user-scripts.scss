@@ -160,8 +160,62 @@ $card-radius: t.corner($header-height);
         }
 
         // the script's edit cog: a 24px glass circle (inline font-size 1.9rem on the span)
-        .ca_nameEdit {
+        .ca_nameEdit:not(:has(input)) {
           @include icon-button(24px, 12px);
+        }
+
+        // Edit Name (editName() puts a text field, a <br> and the cancel / apply icons in
+        // the cog's span): field and icons on one line in place of the name, the theme's
+        // red / green
+        .ca_nameEdit:has(input) {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          font-size: 1.8rem !important;
+
+          > br {
+            display: none;
+          }
+
+          input {
+            width: 260px;
+            margin: 0;
+          }
+
+          .fa-times {
+            color: t.v(tint, system-red);
+          }
+
+          .fa-check {
+            color: t.v(tint, system-green);
+          }
+
+          font {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+          }
+        }
+
+        > font:has(.ca_nameEdit input) > b {
+          display: none;
+        }
+
+        // Edit Description (a 40 x 5 textarea, <br>, the same icons): the textarea the
+        // column's width
+        > .ca_descEdit:has(textarea) {
+          textarea {
+            width: 100%;
+            box-sizing: border-box;
+          }
+
+          .fa-times {
+            color: t.v(tint, system-red);
+          }
+
+          .fa-check {
+            color: t.v(tint, system-green);
+          }
         }
       }
 
