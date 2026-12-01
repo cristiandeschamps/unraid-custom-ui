@@ -158,6 +158,11 @@ html.Theme--black {
   scrollbar-color: #686868 #1f1f1f;
 }
 
+.Theme--black ::selection {
+  color: #fff;
+  background-color: rgba(10, 132, 255, 0.55);
+}
+
 .Theme--black #header.image {
   background: transparent;
   color: var(--fg-text-primary);
@@ -895,7 +900,11 @@ html.Theme--black {
 }
 
 .Theme--black .searchable-select input.searchable-select-input {
+  min-height: var(--fg-size-control);
   padding-right: 30px;
+  background-position:
+    calc(100% - 16px) center,
+    calc(100% - 12px) center;
 }
 .Theme--black .searchable-select button[type="button"] {
   width: 30px;
@@ -908,6 +917,7 @@ html.Theme--black {
   box-shadow: none;
   color: var(--fg-text-secondary);
   font-size: 10px;
+  letter-spacing: 0;
 }
 .Theme--black .searchable-select button[type="button"]:hover,
 .Theme--black .searchable-select button[type="button"]:active {
