@@ -96,11 +96,20 @@ $card-radius: t.corner($header-height);
       > td:nth-child(1) {
         display: contents;
 
+        // the name line is a flex row whose "&nbsp;&nbsp;" between the cog and the name
+        // becomes a flex item of its own (+7px and a second gap): font-size 0 collapses
+        // it (still an item, so no flex gap: the name's margin is the 8px), the name gets
+        // its size back
         > font {
           grid-column: 1;
           grid-row: 1;
           margin: 0;
-          gap: 8px;
+          font-size: 0;
+
+          > b {
+            margin-left: 8px;
+            font-size: 1.3rem;
+          }
         }
 
         > br {

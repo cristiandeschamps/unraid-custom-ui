@@ -5279,7 +5279,11 @@ html.Theme--black {
   grid-column: 1;
   grid-row: 1;
   margin: 0;
-  gap: 8px;
+  font-size: 0;
+}
+.Theme--black #categories-container .category-scripts.vm-list > tr > td:nth-child(1) > font > b {
+  margin-left: 8px;
+  font-size: 1.3rem;
 }
 .Theme--black #categories-container .category-scripts.vm-list > tr > td:nth-child(1) > br {
   display: none;
