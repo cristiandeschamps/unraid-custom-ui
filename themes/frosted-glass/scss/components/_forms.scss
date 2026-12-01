@@ -98,6 +98,16 @@ $fields: (
     line-height: 1.5;
   }
 
+  // config editors (textarea with cols and no spell check: SMB Extras, ...): Unraid's 400px
+  // field cap wrapped every long line (paths, user lists); wide enough for their columns, no
+  // wrapping (a long line scrolls sideways), still within the page
+  textarea[cols][spellcheck="false"]#{$not-unapi} {
+    width: min(100%, 92ch);
+    max-width: none;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
   // file input: the native "Choose File" button as a glass button
   input[type="file"]#{$not-unapi} {
     padding: 2px 4px; // its inner button + padding must fit the 30px control height

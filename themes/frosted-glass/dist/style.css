@@ -1162,6 +1162,12 @@ html.Theme--black {
 .Theme--black textarea:where(:not(.unapi *)) {
   line-height: 1.5;
 }
+.Theme--black textarea[cols][spellcheck="false"]:where(:not(.unapi *)) {
+  width: min(100%, 92ch);
+  max-width: none;
+  white-space: pre;
+  overflow-x: auto;
+}
 .Theme--black input[type="file"]:where(:not(.unapi *)) {
   padding: 2px 4px;
   cursor: pointer;
