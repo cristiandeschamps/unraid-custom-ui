@@ -336,3 +336,74 @@ $card-radius: t.corner($header-height);
     color: t.v(text, idle);
   }
 }
+
+// Edit Script: the plugin shows a block (.editing: title, Cancel / Save Changes, a 500px
+// Ace editor at 90% of the page width) at the top of the page above the script list, and
+// hides it again (jQuery show / hide: an inline display). While shown it becomes a dialog:
+// fixed in the middle of the window over a 60% backdrop (a spread shadow), the dark glass
+// of the other dialogs (_forms: .swal2-popup), title on top, the editor the dialog's
+// width, Cancel / Save Changes under it on the right (Save on the selected fill).
+.Theme--black .editing[style*="block"] {
+  position: fixed;
+  z-index: 10000;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  width: min(1200px, calc(100vw - 48px));
+  padding: 20px;
+  border-radius: t.v(radius, panel);
+  background: rgb(40 40 44 / 62%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    t.v(edge, box-rim),
+    0 20px 60px rgb(0 0 0 / 50%),
+    0 0 0 100vmax rgb(0 0 0 / 60%);
+
+  > center {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      "title title title"
+      "editor editor editor"
+      ". cancel save";
+    gap: 16px 12px;
+    align-items: center;
+
+    > br {
+      display: none;
+    }
+
+    > b {
+      grid-area: title;
+      overflow: hidden;
+      font-size: 1.5rem;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > input[onclick^="cancelEdit"] {
+      grid-area: cancel;
+      margin: 0;
+    }
+
+    > input[onclick^="saveEdit"] {
+      grid-area: save;
+      margin: 0;
+      background: t.v(glass, selected-fill);
+
+      &:hover {
+        background: t.v(glass, selected-hover-fill);
+      }
+    }
+  }
+
+  #itemEditor {
+    grid-area: editor;
+    width: 100% !important;
+    height: min(640px, calc(100vh - 200px)) !important;
+    border-radius: t.v(radius, table);
+    overflow: hidden;
+  }
+}

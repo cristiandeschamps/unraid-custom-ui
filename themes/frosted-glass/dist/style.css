@@ -5758,6 +5758,61 @@ html.Theme--black {
   color: var(--fg-text-idle);
 }
 
+.Theme--black .editing[style*="block"] {
+  position: fixed;
+  z-index: 10000;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  width: min(1200px, 100vw - 48px);
+  padding: 20px;
+  border-radius: var(--fg-radius-panel);
+  background: rgba(40, 40, 44, 0.62);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    var(--fg-edge-box-rim),
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    0 0 0 100vmax rgba(0, 0, 0, 0.6);
+}
+.Theme--black .editing[style*="block"] > center {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas: "title title title" "editor editor editor" ". cancel save";
+  gap: 16px 12px;
+  align-items: center;
+}
+.Theme--black .editing[style*="block"] > center > br {
+  display: none;
+}
+.Theme--black .editing[style*="block"] > center > b {
+  grid-area: title;
+  overflow: hidden;
+  font-size: 1.5rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.Theme--black .editing[style*="block"] > center > input[onclick^="cancelEdit"] {
+  grid-area: cancel;
+  margin: 0;
+}
+.Theme--black .editing[style*="block"] > center > input[onclick^="saveEdit"] {
+  grid-area: save;
+  margin: 0;
+  background: var(--fg-glass-selected-fill);
+}
+.Theme--black .editing[style*="block"] > center > input[onclick^="saveEdit"]:hover {
+  background: var(--fg-glass-selected-hover-fill);
+}
+.Theme--black .editing[style*="block"] #itemEditor {
+  grid-area: editor;
+  width: 100% !important;
+  height: min(640px, 100vh - 200px) !important;
+  border-radius: var(--fg-radius-table);
+  overflow: hidden;
+}
+
 .Theme--black #displaybox:has(#excludedFoldersList) div[style*="width:600px"]:has(#frequency) {
   width: auto !important;
   margin-right: 32px;
