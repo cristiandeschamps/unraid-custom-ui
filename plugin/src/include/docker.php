@@ -967,11 +967,10 @@ function cui_dk_pelican_power(string $uuid, string $signal): array {
 
 // ---- container icons: small local copies ------------------------------------------------
 // Templates and labels point at remote images. Each distinct source is fetched once and kept
-// on the flash drive (written only when a source changes): files from the internet as they
-// are (at most 256 KB, never decoded here), files of this server's own as 64 px PNGs; the page loads
+// on the flash drive as it is (at most 256 KB, never decoded here; written only when a source
+// changes); the page loads
 // /plugins/unraid-custom-ui/docker/api.php?action=icon&k=<key> with a long browser cache.
 const CUI_DK_ICON_DIR = '/boot/config/plugins/unraid-custom-ui/icons';
-const CUI_DK_ICON_PX  = 64;
 const CUI_DK_ICON_DEFAULT = '/plugins/dynamix.docker.manager/images/question.png';
 
 // ---- icons from Dashboard Icons (homarr-labs/dashboard-icons, Apache 2.0) ---------------
@@ -1091,7 +1090,7 @@ function cui_dk_icon_for(string $src, string $name, string $repo, array $labels,
 
 // key of one source (also its file name) and the map key -> source the icon action reads
 function cui_dk_icon_key(string $src): string {
-    return substr(md5("2|$src"), 0, 12); // "2|": icons from the internet kept as is since 2026.11.30
+    return substr(md5("3|$src"), 0, 12); // "3|": icons kept as is (never decoded) since 2026.11.30
 }
 function cui_dk_icon_map(?array $set = null): array {
     $file = CUI_DK_ICON_DIR . '/map.json';
@@ -1133,21 +1132,20 @@ function cui_dk_icon_note(string $name, ?string $note = null): ?string {
     return $notes[$name] ?? null;
 }
 
-// Icons from the internet (template / label URLs, Dashboard Icons, and Unraid's own cache of
-// them) are never decoded here: PHP runs as root on Unraid, and an image decoder is where a
-// crafted file would strike. Their header alone is read (cui_img_head, plain PHP), they are
-// kept as is and the browser decodes them, in its sandbox. Only icons that are files of this
-// server's own (flash, array, web UI) are shrunk to 64 px copies.
+// No icon is ever decoded here: PHP runs as root on Unraid, and an image decoder is where a
+// crafted file would strike. Whatever the source (template / label URL, Dashboard Icons,
+// Unraid's cache of them, a file on the array or flash a label points at), only its header is
+// read (cui_img_head, plain PHP); the file is kept as is and the browser decodes it, in its
+// sandbox.
 const CUI_DK_ICON_MAX_REMOTE = 256 << 10;
 const CUI_DK_ICON_MAX_PX = 4096;
-const CUI_DK_ICON_MAX_LOCAL = 16 << 20;
 
-// one source: ['raw' => bytes, 'local' => bool] or ['blocked' => reason] or null (unavailable)
+// one source: ['raw' => bytes] or ['blocked' => reason] or null (unavailable)
 function cui_dk_icon_fetch(string $src): ?array {
     global $docroot;
     if (preg_match('~^https?://~i', $src)) {
         [$raw, $err, $size] = cui_public_get($src, CUI_DK_ICON_MAX_REMOTE);
-        if ($raw !== null) return ['raw' => $raw, 'local' => false];
+        if ($raw !== null) return ['raw' => $raw];
         $limit = round(CUI_DK_ICON_MAX_REMOTE / 1024) . ' KB';
         if ($err === 'too-big') {
             return ['blocked' => $size ? 'Icon blocked: ' . round($size / 1024) . " KB, over the $limit limit." : "Icon blocked: over the $limit limit."];
@@ -1157,18 +1155,18 @@ function cui_dk_icon_fetch(string $src): ?array {
         }
         return null; // unreachable, 404 ...: tried again later
     }
+    // a file on this server: the web UI's, Unraid's icon cache, or the array / flash
     $path = parse_url($src, PHP_URL_PATH) ?: '';
     $file = null;
-    $own = true;
     if (str_starts_with($path, '/plugins/') || str_starts_with($path, '/state/') || str_starts_with($path, '/webGui/')) $file = realpath($docroot . $path);
-    elseif (str_starts_with($path, CUI_DK_UNRAID_ICONS . '/')) { $file = realpath($path); $own = false; } // downloaded by Unraid
-    elseif (str_starts_with($path, '/mnt/') || str_starts_with($path, '/boot/')) $file = realpath($path);
+    elseif (str_starts_with($path, CUI_DK_UNRAID_ICONS . '/') || str_starts_with($path, '/mnt/') || str_starts_with($path, '/boot/')) $file = realpath($path);
     if (!$file || !is_file($file)) return null;
-    if (!preg_match('~\.(png|jpe?g|gif|webp|svg|ico|bmp)$~i', $file)) return null; // images only
-    $max = $own ? CUI_DK_ICON_MAX_LOCAL : CUI_DK_ICON_MAX_REMOTE;
-    if (filesize($file) > $max) return ['blocked' => 'Icon blocked: ' . round(filesize($file) / 1024) . ' KB, over the ' . round($max / 1024) . ' KB limit.'];
+    if (!preg_match('~\.(png|jpe?g|gif|webp|svg|ico)$~i', $file)) return null; // images only
+    if (filesize($file) > CUI_DK_ICON_MAX_REMOTE) {
+        return ['blocked' => 'Icon blocked: ' . round(filesize($file) / 1024) . ' KB, over the ' . round(CUI_DK_ICON_MAX_REMOTE / 1024) . ' KB limit.'];
+    }
     $raw = @file_get_contents($file);
-    return $raw ? ['raw' => $raw, 'local' => $own] : null;
+    return $raw ? ['raw' => $raw] : null;
 }
 
 // the header says what it is and how big: null when acceptable, else why not
@@ -1182,27 +1180,9 @@ function cui_dk_icon_refuse(?array $head): ?string {
     return null;
 }
 
-// a file of this server's own: decode it (size from the header first, so a small file that
-// unpacks to a huge bitmap is refused before any memory is spent on it)
-function cui_dk_icon_decode(string $raw) {
-    if (!cui_img_head($raw) || cui_dk_icon_refuse(cui_img_head($raw))) return false;
-    if ($img = @imagecreatefromstring($raw)) return $img;
-    if (substr($raw, 0, 4) === 'RIFF' && substr($raw, 8, 4) === 'WEBP' && is_executable('/usr/bin/dwebp')) {
-        $in = tempnam(cui_tmp(), 'icon');
-        $out = "$in.png";
-        file_put_contents($in, $raw);
-        exec('/usr/bin/dwebp -quiet ' . escapeshellarg($in) . ' -o ' . escapeshellarg($out));
-        $img = is_file($out) ? @imagecreatefrompng($out) : false;
-        @unlink($in);
-        @unlink($out);
-        return $img;
-    }
-    return false;
-}
-
-// make the local copy of key $k. Sources tried in order: the template / label URL, then
-// Unraid's cached copy. From the internet: the file as is (<key>.<type>); a file of our own:
-// a 64 px PNG. Returns the file, or null (with <key>.blocked or <key>.fail written).
+// make the local copy of key $k: the file as is (<key>.<type>), its header checked. Sources
+// tried in order: the template / label URL, then Unraid's cached copy. Returns the file, or
+// null (with <key>.blocked or <key>.fail written).
 function cui_dk_icon_build(string $k, $entry): ?string {
     $blocked = null;
     foreach (array_filter(is_array($entry) ? [$entry['src'] ?? null, $entry['alt'] ?? null] : [$entry]) as $src) {
@@ -1217,9 +1197,6 @@ function cui_dk_icon_build(string $k, $entry): ?string {
             $blocked ??= $why;
             continue;
         }
-        if ($got['local'] && $head['type'] !== 'svg' && ($img = cui_dk_icon_decode($got['raw']))) {
-            return cui_dk_icon_png($k, $img);
-        }
         $out = CUI_DK_ICON_DIR . "/$k.{$head['type']}";
         cui_dk_icon_clear($k);
         return @file_put_contents($out, $got['raw']) ? $out : null;
@@ -1233,25 +1210,6 @@ const CUI_DK_ICON_EXTS = ['png', 'gif', 'jpg', 'webp', 'ico', 'svg', 'fail', 'bl
 function cui_dk_icon_clear(string $k): void {
     foreach (CUI_DK_ICON_EXTS as $ext) @unlink(CUI_DK_ICON_DIR . "/$k.$ext");
 }
-function cui_dk_icon_png(string $k, $img): ?string {
-    $w = imagesx($img);
-    $h = imagesy($img);
-    $scale = min(1, CUI_DK_ICON_PX / max($w, $h));
-    $nw = max(1, (int)round($w * $scale));
-    $nh = max(1, (int)round($h * $scale));
-    $dst = imagecreatetruecolor($nw, $nh);
-    imagealphablending($dst, false);
-    imagesavealpha($dst, true);
-    imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
-    imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
-    cui_dk_icon_clear($k);
-    $out = CUI_DK_ICON_DIR . "/$k.png";
-    $ok = imagepng($dst, $out, 9);
-    imagedestroy($img);
-    imagedestroy($dst);
-    return $ok ? $out : null;
-}
-
 // GET ?action=icon&k= : serve the local copy (built on first request), typed from its
 // header, never sniffed; an SVG (or anything) opened directly runs nothing (sandbox)
 function cui_dk_icon_serve(string $k): void {
