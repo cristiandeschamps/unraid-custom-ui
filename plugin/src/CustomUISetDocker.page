@@ -43,6 +43,18 @@ _(Find Missing Icons)_:
   matched by image, service or name (its index is downloaded once a week through jsDelivr), else a fitting symbol.
   Icons already set that come from Dashboard Icons switch to their variant made for dark backgrounds.</span>
 
+<?php
+// where the icons are kept, for a manual cleanup (paths shown, nothing deleted from here)
+$cui_ic = glob(CUI_FLASH . '/icons/*.{png,gif,jpg,webp,ico,svg}', GLOB_BRACE) ?: [];
+$cui_ic_kb = round(array_sum(array_map('filesize', $cui_ic)) / 1024);
+?>
+_(Icon Cache)_:
+: <code><?= $h(CUI_FLASH) ?>/icons/</code> <span class="cui-dim">(<?= count($cui_ic) ?> icons, <?= $cui_ic_kb ?> KB)</span>
+  <span class="cui-dim">Each container icon is downloaded once and kept here as is; it never expires, so it keeps
+  showing if its source goes away. To get the newest version, delete its file (or all of them, not <code>map.json</code>):
+  it is downloaded again on the next visit to Containers. Dashboard Icons' index:
+  <code>cache/dashboard-icons.json</code> (refreshed weekly). Komodo / Pelican logos: <code>logos/cache/</code> (refreshed weekly).</span>
+
 _(Also Hide Containers With)_:
 : <textarea name="HIDE_LABELS" rows="3" spellcheck="false" autocomplete="off" placeholder="glance.hide&#10;com.portainer.hide=true"><?= $h(implode("\n", array_map(fn($r) => $r[1] === null ? $r[0] : "$r[0]=$r[1]", cui_hide_rules()))) ?></textarea>
   <span class="cui-dim">Containers labelled <code>custom-ui.hide=true</code> are left out of the Containers and Networks views

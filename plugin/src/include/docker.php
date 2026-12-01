@@ -978,10 +978,11 @@ const CUI_DK_ICON_DEFAULT = '/plugins/dynamix.docker.manager/images/question.png
 // service, name or project (exact name or alias, then with trailing "-part"s dropped), else a
 // Font Awesome symbol that fits ("fa:<glyph>"). Icons already pointing at Dashboard Icons use
 // the variant made for dark backgrounds when there is one (lldap: dark text -> light text).
-// The index (metadata.json, ~1.3 MB) is fetched through jsDelivr once a week, kept compact in
-// the private RAM folder; a failed fetch is retried after an hour, the old index used meanwhile.
+// The index (metadata.json, ~1.3 MB) is fetched through jsDelivr once a week, kept compact on
+// the flash drive; a failed fetch is retried after an hour, the old index used meanwhile.
 const CUI_DI_CDN = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/';
 const CUI_DI_MAX_AGE = 7 * 86400;
+const CUI_DI_INDEX = CUI_FLASH . '/cache/dashboard-icons.json';
 // images Dashboard Icons has no entry for, or matches badly: the icon (or symbol) that fits
 const CUI_DK_ICON_FITS = [
     'litellm' => 'litlellm', 'mc-router' => 'minecraft', 'alpine-chrome' => 'chrome', 'yolks' => 'pelican-panel',
@@ -1004,7 +1005,9 @@ function cui_di_norm(string $s): string {
 function cui_di_index(): ?array {
     static $idx = false;
     if ($idx !== false) return $idx;
-    $cache = cui_tmp('dashboard-icons.json');
+    // on the flash drive (not RAM): after a reboot, matching works from the last good index
+    // even while Dashboard Icons cannot be reached
+    $cache = CUI_DI_INDEX;
     $fail = cui_tmp('dashboard-icons.fail');
     $fresh = is_file($cache) && time() - filemtime($cache) < CUI_DI_MAX_AGE;
     if (!$fresh && !(is_file($fail) && time() - filemtime($fail) < 3600)) {
@@ -1031,7 +1034,11 @@ function cui_di_index(): ?array {
                     if ($a !== '' && !isset($out['a'][$a])) $out['a'][$a] = $name;
                 }
             }
-            file_put_contents($cache, json_encode($out));
+            // written only when it changed (spare the flash drive), else just marked fresh
+            $json = json_encode($out);
+            @mkdir(dirname($cache), 0755, true);
+            if (@file_get_contents($cache) !== $json) file_put_contents($cache, $json);
+            else touch($cache);
             @unlink($fail);
         } else {
             touch($fail);
