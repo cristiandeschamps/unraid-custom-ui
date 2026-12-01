@@ -81,8 +81,9 @@ them; delete that folder to remove everything. Updates keep the keys.
 Custom UI is built for the author's own server and shared as is, in case it is useful to
 someone else. It is maintained on a best-effort basis:
 
-- It follows the Unraid release the author runs. Fixes for a new Unraid release come when
-  that server is updated, not on a schedule.
+- It follows the Unraid release the author runs, and the author usually updates soon after
+  a new Unraid release comes out, so fixes for it tend to follow quickly. There is no
+  promised schedule, though.
 - It is not listed in Community Apps, and there is no support thread. Issues and pull requests
   are welcome, but may get a late answer or none.
 - Forks are welcome (MIT): take it, change it, publish your own.
