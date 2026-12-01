@@ -185,7 +185,13 @@
   };
   // one action button per row / stack: Docker's whale opens the menu (a small ⋯ was easy
   // to miss; the 6-icon toolbar took too much room)
-  const more = (kind, title, origin) => {
+  const more = (kind, title, origin, busyText) => {
+    // an action running on this row / stack: a spinner where the eye already is, disabled
+    // until it ends (a second click would only get Komodo's "Resource is busy")
+    if (busyText) {
+      const t = busyText.charAt(0).toUpperCase() + busyText.slice(1);
+      return `<button type="button" class="cui-dk-ico cui-dk-more cui-dk-more-busy" disabled title="${esc(t)}" aria-label="${esc(t)}"><i class="fa fa-circle-o-notch fa-spin"></i></button>`;
+    }
     const src = SOURCES[origin];
     // the source's logo (Unraid, or the one chosen for Komodo / Pelican), else its icon
     // (Komodo / Pelican), else the Docker whale; the source keeps its hover tint
@@ -461,7 +467,7 @@
           `<td class="cui-dk-c-read">${running ? meter("cui-dk-read", `${gid}:r`) : ""}</td>` +
           `<td class="cui-dk-c-write">${running ? meter("cui-dk-write", `${gid}:w`) : ""}</td>` +
           `<td colspan="2"></td><td class="cui-dk-c-upd">${groupUpdateCell(name)}</td>` +
-          `<td class="cui-dk-c-act">${more("group", "Stack Actions", sourceOf(list))}</td></tr>`,
+          `<td class="cui-dk-c-act">${more("group", "Stack Actions", sourceOf(list), busyGroup.get(name) || busy.get(list.find((c) => busy.has(c.id))?.id))}</td></tr>`,
       );
       if (!open) continue;
       for (const c of visible) {
@@ -483,7 +489,7 @@
             `<td class="cui-dk-c-net">${netButton(c)}</td>` +
             `<td class="cui-dk-c-up">${uptime(c)}</td>` +
             `<td class="cui-dk-c-upd">${updateCell(c)}</td>` +
-            `<td class="cui-dk-c-act">${more("row", "Container Actions", c.origin)}</td></tr>`,
+            `<td class="cui-dk-c-act">${more("row", "Container Actions", c.origin, busy.get(c.id))}</td></tr>`,
         );
         if (expanded.has(c.id))
           rows.push(`<tr class="cui-dk-detail" data-for="${esc(c.id)}"><td colspan="11">${detailHtml(c)}</td></tr>`);
@@ -1232,6 +1238,8 @@
     for (const tr of body.querySelectorAll("tr.cui-dk-active")) tr.classList.remove("cui-dk-active");
     if (!activeKey) return;
     const tr = [...body.querySelectorAll("tr")].find((r) => (r.dataset.id || r.dataset.group) === activeKey);
+    // its row / stack just got busy (an action started): no menu until the action ends
+    if (menuEl && tr?.querySelector(".cui-dk-more-busy")) return closeMenu();
     tr?.classList.add("cui-dk-active");
   };
   const closeMenu = () => {
@@ -1296,7 +1304,7 @@
       e.stopPropagation();
       return toggleNet(netBtn.closest("tr").dataset.id);
     }
-    const more = e.target.closest(".cui-dk-more");
+    const more = e.target.closest(".cui-dk-more:not(:disabled)");
     const act = !more && e.target.closest("[data-act]");
     if (!more && !act) return;
     e.stopPropagation();
@@ -1344,7 +1352,7 @@
     }, 300);
   }
   body.addEventListener("mouseover", (e) => {
-    const more = e.target.closest(".cui-dk-more");
+    const more = e.target.closest(".cui-dk-more:not(:disabled)");
     if (!more) return;
     stayOpen();
     const tr = more.closest("tr");
@@ -1355,7 +1363,7 @@
   // closing is checked against where the pointer is now (not mouseout: the list refresh
   // can replace the button under the pointer, and a removed node never reports leaving)
   document.addEventListener("mousemove", (e) => {
-    const more = e.target.closest?.(".cui-dk-more");
+    const more = e.target.closest?.(".cui-dk-more:not(:disabled)");
     if (!menuEl && !more) clearTimeout(hoverTimer); // left before the pause ended: don't open
     if (menuEl?.dataset.how !== "hover") return;
     const tr = more?.closest("tr");

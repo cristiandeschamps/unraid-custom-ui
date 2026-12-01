@@ -147,5 +147,7 @@ if [[ "$mode" == install ]]; then
   ssh "$host" "mkdir -p /boot/config/plugins/$name"
   scp -q "dist/$txz" "$host:/boot/config/plugins/$name/$txz"
   scp -q "$plg" "$host:/tmp/$name.plg"
-  ssh "$host" "plugin install /tmp/$name.plg 2>&1 | tail -6"
+  # forced: a dev version (YYYY.MM.DD.HHMMSS) sorts below a lettered release of the same day
+  # (strcmp: "." < "a"), and plugin would skip it quietly
+  ssh "$host" "plugin install /tmp/$name.plg forced 2>&1 | tail -6"
 fi
