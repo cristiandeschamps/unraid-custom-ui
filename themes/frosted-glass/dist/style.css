@@ -5813,6 +5813,52 @@ html.Theme--black {
   overflow: hidden;
 }
 
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror {
+  box-sizing: border-box;
+  width: min(100%, 92ch);
+  padding: 4px 0;
+  border: 0;
+  border-radius: var(--fg-radius-field);
+  background: var(--fg-glass-control-fill) !important;
+  box-shadow: var(--fg-edge-control-rim);
+  overflow: hidden;
+  font-size: 1.3rem;
+  transition:
+    background-color var(--fg-motion-fast),
+    box-shadow var(--fg-motion-normal);
+}
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror.CodeMirror-focused {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror .CodeMirror-scroll {
+  min-height: 160px;
+}
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror .CodeMirror-gutters {
+  border-right: 1px solid var(--fg-table-separator);
+  background: transparent !important;
+}
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror .CodeMirror-linenumber {
+  color: var(--fg-text-tertiary);
+}
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror .CodeMirror-cursor {
+  border-left-color: var(--fg-text-primary);
+}
+
+.Theme--black #ddcl-view_mode_highlighting {
+  width: 400px;
+  max-width: 100%;
+}
+.Theme--black #ddcl-view_mode_highlighting > .ui-dropdownchecklist-selector {
+  box-sizing: border-box;
+  width: 100% !important;
+}
+.Theme--black #ddcl-view_mode_highlighting .ui-dropdownchecklist-text {
+  width: auto !important;
+}
+
 .Theme--black #displaybox:has(#excludedFoldersList) div[style*="width:600px"]:has(#frequency) {
   width: auto !important;
   margin-right: 32px;

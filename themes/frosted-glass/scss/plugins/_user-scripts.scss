@@ -407,3 +407,63 @@ $card-radius: t.corner($header-height);
     overflow: hidden;
   }
 }
+
+// User Scripts Enhanced settings > Custom CSS: a CodeMirror editor (Dracula theme, auto
+// height) next to the glass fields: a solid #282a36 strip one line high with a hard
+// border. A field like the others (glass fill, rim, the textareas' corner), at least
+// eight lines high, the gutter on the glass with a hairline, the cursor white.
+.Theme--black dd:has(> textarea.settings-code-editor) > .CodeMirror {
+  box-sizing: border-box;
+  width: min(100%, 92ch);
+  padding: 4px 0;
+  border: 0;
+  border-radius: t.v(radius, field);
+  background: t.v(glass, control-fill) !important; // Dracula: #282a36 !important
+  box-shadow: t.v(edge, control-rim);
+  overflow: hidden;
+  font-size: 1.3rem;
+  transition:
+    background-color t.v(motion, fast),
+    box-shadow t.v(motion, normal);
+
+  &:hover {
+    background: rgb(255 255 255 / 12%) !important;
+  }
+
+  &.CodeMirror-focused {
+    background: rgb(255 255 255 / 14%) !important;
+  }
+
+  .CodeMirror-scroll {
+    min-height: 160px;
+  }
+
+  .CodeMirror-gutters {
+    border-right: 1px solid t.v(table, separator);
+    background: transparent !important;
+  }
+
+  .CodeMirror-linenumber {
+    color: t.v(text, tertiary);
+  }
+
+  .CodeMirror-cursor {
+    border-left-color: t.v(text, primary);
+  }
+}
+
+// ...and View Mode Highlighting (a jQuery dropdownchecklist: List / Panel) was ~80px wide,
+// cut to "List, Pa": as wide as the selects above it
+.Theme--black #ddcl-view_mode_highlighting {
+  width: 400px;
+  max-width: 100%;
+
+  > .ui-dropdownchecklist-selector {
+    box-sizing: border-box;
+    width: 100% !important;
+  }
+
+  .ui-dropdownchecklist-text {
+    width: auto !important;
+  }
+}
