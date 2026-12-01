@@ -1,0 +1,51 @@
+// Settings sub-pages with their own inline styles (Unraid 7.4).
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+// Boot Parameters (dynamix/BootParameters.page): section headings and badges in Unraid's
+// hard-coded orange (#ff8c2f) with an orange rule, and Bootstrap-style callouts (tinted fill,
+// 1px border, 4px left bar). The theme's text and hairline for the headings, a glass chip for
+// the "Advanced" badge, the inset glass well for the callouts with a thin left bar in the
+// theme's system tint (orange: caution, blue: info, green: applied), the well for the
+// syslinux editor sections.
+.Theme--black .section > .section-header {
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  color: t.v(text, primary);
+}
+
+.Theme--black .section-badge {
+  border-radius: t.v(radius, meter);
+  background: t.v(glass, control-fill);
+  box-shadow: t.v(edge, control-rim);
+  color: t.v(text, secondary);
+}
+
+.Theme--black :is(.warning-box, .info-box, .reboot-notice) {
+  @include m.inset-box(12px 16px);
+  border: 0;
+  border-radius: t.v(radius, field);
+  color: t.v(text, secondary);
+}
+
+.Theme--black .warning-box {
+  box-shadow:
+    inset 3px 0 0 t.v(tint, system-orange),
+    inset 0 0 0 0.5px rgb(255 255 255 / 14%);
+}
+
+.Theme--black .info-box {
+  box-shadow:
+    inset 3px 0 0 t.v(tint, system-blue),
+    inset 0 0 0 0.5px rgb(255 255 255 / 14%);
+}
+
+.Theme--black .reboot-notice {
+  box-shadow:
+    inset 3px 0 0 t.v(tint, system-green),
+    inset 0 0 0 0.5px rgb(255 255 255 / 14%);
+}
+
+.Theme--black .syslinux-section {
+  @include m.inset-box(12px);
+  border: 0;
+}

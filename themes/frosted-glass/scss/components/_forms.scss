@@ -435,3 +435,9 @@ $sheet-title: 42px;
     opacity: 0.45;
   }
 }
+
+// Unraid's round checkmarks (label.checkbox > input + span.checkmark: CPU Pinning cores, ...):
+// checked = --brand-orange, the one orange "on" state left. The accent blue, like switches.
+.Theme--black label.checkbox input:checked ~ .checkmark {
+  background-color: t.v(tint, accent);
+}
