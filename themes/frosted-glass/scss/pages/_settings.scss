@@ -62,7 +62,9 @@
 // touching), while the core checkmarks sat at the top of the row. The two controls stacked
 // in a fixed column, same width, left-aligned, a gap between them; every cell of the row
 // centred vertically, so the two checkmark rows face the two controls.
-.Theme--black tr:has(> td > select[class*="vcpus-"]) > td {
+// every CPU Pinning table (VM, Docker, Isolation: table.tablesorter.shift with round
+// checkmarks): the same row spacing and centring on the three tabs
+.Theme--black table.tablesorter.shift:has(label.checkbox > .checkmark) > tbody > tr > td {
   vertical-align: middle;
   padding-top: 8px;
   padding-bottom: 8px;
@@ -86,9 +88,9 @@
   }
 }
 
-// its table: Unraid's inline width: auto left it short of the panel once the controls column
-// got narrower; the panel's full width
-.Theme--black table.tablesorter:has(select[class*="vcpus-"], a[onclick^="thread2containers"]) {
+// the three tables (VM, Docker, Isolation): Unraid's inline width: auto left them short of
+// the panel, each by a different amount; the panel's full width
+.Theme--black table.tablesorter.shift:has(label.checkbox > .checkmark) {
   width: 100% !important;
 }
 

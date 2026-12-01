@@ -2671,7 +2671,7 @@ html.Theme--black {
   margin-top: 6px;
 }
 
-.Theme--black tr:has(> td > select[class*="vcpus-"]) > td {
+.Theme--black table.tablesorter.shift:has(label.checkbox > .checkmark) > tbody > tr > td {
   vertical-align: middle;
   padding-top: 8px;
   padding-bottom: 8px;
@@ -2693,7 +2693,7 @@ html.Theme--black {
   margin-top: 8px;
 }
 
-.Theme--black table.tablesorter:has(select[class*="vcpus-"], a[onclick^="thread2containers"]) {
+.Theme--black table.tablesorter.shift:has(label.checkbox > .checkmark) {
   width: 100% !important;
 }
 
