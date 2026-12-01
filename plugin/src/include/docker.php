@@ -497,6 +497,13 @@ function cui_dk_komodo(bool $fresh = false): ?array {
 const CUI_DK_KOMODO_OPS = ['deploy' => 'DeployStack', 'pull' => 'PullStack', 'restart' => 'RestartStack',
                            'stop' => 'StopStack', 'start' => 'StartStack'];
 
+// Komodo writes some messages as HTML (<span style="color: ...">ERROR</span>): plain text,
+// whitespace collapsed, for our dialogs (which show text, never HTML).
+function cui_dk_plain(string $s): string {
+    $s = html_entity_decode(strip_tags($s), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return trim(preg_replace('/[ \t]+/', ' ', preg_replace('/\n{3,}/', "\n\n", $s)));
+}
+
 function cui_dk_komodo_exec(string $op, string $project, array $services): array {
     $type = CUI_DK_KOMODO_OPS[$op] ?? null;
     if (!$type) return ['error' => 'unknown action'];
@@ -506,7 +513,7 @@ function cui_dk_komodo_exec(string $op, string $project, array $services): array
     $params = ['stack' => $k['id']];
     if ($services) $params['services'] = $services;
     [$st, $b] = cui_komodo_call('execute', $type, $params, 15);
-    if ($st !== 200) return ['error' => $b['error'] ?? "HTTP $st", 'status' => $st];
+    if ($st !== 200) return ['error' => cui_dk_plain((string)($b['error'] ?? "HTTP $st")), 'status' => $st];
     @unlink(CUI_DK_KOMODO_CACHE);
     return ['update' => $b['_id']['$oid'] ?? $b['_id'] ?? null, 'status' => $b['status'] ?? null];
 }
@@ -516,11 +523,12 @@ function cui_dk_komodo_exec(string $op, string $project, array $services): array
 function cui_dk_komodo_update(string $id): array {
     if (!preg_match('/^[a-f0-9]{24}$/', $id)) return ['error' => 'bad id'];
     [$st, $b] = cui_komodo_call('read', 'GetUpdate', ['id' => $id]);
-    if ($st !== 200) return ['error' => $b['error'] ?? "HTTP $st"];
+    if ($st !== 200) return ['error' => cui_dk_plain((string)($b['error'] ?? "HTTP $st"))];
     $err = null;
     foreach ($b['logs'] ?? [] as $log) {
         if (empty($log['success'])) {
-            $err = trim(($log['stage'] ?? '') . ': ' . mb_substr(trim((string)($log['stderr'] ?? '') ?: (string)($log['stdout'] ?? '')), -600));
+            $msg = cui_dk_plain((string)($log['stderr'] ?? '')) ?: cui_dk_plain((string)($log['stdout'] ?? ''));
+            $err = trim(($log['stage'] ?? '') . ': ' . mb_substr($msg, -600));
             break;
         }
     }
