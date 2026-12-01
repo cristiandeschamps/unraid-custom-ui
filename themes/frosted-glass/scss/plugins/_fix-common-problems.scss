@@ -1,0 +1,56 @@
+// Fix Common Problems (Settings > Fix Common Problems): the plugin places its blocks with
+// fixed pixels: the settings table in a 600px float, "Permission Fix Excluded On" pushed
+// right with margin-left: 540px (it overlapped the float's edge, its field then ran across
+// the page), the folder picker another 240px in with a 305px scroll box, and a centred
+// "Exclude Selected" between them. A second column beside the settings instead: label,
+// field, button and folder list stacked and left-aligned at the field width, the folder list
+// an inset well. Scoped to the page through its folder list (#excludedFoldersList).
+@use "../tokens/index" as t;
+@use "../lib/mixins" as m;
+
+$fcp-col: 420px;
+
+.Theme--black #displaybox:has(#excludedFoldersList) {
+  // the settings column: as wide as its table
+  div[style*="width:600px"]:has(#frequency) {
+    width: auto !important;
+    margin-right: 32px;
+  }
+
+  // the exclusions column: beside the float (its own block formatting context), not at a
+  // fixed 540px
+  div:has(> #excludedFoldersList) {
+    overflow: hidden;
+    max-width: $fcp-col;
+    margin-left: 0 !important;
+
+    > b {
+      display: block;
+    }
+
+    #excludedPerms {
+      display: block;
+      width: 100%;
+      max-width: none;
+      margin: 6px 0;
+    }
+
+    > center {
+      text-align: left;
+    }
+
+    #excludedFoldersList {
+      @include m.inset-box(8px 10px);
+      width: 100% !important;
+      max-height: 200px !important;
+      margin: 0 !important;
+      overflow: auto !important;
+    }
+  }
+
+  // the results tables: the Fix button in the text and Ignore Warning in the next cell sat
+  // at different heights; every cell centred vertically
+  table td {
+    vertical-align: middle;
+  }
+}
