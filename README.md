@@ -16,7 +16,7 @@
 | --- | --- |
 | [![Dashboard with Frosted Glass](docs/screenshots/dashboard.webp)](docs/screenshots/dashboard.webp)<br>**Dashboard** | [![Main page, array devices](docs/screenshots/main.webp)](docs/screenshots/main.webp)<br>**Main** |
 | [![Container detail: status and live CPU, memory, disk and network graphs](docs/screenshots/container-detail.webp)](docs/screenshots/container-detail.webp)<br>**Container Detail** | [![Networks view: shared networks with subnets, traffic and members](docs/screenshots/networks.webp)](docs/screenshots/networks.webp)<br>**Networks** |
-| [![Settings, Custom UI theme channels](docs/screenshots/settings.webp)](docs/screenshots/settings.webp)<br>**Settings > Custom UI** | |
+| [![Container network detail: network mode, ports, and per network driver, subnet, IP, MAC and traffic](docs/screenshots/container-network.webp)](docs/screenshots/container-network.webp)<br>**Container Network** | [![Settings, Custom UI theme channels](docs/screenshots/settings.webp)](docs/screenshots/settings.webp)<br>**Settings > Custom UI** |
 
 ## Install
 
