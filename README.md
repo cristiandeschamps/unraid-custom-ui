@@ -14,9 +14,10 @@
 
 | | |
 | --- | --- |
-| [![Dashboard with Frosted Glass](docs/screenshots/dashboard.webp)](docs/screenshots/dashboard.webp)<br>**Dashboard** | [![Main page, array devices](docs/screenshots/main.webp)](docs/screenshots/main.webp)<br>**Main** |
-| [![Container detail: status and live CPU, memory, disk and network graphs](docs/screenshots/container-detail.webp)](docs/screenshots/container-detail.webp)<br>**Container Detail** | [![Networks view: shared networks with subnets, traffic and members](docs/screenshots/networks.webp)](docs/screenshots/networks.webp)<br>**Networks** |
-| [![Container network detail: network mode, ports, and per network driver, subnet, IP, MAC and traffic](docs/screenshots/container-network.webp)](docs/screenshots/container-network.webp)<br>**Container Network** | [![Settings, Custom UI theme channels](docs/screenshots/settings.webp)](docs/screenshots/settings.webp)<br>**Settings > Custom UI** |
+| [![Container detail: status and live CPU, memory, disk and network graphs](docs/screenshots/container-detail.webp)](docs/screenshots/container-detail.webp)<br>**Container Detail** | [![Container network detail: network mode, ports, and per network driver, subnet, IP, MAC and traffic](docs/screenshots/container-network.webp)](docs/screenshots/container-network.webp)<br>**Container Network** |
+| [![Container environment: variables with secrets masked on the server](docs/screenshots/container-environment.webp)](docs/screenshots/container-environment.webp)<br>**Container Environment** | [![Compose editor: the stack compose file and .env, saved in Komodo](docs/screenshots/container-compose.webp)](docs/screenshots/container-compose.webp)<br>**Container Compose** |
+| [![Networks view: shared networks with subnets, traffic and members](docs/screenshots/networks.webp)](docs/screenshots/networks.webp)<br>**Networks** | [![Dashboard with Frosted Glass](docs/screenshots/dashboard.webp)](docs/screenshots/dashboard.webp)<br>**Dashboard** |
+| [![Main page, array devices](docs/screenshots/main.webp)](docs/screenshots/main.webp)<br>**Main** | [![Settings, Custom UI theme channels](docs/screenshots/settings.webp)](docs/screenshots/settings.webp)<br>**Settings > Custom UI** |
 
 ## Install
 
