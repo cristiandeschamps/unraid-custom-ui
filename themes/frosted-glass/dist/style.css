@@ -1396,17 +1396,11 @@ html.Theme--black {
   box-shadow: var(--fg-edge-control-rim), var(--fg-edge-control-shadow);
 }
 
-.Theme--black .swal2-popup .swal2-actions:has(.swal2-cancel:not([style*="none"])) .swal2-confirm {
+.Theme--black .swal2-popup .swal2-actions.fg-has-cancel .swal2-confirm {
   background: var(--fg-glass-selected-fill);
 }
-.Theme--black
-  .swal2-popup
-  .swal2-actions:has(.swal2-cancel:not([style*="none"]))
-  .swal2-confirm:hover,
-.Theme--black
-  .swal2-popup
-  .swal2-actions:has(.swal2-cancel:not([style*="none"]))
-  .swal2-confirm:focus-visible {
+.Theme--black .swal2-popup .swal2-actions.fg-has-cancel .swal2-confirm:hover,
+.Theme--black .swal2-popup .swal2-actions.fg-has-cancel .swal2-confirm:focus-visible {
   background: var(--fg-glass-selected-hover-fill);
 }
 
@@ -2480,9 +2474,6 @@ html.Theme--black {
   font-size: 1.5rem;
   font-weight: 600;
 }
-.Theme--black .fg-terminal-note + p:has(> #popupFailed[style*="none"]) {
-  display: none;
-}
 
 .Theme--black.fg-page-tools
   #displaybox
@@ -3057,7 +3048,7 @@ html.Theme--black {
 .Theme--black.fg-dl-page #displaybox .dl-group-wrap ~ div[style*="padding: 0 0 40px 0"] {
   padding: 0 !important;
 }
-.Theme--black.fg-dl-page #displaybox table:has(> tbody > tr > td[style*="#EB4F41" i]),
+.Theme--black.fg-dl-page #displaybox table.fg-dl-legend,
 .Theme--black.fg-dl-page #displaybox form > table[style*="border-spacing: 3px"] {
   margin-left: -3px;
   margin-bottom: 8px;
@@ -4282,7 +4273,7 @@ html.Theme--black {
 .Theme--black #mobileMenu div.menuItems li.subCategory ul.caMenuItem {
   padding-left: 24px;
 }
-.Theme--black #mobileMenu div.menuItems li.caMenuItem:has(+ li.subCategory:not([style*="none"])) {
+.Theme--black #mobileMenu div.menuItems li.caMenuItem.fg-ca-open {
   color: var(--fg-text-primary);
 }
 .Theme--black #mobileMenu div.menuItems li.caMenuItem > a.caMenuItem {
@@ -5113,7 +5104,7 @@ html.Theme--black {
 .Theme--black table.share_status.small > tbody > tr:nth-child(even) {
   background: rgba(0, 0, 0, 0.24);
 }
-.Theme--black table.share_status.small > tbody > tr:has(> td[style*="font-weight:bold"]) {
+.Theme--black table.share_status.small > tbody > tr.fg-sp-section {
   background: rgba(255, 255, 255, 0.08);
 }
 .Theme--black table.share_status.small > tbody > tr:hover {

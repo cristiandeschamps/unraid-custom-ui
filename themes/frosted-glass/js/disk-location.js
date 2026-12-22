@@ -10,6 +10,11 @@
   const start = () => {
     if (!document.querySelector(".dl-group-wrap")) return;
     document.documentElement.classList.add("fg-dl-page");
+    // the colour legends (a cell with the plugin's red, inline): marked for their spacing
+    // (plugins/_disk-location), not matched in CSS: a [style] test inside :has() makes
+    // Chrome restyle the whole page on every inline style change anywhere
+    for (const td of document.querySelectorAll('table > tbody > tr > td[style*="#EB4F41" i]'))
+      td.closest("table")?.classList.add("fg-dl-legend");
     // Tray Allocations: the 20-column table (2200px) widened the whole page. It scrolls
     // sideways in its own box, and the tables around it take the panel's width.
     // The History table (re-add / delete buttons) gets the same box.

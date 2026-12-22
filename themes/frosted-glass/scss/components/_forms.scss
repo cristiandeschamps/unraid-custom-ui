@@ -354,7 +354,9 @@ $buttons: (
   }
 }
 
-.Theme--black .swal2-popup .swal2-actions:has(.swal2-cancel:not([style*="none"])) .swal2-confirm {
+// .fg-has-cancel: set by js/dialog-buttons.js (Cancel is shown / hidden with an inline
+// style; never test [style] inside :has(): see main.scss)
+.Theme--black .swal2-popup .swal2-actions.fg-has-cancel .swal2-confirm {
   background: t.v(glass, selected-fill);
 
   &:hover,

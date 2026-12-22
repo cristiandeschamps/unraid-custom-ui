@@ -32,6 +32,37 @@
 })();
 
 
+/* ---- ca-menu-open.js ---- */
+// Apps (Community Applications): the parent of an open sub-menu reads as open
+// (plugins/_community-applications). CA opens / closes a sub-menu with an inline style on
+// the li.subCategory after it, so the parent is marked here (li.caMenuItem.fg-ca-open)
+// rather than in CSS: a [style] test inside :has() makes Chrome restyle the whole page on
+// every inline style change anywhere.
+(() => {
+  const start = () => {
+    const menu = document.querySelector("#mobileMenu .menuItems");
+    if (!menu) return;
+    const sync = () => {
+      for (const sub of menu.querySelectorAll("li.subCategory")) {
+        const parent = sub.previousElementSibling;
+        if (!parent?.matches("li.caMenuItem")) continue;
+        const open = !(sub.getAttribute("style") || "").includes("none");
+        parent.classList.toggle("fg-ca-open", open);
+      }
+    };
+    new MutationObserver(sync).observe(menu, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+    sync();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
+
 /* ---- ca-search.js ---- */
 // Apps (Community Applications): the search field sat alone in a bar above the page panel.
 // It moves to the top of the left menu, inside the panel (same element, so CA's own
@@ -158,6 +189,46 @@
 })();
 
 
+/* ---- dialog-buttons.js ---- */
+// Dialogs (SweetAlert2): with a Cancel button, Confirm is the highlighted choice
+// (components/_forms). SweetAlert shows / hides Cancel with an inline style, so the row is
+// marked here (.swal2-actions.fg-has-cancel) rather than in CSS: a [style] test inside
+// :has() makes Chrome restyle the whole page on every inline style change anywhere (the
+// Dashboard's animated CPU bars froze the page for seconds).
+(() => {
+  const sync = (actions) => {
+    const cancel = actions.querySelector(".swal2-cancel");
+    actions.classList.toggle(
+      "fg-has-cancel",
+      !!cancel && getComputedStyle(cancel).display !== "none",
+    );
+  };
+  const watch = (root) => {
+    for (const actions of root.querySelectorAll(".swal2-actions")) {
+      if (!actions.dataset.fgCancel) {
+        actions.dataset.fgCancel = "1";
+        const cancel = actions.querySelector(".swal2-cancel");
+        if (cancel)
+          new MutationObserver(() => sync(actions)).observe(cancel, {
+            attributes: true,
+            attributeFilter: ["style", "class"],
+          });
+      }
+      sync(actions);
+    }
+  };
+  const start = () => {
+    // SweetAlert adds its container to <body> when a dialog opens
+    new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) watch(n);
+    }).observe(document.body, { childList: true });
+    watch(document);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
+
 /* ---- disk-location-layout.js ---- */
 // Disk Location > Layout (page_layout.php): every group was a column of one table row, with
 // a column of huge icon buttons (delete, swap with the next group; after the last group:
@@ -230,6 +301,11 @@
   const start = () => {
     if (!document.querySelector(".dl-group-wrap")) return;
     document.documentElement.classList.add("fg-dl-page");
+    // the colour legends (a cell with the plugin's red, inline): marked for their spacing
+    // (plugins/_disk-location), not matched in CSS: a [style] test inside :has() makes
+    // Chrome restyle the whole page on every inline style change anywhere
+    for (const td of document.querySelectorAll('table > tbody > tr > td[style*="#EB4F41" i]'))
+      td.closest("table")?.classList.add("fg-dl-legend");
     // Tray Allocations: the 20-column table (2200px) widened the whole page. It scrolls
     // sideways in its own box, and the tables around it take the panel's width.
     // The History table (re-add / delete buttons) gets the same box.
@@ -795,6 +871,30 @@
 })();
 
 
+/* ---- system-profiler.js ---- */
+// Tools > System Profiler (dynamix.system.info): section rows ("Port eth0 Information",
+// an inline bold cell) are marked .fg-sp-section for their lighter band
+// (plugins/_system-profiler), rather than matched in CSS: a [style] test inside :has()
+// makes Chrome restyle the whole page on every inline style change anywhere. The rows
+// arrive after load (each tab fills its table from a request), so new rows are checked too.
+(() => {
+  const SECTION = 'td[style*="font-weight:bold"]';
+  const mark = (table) => {
+    for (const tr of table.tBodies[0]?.rows || [])
+      tr.classList.toggle("fg-sp-section", !!tr.querySelector(`:scope > ${SECTION}`));
+  };
+  const start = () => {
+    const tables = document.querySelectorAll("table.share_status.small");
+    for (const table of tables) {
+      new MutationObserver(() => mark(table)).observe(table, { childList: true, subtree: true });
+      mark(table);
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
+
 /* ---- task-tray.js ---- */
 // Task tray (#opTray: minimised plugin install / update dialogs): the whole card opens the
 // task, like its "Show" button. Left alone: the row buttons themselves (Show / Dismiss),
@@ -825,9 +925,15 @@
       '<i class="fa fa-terminal" aria-hidden="true"></i>' +
       "<strong>The terminal opened in a new tab</strong>" +
       "<span>Going back to the previous page in a few seconds…</span>";
-    failed.closest("p")?.before(note);
+    const line = failed.closest("p");
+    line?.before(note);
+    // Unraid's line (the hidden message) is hidden with it, here rather than in CSS: a
+    // [style] test inside :has() makes Chrome restyle the whole page on every inline style
+    // change anywhere
     const sync = () => {
-      note.hidden = getComputedStyle(failed).display !== "none";
+      const blocked = getComputedStyle(failed).display !== "none";
+      note.hidden = blocked;
+      if (line) line.hidden = !blocked;
     };
     new MutationObserver(sync).observe(failed, { attributes: true, attributeFilter: ["style"] });
     sync();

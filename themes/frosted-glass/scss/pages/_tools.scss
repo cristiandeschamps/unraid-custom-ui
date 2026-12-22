@@ -57,9 +57,7 @@
     }
   }
 
-  .fg-terminal-note + p:has(> #popupFailed[style*="none"]) {
-    display: none;
-  }
+  // (Unraid's line under the note is hidden by js/terminal-page.js)
 }
 
 // Forms on Tools pages (New Config, New Permissions, PHP Settings, Parity Problems

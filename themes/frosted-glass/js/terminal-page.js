@@ -12,9 +12,15 @@
       '<i class="fa fa-terminal" aria-hidden="true"></i>' +
       "<strong>The terminal opened in a new tab</strong>" +
       "<span>Going back to the previous page in a few seconds…</span>";
-    failed.closest("p")?.before(note);
+    const line = failed.closest("p");
+    line?.before(note);
+    // Unraid's line (the hidden message) is hidden with it, here rather than in CSS: a
+    // [style] test inside :has() makes Chrome restyle the whole page on every inline style
+    // change anywhere
     const sync = () => {
-      note.hidden = getComputedStyle(failed).display !== "none";
+      const blocked = getComputedStyle(failed).display !== "none";
+      note.hidden = blocked;
+      if (line) line.hidden = !blocked;
     };
     new MutationObserver(sync).observe(failed, { attributes: true, attributeFilter: ["style"] });
     sync();
