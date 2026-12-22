@@ -1,5 +1,10 @@
 // Frosted Glass: entry point. Order matters: later layers win ties.
 // Built on top of Unraid's own CSS (see ../upstream/ for the reference copy).
+//
+// Never test the style attribute inside :has() (e.g. tr:has(> td[style*="bold"])): Chrome
+// then restyles the whole page on every inline style change anywhere, and the Dashboard's
+// animated CPU bars froze it for seconds. Mark the element from js/ with a class instead.
+// tools/check-has-style.js fails the build on it.
 
 @use "tokens/emit";
 @use "unraid/variables";

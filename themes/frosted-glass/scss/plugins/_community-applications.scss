@@ -62,7 +62,8 @@ $panel-padding: 6px;
   }
 
   // the parent of an open sub-menu reads as open: white label, no pill
-  li.caMenuItem:has(+ li.subCategory:not([style*="none"])) {
+  // .fg-ca-open: set by js/ca-menu-open.js (CA opens sub-menus with an inline style)
+  li.caMenuItem.fg-ca-open {
     color: t.v(text, primary);
   }
 

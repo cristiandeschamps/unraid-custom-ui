@@ -323,7 +323,8 @@ $group-gap: 8px;
   // the colour legends (Information: Critical / Warning / Normal ..., SMART: Failed /
   // Warning / Acknowledged; both tables with an inline 3px border-spacing): that spacing
   // moved them off the boxes' edge, and the box under them needs the boxes' 8px gap
-  table:has(> tbody > tr > td[style*="#EB4F41" i]),
+  // .fg-dl-legend: set by js/disk-location.js (a cell with the plugin's inline red)
+  table.fg-dl-legend,
   form > table[style*="border-spacing: 3px"] {
     margin-left: -3px;
     margin-bottom: $group-gap;

@@ -36,7 +36,8 @@
     background: rgb(0 0 0 / 24%);
   }
 
-  > tbody > tr:has(> td[style*="font-weight:bold"]) {
+  // .fg-sp-section: set by js/system-profiler.js (an inline bold cell)
+  > tbody > tr.fg-sp-section {
     background: rgb(255 255 255 / 8%);
   }
 
